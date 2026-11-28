@@ -25,6 +25,9 @@ user intervention. Setup alone does not authorize an upload, publication or Live
    honest next action. Follow its operator-flow contract for dynamic connected
    targets, schedule validation, saved settings and distinct state/validation
    timestamps; a persistent source-ID draft alone is not a reviewed job.
+   Follow the native channel-queue and batch-plan workflow for routine uploads.
+   Existing private pilot data is not the default task; per-video metadata forms
+   are optional overrides to the resolved package/assignment settings.
 2. Inspect actual connectors, cloud browser, local computer control, execution,
    persistent storage, networking and job facilities. Follow an existing mode
    choice. For a new Muse final-video uploader, prefer `agent_executor` when its

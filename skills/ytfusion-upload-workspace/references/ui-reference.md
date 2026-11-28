@@ -4,6 +4,10 @@ Open these captures and give them to the Space builder with the
 [workspace/data-action contract](workspace.md). They render the maintained native
 template/assets with fictional accounts and packages, without a running backend
 or Google requests. The fixtures illustrate composition, not live upload proof.
+The example Private queue is a captured state, not a production-task default.
+Use the current native New queue → Add videos → Review & queue flow; compare
+publication timing and batch controls as well as fonts/colors. Preserve an
+existing pilot privately without making every new task another pilot.
 
 ## Reuse the current native CSS
 
@@ -47,12 +51,19 @@ controls beside the result count. Show **Newest in Drive** as the default
 sort in the existing filter row. Show the Drive arrival timestamp in a sortable
 **Drive added** column (**Masuk Drive** in the native capture), with a labeled
 row on narrow screens. Put thumbnail/title
-and source labels before file size/status. For queued packages, show the
-worker and YouTube destination in Status, plus the upload start and scheduled
+and source labels before file size/status. For queued packages, show the actual
+executor/last-known device report and YouTube destination in Status, keeping
+validation separate from worker activity, plus the upload start and scheduled
 publish time in WIB when available. Use a restrained Drive accent for source actions and
 YouTube/VPS accent for queue actions; avoid large summary cards or long setup
 explanations. UI labels are English. Muse uses **Drive Inbox / Upload Queue /
 History**; its own shell replaces the unrelated YtFusion sidebar.
+Keep the video list the primary workspace. Compact filters and the destination
+queue picker must leave a useful number of rows visible. Measure the actual
+remaining height inside the Muse frame; do not copy a native fixed header offset
+that leaves a tiny list after the host has already consumed space. Let a short
+window scroll the page rather than compressing the list to a few rows. Retain
+the bounded list, sticky header/footer and 50-row pagination.
 
 ![Native Upload Queues: channel/mode groups with compact video cards](ui/upload-queue-desktop.png)
 
@@ -60,8 +71,9 @@ Retain per-channel/mode groups, destination clarity, next timing and expandable
 video details. A source profile is not the destination. Native action buttons
 are design references: enable only actions the assigned executor implements.
 Queue state and the distinct validation verdict/time must stay visible. Prefer
-**Review draft** and a supported agent handoff when those are the next working
-steps. Show the connected target from assignment data, not a hardcoded pilot
+**Review queue** for batch timing and a supported agent handoff when those are
+the next working steps; per-video **Edit metadata** remains optional. Show the
+connected target from assignment data, not a hardcoded pilot
 channel or a free-text ID that appears verified.
 
 ![Native timing and queue review](ui/queue-settings-desktop.png)
@@ -70,6 +82,9 @@ Use this layout when timing is implemented: compact field groups, preview and
 clear save action. For the first held-queue proof, hide unused timing controls
 rather than imitating an active native scheduler. Retain explicit settings in
 the durable job; saving them alone does not authorize an upload.
+Routine preparation reviews first date, day pattern, clock pattern and sampled
+per-video dates together. Inherit the queue's channel/publication mode in its
+videos; keep detailed metadata/default explanations behind Edit/info controls.
 
 ![Native Drive Inbox on a narrow viewport](ui/drive-inbox-mobile.png)
 

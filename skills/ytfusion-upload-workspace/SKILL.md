@@ -33,8 +33,10 @@ transfer/finishing/receipt/cleanup procedures.
 4. Build one private **YT Upload** Space with **Drive Inbox**, **Upload Queue**
    and **History**. Use real assigned metadata and receipts; preserve stable
    source/job identities, last-successful data and honest partial/error states.
-   Provide a usable prepare → review → supported agent handoff path. Review
-   stores the actual upload choices, not just a source ID and mode. Follow the
+   Follow the native queue-first flow: channel queue → select videos → review
+   the batch plan → supported agent handoff. Resolve source/assignment defaults
+   once; per-video editing is an optional override, not a mandatory form for
+   every upload. Review stores the actual settings and planned dates. Follow the
    [operator flow](references/workspace.md#operator-flow-and-status) before
    exposing controls; a styled draft list is not a complete review workflow.
 5. Verify in the real viewer: filtering, video detail/thumbnail, select → save

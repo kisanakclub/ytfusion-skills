@@ -33,11 +33,23 @@ reader until actual supported retrieval and round-trip identity are verified.
 
 ## Operator flow and status
 
-Keep preparation usable even when execution is not enabled:
+Use the native **channel queue → select videos → review batch plan** flow even
+when execution is not enabled. A private pilot is existing data, not the normal
+assignment or the default for every new Muse. Inspect the current queue setup,
+Inbox picker and Review & queue source, not just a pilot screenshot.
 
-- **Prepare draft** saves the selected source and explicit target/mode. **Review
-  draft** opens the upload settings and unresolved choices. A saved draft is not
-  evidence that those choices have been reviewed.
+- **New queue** selects a connected target and publication policy; **Add videos**
+  selects source packages for that queue. Channel/mode are inherited rather than
+  reselected for each video. Reuse an existing channel/mode queue by default.
+  Retain explicit private/unlisted queues without silently converting them.
+- **Review queue** shows the batch timing and a per-video preview. Resolve the
+  recorded package, assignment and workflow defaults once. Use **Edit metadata**
+  only for overrides or genuinely missing choices; do not force the user through
+  description/tags/audience forms for every video. Batch review stores each exact
+  settings snapshot and planned time. An untouched legacy draft stays unreviewed.
+- Source selection and Save can prepare held jobs without starting execution.
+  Name actions for their real effect (**Prepare N videos** in a held executor);
+  use Start/Pause only once an actual supported executor implements them.
 - Populate targets from a private registry of verified connected channels,
   including connection identity and saved verification evidence. The registry
   is assignment data, not a channel constant in frontend source. Render it
@@ -72,6 +84,12 @@ duration choice/measurement and upload history evidence. Keep credential-bearing
 download URLs backend-only; render safe host-served thumbnail previews or an
 honest placeholder. A short-lived thumbnail URL can expire independently of the
 source; do not convert its failure into a missing-video state.
+Retain the available manifest's YouTube settings and value-presence/provenance
+in the private cache. Importer-omitted or not-yet-loaded metadata is not proof
+that the source has no description/tags. Resolve cached values first; an explicit
+selected-package review can request its small metadata JSON through the existing
+transport without scanning all packages or downloading video contents. Listing
+and sorting the saved Inbox do not trigger that work.
 
 Follow native facets: **All**, **Ready**, **In queue**, **Uploaded**, **Needs action**;
 search title/source/profile/batch; source folder/profile/batch filters; sort and
@@ -119,9 +137,30 @@ for supported package normalization and recognized history.
 One queue belongs to a destination channel ID and publication mode. Reuse that
 queue by default; separately named queues are an explicit option. Keep distinct
 source labels. Initially keep jobs **Draft / Held · Not started** until execution
-is assigned and implemented. A private default for a new draft is acceptable;
-never infer Public from an empty field or native screenshot. Preserve explicit
-choices and existing schedule/authorization data.
+is assigned and implemented. Keep a private pilot's assigned visibility; routine
+jobs inherit their explicitly chosen queue policy. Never turn a pilot into the
+production default or infer Public from an empty field or native screenshot.
+Preserve explicit choices and existing schedule/authorization data.
+
+### Batch timing follows the publication policy
+
+Read the current native queue/timing source and
+[queue contract](../../ytfusion-operations/references/yt-upload.md#queue-and-schedule-contract).
+For **Publish on upload**, a pattern controls earliest transfer starts, followed
+by public visibility after upload/processing. **Schedule on YouTube** controls
+future publication dates; transfer can start when capacity is available, without
+a second user-defined execution schedule. Private/unlisted retain their explicit
+visibility and use upload-start timing. These are publication policies within an
+upload task, not different agent assignment types.
+
+Show first date, day interval and applicable clock controls together, with WIB
+and a per-video preview. Native supports fixed or inclusive random whole-day gaps
+1–365; public/scheduled clocks support fixed/random ranges, private/unlisted a
+fixed clock. Sample dates once and save that preview, pattern and per-job gaps
+atomically. Append after the saved tail, retain explicit overrides and reject
+stale previews. Reload, retry and reopening never redraw accepted dates. This is
+a held plan until execution is actually assigned and implemented; rendering a
+calendar is not evidence that a scheduler is running.
 
 Persist enough data for the same worker to validate the reviewed job:
 
@@ -141,8 +180,10 @@ after durable storage succeeds; a worker acknowledgement records the exact same
 job/version. Browser localStorage alone cannot own operational jobs.
 
 Review includes title, description, tags, category, audience, AI disclosure,
-thumbnail reference and playlist choice, plus target, mode and timing. Prefill
-only recorded package/assignment values, showing missing choices honestly.
+thumbnail reference and playlist choice, plus inherited target/mode and timing.
+Resolve recorded package/assignment values and the installed workflow defaults,
+showing their origin and genuinely missing choices honestly. An explicitly saved
+empty description or empty tags is a choice, not missing data.
 Save the complete reviewed snapshot with an expected revision; do not reconstruct
 different settings from package defaults after handoff. Legacy minimal drafts
 remain unreviewed, with their identity/state/history unchanged until saved.
@@ -206,6 +247,10 @@ video ID, keeping long receipt diagnostics in expandable details.
   and receipt/duplicate admission. Confirm missing historical evidence does not
   become pending work, and test cached filtering/bulk selection across pages.
   Keep fixtures out of the delivered inventory and preserve real jobs/flags.
+- Verify a normal production queue plan: multiple source packages inherit the
+  target/policy, fixed/random day and applicable clock patterns preview once,
+  save/reload preserves the exact dates, and append follows the saved tail.
+  Keep optional per-video overrides without requiring repeated metadata entry.
 - Inspect desktop/narrow viewers; keep a compact native-like list and useful
   controls. UI copy stays short; secondary explanation belongs in tooltips/detail.
 - Record source/skill revisions, Space identity, authoritative store and actual
