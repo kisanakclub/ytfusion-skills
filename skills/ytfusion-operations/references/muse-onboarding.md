@@ -21,6 +21,10 @@ user intervention. Setup alone does not authorize an upload, publication or Live
    assigned, open its bundled captures and reuse the existing private Space for
    that assignment when possible. Verify the Space-to-worker connection with a
    held job before enabling execution controls.
+   The workspace must also support a complete upload-settings review and an
+   honest next action. Follow its operator-flow contract for dynamic connected
+   targets, schedule validation, saved settings and distinct state/validation
+   timestamps; a persistent source-ID draft alone is not a reviewed job.
 2. Inspect actual connectors, cloud browser, local computer control, execution,
    persistent storage, networking and job facilities. Follow an existing mode
    choice. For a new Muse final-video uploader, prefer `agent_executor` when its

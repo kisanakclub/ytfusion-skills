@@ -87,8 +87,11 @@ Pasang skills/ytfusion-upload-workspace dan verifikasi discovery. Gunakan untuk
 membuat satu Space privat YT Upload di Library dengan Drive Inbox, Upload Queue
 dan History. Buka gambar rujukan skill dan baca source native terbaru. Pakai
 koneksi/penugasan yang sudah ada; tampilkan metadata dan riwayat nyata. Buktikan
-pilihan video bisa disimpan sebagai draft/held queue, bertahan setelah reload,
-dan dibaca executor lewat dry-run yang tidak mengeksekusi job. Jangan upload,
+pilihan video bisa disimpan, direview dengan pengaturan YouTube lengkap serta
+target terverifikasi dan tanggal yang valid, bertahan setelah reload, dan dibaca
+executor lewat dry-run yang tidak mengeksekusi job. Sediakan tindak lanjut
+melalui Muse yang benar-benar didukung; pisahkan status draft dari hasil dan
+waktu validasi. Jangan upload,
 mengubah Drive, membuat jadwal berulang, menyalakan native, atau mengubah izin
 eksekusi sebagai bagian pembuatan UI ini. Tampilkan kartu Space di chat ini.
 ```

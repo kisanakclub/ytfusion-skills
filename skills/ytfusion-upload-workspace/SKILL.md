@@ -33,12 +33,17 @@ transfer/finishing/receipt/cleanup procedures.
 4. Build one private **YT Upload** Space with **Drive Inbox**, **Upload Queue**
    and **History**. Use real assigned metadata and receipts; preserve stable
    source/job identities, last-successful data and honest partial/error states.
-   Implement the smallest useful end-to-end path before exposing more controls.
+   Provide a usable prepare → review → supported agent handoff path. Review
+   stores the actual upload choices, not just a source ID and mode. Follow the
+   [operator flow](references/workspace.md#operator-flow-and-status) before
+   exposing controls; a styled draft list is not a complete review workflow.
 5. Verify in the real viewer: filtering, video detail/thumbnail, select → save
    draft/held queue → reload → worker dry-run reads that same job. Retrying the
    same action must not create another job. Inspect desktop and narrow layouts.
    This proof must not perform an upload, download full media, modify Drive or
    activate a recurring task. Keep authorization flags unchanged.
+   Verify date/channel/settings validation at the action boundary, and keep
+   queue state, validation verdict/time and actual execution separate in the UI.
 
 ## Keep operation and evidence consistent
 

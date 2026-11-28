@@ -31,6 +31,32 @@ automatic, silently mirror jobs to unrelated files, or require the user to copy
 tokens/technical JSON. A script that loads a private export is only an export
 reader until actual supported retrieval and round-trip identity are verified.
 
+## Operator flow and status
+
+Keep preparation usable even when execution is not enabled:
+
+- **Prepare draft** saves the selected source and explicit target/mode. **Review
+  draft** opens the upload settings and unresolved choices. A saved draft is not
+  evidence that those choices have been reviewed.
+- Populate targets from a private registry of verified connected channels,
+  including connection identity and saved verification evidence. The registry
+  is assignment data, not a channel constant in frontend source. Render it
+  without a new Google request. An unverified target remains incomplete; a
+  typed name or non-empty channel ID does not establish a connection.
+- An **Ask Muse to review/update** control uses an actual supported host handoff
+  with the stored job ID/revision or Inbox scope. Verify delivery before saying
+  Sent. A request saved in a database is not a running worker. If delivery is
+  unavailable, show the concrete next step without asking for tokens or JSON.
+  Read/review requests do not authorize transfers or new account onboarding.
+- Keep queue state (**Draft**, **On hold**, **Running**) separate from validation
+  (**Passed**, **Needs review**, **Expired**). A dry-run's Held verdict must not
+  masquerade as the entry's queue state or a worker heartbeat. Show validation
+  time and expire it by the actual validator's revision/age policy. Preserve
+  the previous acknowledgement as evidence.
+- Lead with the snapshot's last successful check and the job's saved/validated
+  times in WIB. Reading the store now does not make its data current. Keep
+  technical read times and export/schema details in the info panel.
+
 ## Drive Inbox
 
 Read the connected Drive workspace using its existing connector/API. Inspect the
@@ -50,6 +76,10 @@ source; do not convert its failure into a missing-video state.
 Follow native facets: **All**, **Ready**, **In queue**, **Uploaded**, **Needs action**;
 search title/source/profile/batch; source folder/profile/batch filters; sort and
 selection count. Filtering changes the visible list, never actual queue order.
+Include a collection filter when several collections are represented. Do not
+invent source-folder values when the importer did not record them. Put bulk
+select/unselect and clearing selection beside the count, scoped to all matching
+eligible packages, not just the rendered page.
 Open the Inbox on **Newest in Drive**. Sort by the creation time of the
 metadata file when the index has it, with the manifest's recorded creation time
 as fallback. Show the same date in the **Drive added** column (native
@@ -67,12 +97,20 @@ selection by package identity across pages, show selections outside the page or
 filters in the count, and apply bulk select to all matching eligible packages. Uploaded/conflicting/missing/unknown-source items must not silently become
 ready. One source's failure does not erase the last successful Inbox snapshot.
 Keep retrieval time and partial/failed status separate from successful empty data.
+Provide an explicit supported **Update Inbox via Muse** handoff when the agent
+owns inventory refresh. Reloading `listinbox` from storage is not a Drive refresh.
+Thumbnail reads can have their own connector/cache cost; load bounded previews
+and do not equate listing/filtering cached rows with zero thumbnail requests.
 
 Combine valid source/package receipts with the same executor ledger. If history
 access is incomplete, status is unknown, not confirmed Ready. Titles and display
 names can help review but cannot establish duplicate identity. For matching source
 IDs/versions already assigned to a non-cancelled job, return that job rather than
 creating a second one. Do not invent a native receipt for arbitrary raw files.
+Enforce source eligibility, receipt/ledger checks and duplicate handling in the
+server action as well as the client. A disabled checkbox is not an admission
+guard. Pending receipts and uncertain prior uploads require reconciliation,
+not normal admission as a fresh upload.
 Follow [upload workflow](../../ytfusion-operations/references/upload-workflow.md)
 for supported package normalization and recognized history.
 
@@ -102,6 +140,22 @@ Retried UI requests must be idempotent. A UI acknowledgement says **Saved** only
 after durable storage succeeds; a worker acknowledgement records the exact same
 job/version. Browser localStorage alone cannot own operational jobs.
 
+Review includes title, description, tags, category, audience, AI disclosure,
+thumbnail reference and playlist choice, plus target, mode and timing. Prefill
+only recorded package/assignment values, showing missing choices honestly.
+Save the complete reviewed snapshot with an expected revision; do not reconstruct
+different settings from package defaults after handoff. Legacy minimal drafts
+remain unreviewed, with their identity/state/history unchanged until saved.
+Changing reviewed settings invalidates the old validation without erasing it.
+
+Validate modes/dates and channel readiness at the server boundary. A scheduled
+review requires a valid future publication timestamp with an explicit timezone;
+do not offer a schedulable job that always saves `publish_at=null`. If timing is
+not implemented, hide or disable that choice with a concise reason. Saving a
+reviewed date does not start a scheduler. Persist incomplete preparation as
+incomplete, never Passed/ready for execution. Full transfer defaults remain in
+the [upload workflow](../../ytfusion-operations/references/upload-workflow.md).
+
 For full controls, follow
 [native queue semantics](../../ytfusion-operations/references/yt-upload.md#queue-and-schedule-contract)
 and [executor recovery](../../ytfusion-operations/references/muse-executor.md#recurring-tasks-and-durable-upload-state).
@@ -120,12 +174,23 @@ must not start/stop workers. Scheduler persistence and surviving an in-flight
 VM restart are separate capabilities requiring evidence.
 
 History includes accepted upload facts even when thumbnail, playlist, receipt or
-cleanup is pending. Label that work **Needs action / Finishing pending**. A video
-ID alone is not completion. Sync native-compatible Drive history before declaring
+cleanup is pending. Label proven pending/failed work **Needs action / Finishing
+pending**. Missing historical finishing/cleanup evidence is **Not recorded**,
+not an invented pending task or successful completion. A video ID alone is not
+completion. Sync native-compatible Drive history before declaring
 the package Uploaded across devices; show pending sync explicitly. Never rewrite
 metadata to claim success. Hide completed cards only after the required workflow
 is resolved, while retaining identity/receipt/recovery evidence. Staging cleanup
 follows assigned ownership/policy; clearing a card does not delete any media.
+
+Use the same evidence-based status projection in Inbox facets and History.
+Recognized receipt/accepted evidence can establish Uploaded while completion
+details remain Not recorded; genuine receipt/finishing failures remain visible.
+Complete requires the assigned finishing, receipt and cleanup outcomes, with
+optional cleanup Not requested distinct from pending. Derive coverage captions
+and counts from the same current data, not a hardcoded pilot summary. Provide
+local History search/channel/status filters and a YouTube link from a known
+video ID, keeping long receipt diagnostics in expandable details.
 
 ## Verification and handoff
 
@@ -136,6 +201,11 @@ follows assigned ownership/policy; clearing a card does not delete any media.
   a changed/unknown source is blocked or explicitly held for review.
 - Verify empty/search/filter states, thumbnail/detail, selection scope and clear
   removal of only a disposable held draft. No transfer is needed for these checks.
+- Use disposable fixtures for full review/save/export round trips, stale
+  validation, invalid schedules, revision conflicts, dynamic target readiness
+  and receipt/duplicate admission. Confirm missing historical evidence does not
+  become pending work, and test cached filtering/bulk selection across pages.
+  Keep fixtures out of the delivered inventory and preserve real jobs/flags.
 - Inspect desktop/narrow viewers; keep a compact native-like list and useful
   controls. UI copy stays short; secondary explanation belongs in tooltips/detail.
 - Record source/skill revisions, Space identity, authoritative store and actual

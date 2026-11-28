@@ -35,6 +35,12 @@ When the user requests a visual Drive Inbox/queue, use
 actual Space-to-worker bridge, persist stable held jobs and verify a read-only
 worker round trip before exposing execution controls. An existing one-off pilot
 script does not become a queue executor merely because a Space was added.
+Consume the exact reviewed job/revision from that store or versioned bridge.
+Do not replace its audience, AI, thumbnail, playlist, visibility or timing with
+different package defaults after review. An incomplete legacy draft or an
+expired validation stays incomplete until explicitly reviewed; retain its old
+evidence and identity. The workspace's supported review/update handoff is not
+authorization to upload or start a recurring task.
 
 Keep an explicit `agent_executor` decision across continuations. A connector or
 receipt failure is a leg to repair, not a reason to start the native backend,

@@ -45,7 +45,8 @@ Keep the native density: compact title/actions, workspace navigation, status
 filters, source facets and aligned rows. Keep the page range and previous/next
 controls beside the result count. Show **Newest in Drive** as the default
 sort in the existing filter row. Show the Drive arrival timestamp in a sortable
-**Masuk Drive** column, with a labeled row on narrow screens. Put thumbnail/title
+**Drive added** column (**Masuk Drive** in the native capture), with a labeled
+row on narrow screens. Put thumbnail/title
 and source labels before file size/status. For queued packages, show the
 worker and YouTube destination in Status, plus the upload start and scheduled
 publish time in WIB when available. Use a restrained Drive accent for source actions and
@@ -58,7 +59,10 @@ History**; its own shell replaces the unrelated YtFusion sidebar.
 Retain per-channel/mode groups, destination clarity, next timing and expandable
 video details. A source profile is not the destination. Native action buttons
 are design references: enable only actions the assigned executor implements.
-Draft/held state and the actual worker acknowledgement must stay visible.
+Queue state and the distinct validation verdict/time must stay visible. Prefer
+**Review draft** and a supported agent handoff when those are the next working
+steps. Show the connected target from assignment data, not a hardcoded pilot
+channel or a free-text ID that appears verified.
 
 ![Native timing and queue review](ui/queue-settings-desktop.png)
 
@@ -77,6 +81,9 @@ Do not reproduce unrelated navigation or a native layout defect in a Muse Space.
 The narrow captures crop the native app-shell header; Muse supplies its own
 compact header. The native Inbox currently uses text rows; a declared thumbnail
 preview may be added without replacing the compact title/source/status layout.
+Adapt bottom spacing/sticky controls to the actual Muse navigation overlay on
+narrow screens. Test the end of the list and expanded details in the real viewer;
+a full-page builder screenshot does not prove controls are unobstructed.
 
 ## Current source map
 
