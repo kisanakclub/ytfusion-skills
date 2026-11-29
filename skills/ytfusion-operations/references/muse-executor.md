@@ -192,6 +192,10 @@ runtime supports them and whether dispatch was accepted, instead of inventing
 hooks or treating a saved request as delivery. Availability of a background-task
 API does not prove process survival, schedule persistence or restart recovery.
 Keep these implementation and verification claims separate.
+Provide a supported owner-assignment apply/revoke path for exact jobs/queues
+and reviewed revisions; ordinary operation must not require editing source or
+SQL. Any assignment/store authorization mismatch fails closed. Building this
+path does not authorize activating real work.
 
 Admission/claim requires current selected-source evidence, the matching reviewed
 revision, allowed target/publication policy and actual execution authorization.
@@ -214,6 +218,13 @@ production flags unchanged. Expose Start/Pause/Retry only for implemented handle
 disabled Start may explain the missing assignment authorization in a tooltip.
 A real upload or recurring task requires its assigned scope and host approvals,
 not merely a successful isolated test.
+
+Include a restart test through the actual runner/production-driver code with
+injected network: insert succeeds, accepted ID is persisted, receipt fails, a
+new runner repairs the same video and insertion count stays one. Also interrupt
+the acceptance-report acknowledgement. Recovery must use durable attempt/video
+identity or hold an unknown outcome; title search cannot establish identity.
+Passing an in-memory fake state machine alone does not prove this driver path.
 
 ### Scheduled invocations
 
