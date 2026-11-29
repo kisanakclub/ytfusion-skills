@@ -17,6 +17,7 @@ from pathlib import Path
 import subprocess
 import sys
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader
 from playwright.async_api import async_playwright
@@ -121,6 +122,8 @@ async def capture(args):
         installation_device=lambda: 'local', dashboard_home=lambda request: '/')
     channels, publications = fixtures(source)
     errors, writes, detail_calls = [], [], []
+    schedule_calls = []
+    schedules_checked = NOW - timedelta(days=1)
     pending_reach = False
     traffic_reach_pending = False
     optional_reports = {}
@@ -136,6 +139,7 @@ async def capture(args):
         await page.add_init_script("localStorage.setItem('theme','dark-mode'); localStorage.setItem('sidebarCollapsed','true');")
 
         async def route(request):
+            nonlocal schedules_checked
             parsed = urlparse(request.request.url)
             path = parsed.path
             if path == '/api/channel-statistics/activity' and request.request.method == 'POST':
@@ -144,9 +148,16 @@ async def capture(args):
                     at=day+'T18:00:00Z',title='A quiet home with warm natural materials',timing='publish')
                     for i,day in enumerate(('2026-11-03','2026-11-08','2026-11-14','2026-11-14','2026-11-20','2026-11-24'))]
                 events.extend([dict(id='scheduled',video_id='00000000999',kind='scheduled',day='2026-11-29',at='2026-11-29T12:00:00Z',title='Upcoming on YouTube',timing='publish'),
+                    dict(id='queue:shared-date',kind='queued',day='2026-11-29',at='2026-11-29T14:00:00Z',title='Queued on the same date',timing='publish',privacy='scheduled',state='queued',paused=False),
                     dict(id='queue:demo',kind='queued',day='2026-11-30',at='2026-11-30T12:00:00Z',title='Next planned upload',timing='upload',privacy='public',state='queued',paused=False)])
+                if schedule_calls:
+                    events.append(dict(id='scheduled-new',video_id='00000000998',kind='scheduled',day='2026-11-28',at='2026-11-28T12:00:00Z',title='Newly checked schedule',timing='publish'))
                 await request.fulfill(json=dict(success=True,activity=dict(channel_id=channel['channel_id'],events=events,
-                    coverage=dict(status='available',complete=False,known_videos=50,catalog_updated=NOW.isoformat(),queue_status='available'))))
+                    coverage=dict(status='available',complete=False,known_videos=50,catalog_updated=NOW.isoformat(),publishing_updated=schedules_checked.isoformat(),queue_status='available'))))
+            elif path == '/api/channel-publishing/refresh' and request.request.method == 'POST':
+                schedule_calls.append(request.request.post_data_json)
+                schedules_checked = NOW
+                await request.fulfill(json=dict(success=True,channel=dict(status='available')))
             elif path == '/api/channel-statistics/content' and request.request.method == 'POST':
                 body=request.request.post_data_json
                 content_calls.append(body)
@@ -341,6 +352,66 @@ async def capture(args):
         await page.locator('#chartActivity').get_by_role('button',name='Close video activity details',exact=True).click()
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity.png'))
         assert '1 scheduled' in await page.locator('#chartActivity').inner_text()
+        before_requests=len(detail_calls)
+        performance=await page.locator('#insightsOverview').inner_text()
+        await page.get_by_role('button',name='Recent + Upcoming',exact=True).click()
+        await page.clock.run_for(1100)
+        pacific_today=NOW.astimezone(ZoneInfo('America/Los_Angeles')).date()
+        assert await page.evaluate("end=>currentChartTimeframe==='30d' && currentChart.data.labels.at(-1)===end",(pacific_today+timedelta(days=30)).isoformat())
+        assert await page.evaluate("currentChart.data.datasets.every(row=>row.data.slice(currentChart.data.labels.indexOf('2026-11-26')).every(value=>value===null))")
+        assert await page.locator('#insightsOverview').inner_text()==performance
+        assert 'Scheduled 1' in await page.locator('#chartActivityLegend').inner_text()
+        assert 'Queued 2' in await page.locator('#chartActivityLegend').inner_text()
+        async def click_plan(offset,title):
+            point=await page.evaluate('''offset => {const box=currentChart.canvas.getBoundingClientRect();return {
+                x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-29')),
+                y:box.y+currentChart.scales.publications.top+10+offset*18};}''',offset)
+            await page.mouse.click(point['x'],point['y'])
+            await page.locator('#chartActivity .ca-detail').get_by_text(title,exact=True).wait_for()
+            assert await page.locator('#chartActivity .ca-detail li').count()==1
+            await page.get_by_role('button',name='Close video activity details',exact=True).click()
+        await click_plan(1,'Upcoming on YouTube')
+        await click_plan(2,'Queued on the same date')
+        await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
+        await page.locator('.chart-modal-content').screenshot(path=str(output/'statistics-upcoming.png'))
+        await page.set_viewport_size({'width':430,'height':1000})
+        await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
+        assert await page.locator('.chart-modal-content').evaluate('node=>node.scrollWidth<=node.clientWidth+1')
+        await page.locator('.chart-modal-content').screenshot(path=str(output/'statistics-upcoming-mobile.png'))
+        await page.set_viewport_size({'width':1600,'height':1000})
+        await page.locator('#insightsPlot').scroll_into_view_if_needed()
+        point=await page.evaluate('''() => {const box=currentChart.canvas.getBoundingClientRect(),index=currentChart.data.labels.indexOf('2026-11-14');return {
+            x:box.x+currentChart.scales.x.getPixelForValue(index),y:box.y+currentChart.getDatasetMeta(0).data[index].y};}''')
+        await page.mouse.move(point['x'],point['y']);await page.clock.run_for(350)
+        assert await page.evaluate("currentChart.tooltip.afterBody.includes('Published: 2 videos')")
+        await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity-hover.png'))
+        point=await page.evaluate('''() => {const box=currentChart.canvas.getBoundingClientRect();return {
+            x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-29')),
+            y:box.y+currentChart.chartArea.top+30};}''')
+        await page.mouse.move(point['x'],point['y']);await page.clock.run_for(350)
+        await page.locator('#activityCanvasTooltip').get_by_text('2026-11-29',exact=True).wait_for()
+        assert 'Scheduled on YouTube: 1' in await page.locator('#activityCanvasTooltip').inner_text()
+        assert 'Queued publish: 1' in await page.locator('#activityCanvasTooltip').inner_text()
+        await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-upcoming-hover.png'))
+        await page.mouse.move(0,0)
+        await page.get_by_role('combobox',name='Upcoming range').select_option('7')
+        assert await page.evaluate("end=>currentChart.data.labels.at(-1)===end",(pacific_today+timedelta(days=7)).isoformat())
+        await page.get_by_role('combobox',name='Upcoming range').select_option('90')
+        assert await page.evaluate("end=>currentChart.data.labels.at(-1)===end",(pacific_today+timedelta(days=90)).isoformat())
+        await page.get_by_role('combobox',name='Upcoming range').select_option('30')
+        assert not schedule_calls, 'Browsing ranges and hover must not refresh Google schedules'
+        height_before=await page.evaluate('currentChart.scales.publications.height')
+        await page.get_by_role('button',name='↻ Refresh schedules',exact=True).click()
+        await page.wait_for_function("document.getElementById('chartActivityLegend').textContent.includes('Scheduled 2')")
+        assert schedule_calls==[{'channel':'Aurora_Studio'}]
+        assert await page.evaluate('currentChart.scales.publications.height')>height_before, 'A new marker lane must resize after refresh'
+        assert '27 Nov 2026, 12:00 WIB' in await page.locator('#chartActivityFreshness').inner_text()
+        assert len(detail_calls)==before_requests, 'Schedule refresh must not refresh Analytics'
+        await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
+        await page.clock.run_for(500)
+        await page.locator('.chart-modal-content').screenshot(path=str(output/'statistics-schedules-refreshed.png'))
+        await page.get_by_role('button',name='Recent + Upcoming',exact=True).click()
+        assert len(detail_calls)==before_requests,'Upcoming controls must not fetch Analytics reports'
         await page.set_viewport_size({'width':430,'height':1000})
         assert await page.locator('#chartActivity').evaluate('node=>node.scrollWidth<=node.clientWidth+1')
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity-mobile.png'))

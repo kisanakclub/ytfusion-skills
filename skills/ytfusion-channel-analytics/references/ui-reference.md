@@ -278,7 +278,8 @@ through the host's supported installation process only when needed. This is
 a reference-maintenance tool, not a prerequisite for every Muse setup.
 
 The script renders current templates with deterministic fictional data in an
-isolated browser, intercepts every page request and rejects write requests.
+isolated browser, intercepts every page request and rejects operational write requests.
+Read-only report refresh POSTs are fulfilled from synthetic fixtures.
 It does not import src/app.py, start a backend, read account/config files, call
 Google, or require a connected Mac. Inspect all generated images before replacing
 the reviewed references. Do not change the running application to create them.
@@ -297,3 +298,28 @@ publication from a private upload. Preserve partial/unloaded coverage and Privac
 ![Native visible publication counts and planned dates](ui/statistics-activity.png)
 
 ![Native activity on a narrow viewport](ui/statistics-activity-mobile.png)
+
+Recent + Upcoming extends the selected historical graph with a Next 7/30/90
+days selector, Today divider and future shading. Keep performance totals and
+series semantics unchanged; render per-kind counts on their own date-aligned
+rows and show the compact legend above the plot. Reuse `extendWindow`, the
+native marker plugin and current CSS instead of creating a future API period.
+
+![Native recent history and upcoming plans](ui/statistics-upcoming.png)
+
+![Native upcoming view on mobile](ui/statistics-upcoming-mobile.png)
+
+Hover shows the same date's counts alongside performance; a future date or
+marker shows an activity-only tooltip instead of an older nearest metric.
+
+![Native performance hover with publication count](ui/statistics-activity-hover.png)
+
+![Native future hover with scheduled and queued counts](ui/statistics-upcoming-hover.png)
+
+Keep Performance updated and Schedules checked separate and visible. The compact
+Refresh schedules control beside the plot affects this channel only and retains
+the old successful clock during a check or error. A refresh that introduces
+new event rows resizes the native marker axis. The source component and CSS are
+the authority; this screenshot is an anonymous example.
+
+![Native selected-channel schedule refresh](ui/statistics-schedules-refreshed.png)

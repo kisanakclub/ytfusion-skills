@@ -464,3 +464,25 @@ source times, partial queue limits and local-device scope; never imply all VPS
 queues are known. Cache-only clicks/date/metric changes must not request Google.
 Privacy hides titles and links. Reuse native helpers where supported; adapt the
 host transport/store without changing these event meanings or copying real data.
+
+Recent + Upcoming is a client-only chart extension, not an Analytics period.
+Keep `currentChartTimeframe` and historical totals unchanged; extend labels to
+Pacific today + 7/30/90 days and pad both performance series with null, never
+zero or predictions. Use the native Today divider and separate Published,
+Scheduled and Queued marker rows, whose clicks select that exact kind/date.
+The visible legend counts the plotted interval; a saved-plans list may be wider.
+Range/horizon changes must not collect Google data or call report/detail refresh.
+Performance hover appends same-date activity counts; future/marker hover uses
+the native activity tooltip without showing an older nearest performance point.
+Keep queued upload-start and queued publish counts distinct. Hover reads cache
+only, and unknown/partial coverage must not become a fabricated zero.
+
+Performance and schedules have separate visible retrieval clocks. The native
+Refresh schedules action calls only the selected channel's existing
+`/api/channel-publishing/refresh`, then rereads saved activity; it must not
+refresh Analytics, revenue, Reach or other channels. Preserve the last successful
+check and events while pending or failed, dedupe concurrent checks, and reject
+late results for a different channel. Explain request cost in the button tooltip
+(usually two Data API calls, possible identity/pagination additions). Queue
+plans remain local to this executor. Do not advance any clock from a chat
+acknowledgement, local render or cache read.
