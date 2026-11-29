@@ -32,9 +32,11 @@ transfer/finishing/receipt/cleanup procedures.
    Do not assume a snapshot-only limit from an older artifact or promise that
    arbitrary VM processes are reachable from the frontend. No tokens, resumable
    session URLs or private machine paths belong in the frontend.
-4. Build one private **YT Upload** Space with **Drive Inbox**, **Upload Queue**
-   and **History**. Use real assigned metadata and receipts; preserve stable
-   source/job identities, last-successful data and honest partial/error states.
+4. Build one private **YT Upload** Space with queue-first navigation:
+   **Upload Queues → Drive Inbox → History**. Include Server Files before History
+   only when the executor supports that surface. Use real assigned metadata and
+   receipts; preserve stable source/job identities, last-successful data and
+   honest partial/error states.
    Follow the native queue-first flow: channel queue → select videos → review
    the batch plan → supported agent handoff. Resolve source/assignment defaults
    once; per-video editing is an optional override, not a mandatory form for
@@ -50,6 +52,9 @@ transfer/finishing/receipt/cleanup procedures.
    queue state, validation verdict/time and actual execution separate in the UI.
    Apply the [readiness and admission checks](references/workspace.md#readiness-and-admission)
    before describing a draft as queued or a complete workspace as operational.
+   Verify [inventory refresh](references/workspace.md#inventory-refresh) from
+   source collection through durable import to the already-open viewer; a task
+   marked done does not by itself make the displayed inventory fresh.
 
 ## Keep operation and evidence consistent
 

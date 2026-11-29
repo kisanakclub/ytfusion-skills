@@ -52,7 +52,7 @@ Use native component structure and styles together:
   labels: hiding column headers must not leave bare "Not set" or "—" values.
   Show the collection filter and a compact global agenda from saved plans when
   useful; a saved agenda does not imply a live scheduler.
-- **Inbox:** workspace navigation, facets/search, source filters, page range,
+- **Inbox:** queue-first workspace navigation, facets/search, source filters, page range,
   queue picker adjoining the table, then the selection footer's **Add N videos**.
   Retain native Original/Extended information and readable worker/channel/timing
   when actual evidence exists. Put unknown source binding and retrieval details
@@ -94,8 +94,10 @@ executor/last-known device report and YouTube destination in Status, keeping
 validation separate from worker activity, plus the upload start and scheduled
 publish time in WIB when available. Use a restrained Drive accent for source actions and
 YouTube/VPS accent for queue actions; avoid large summary cards or long setup
-explanations. UI labels are English. Muse uses **Drive Inbox / Upload Queue /
-History**; its own shell replaces the unrelated YtFusion sidebar.
+explanations. UI labels are English. Follow native VPS order: **Upload Queues /
+Drive Inbox / Server Files / YouTube History**, omitting unsupported surfaces
+rather than simulating them. A Muse History surface can retain its shorter name;
+its own shell replaces the unrelated YtFusion sidebar.
 Keep the video list the primary workspace. Compact filters and the destination
 queue picker must leave a useful number of rows visible. Measure the actual
 remaining height inside the Muse frame; do not copy a native fixed header offset

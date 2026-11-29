@@ -224,6 +224,17 @@ because an instruction panel opened. Explicitly distinguish an interactive
 snapshot from a live updating app until the full refresh path is verified. Never
 add automatic periodic refresh merely to make the UI seem live.
 
+Where supported private task dispatch exists, wire the refresh action to that
+collector rather than retaining a mandatory copy-to-chat panel. Persist the
+request's channel/report/period scope and task identity; coalesce that same
+scope while in flight. Poll only stored task status while pending, then reread
+the committed snapshot for that scope and stop. This is not periodic Google
+refresh. A task ID proves delivery, and a done marker alone does not prove a
+successful API snapshot. Pass structured collector output through a deterministic
+supported bridge, without chat-retyping records. A failed or partial collection
+retains the relevant last success and its retrieval time. Verify this path in the
+already-open viewer, without refreshing optional groups or other reports.
+
 Advance the displayed retrieval time only from a successful real API fetch saved
 with the snapshot. Reopening the viewer, polling storage or importing old data
 must not replace that time with the current clock. Preserve the separate latest

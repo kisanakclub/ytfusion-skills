@@ -186,6 +186,36 @@ not normal admission as a fresh upload.
 Follow [upload workflow](../../ytfusion-operations/references/upload-workflow.md)
 for supported package normalization and recognized history.
 
+### Inventory refresh
+
+When supported, a click dispatches the existing private collector and returns a
+request/task identity. Coalesce concurrent refreshes for the same binding/scope.
+Poll only that task's stored status while pending, then reread Inbox, facets,
+History and status after its result commits. Stop polling at a terminal state;
+do not poll Google or require reopening the viewer to see a completed update.
+Dispatch accepted, task done and successful source collection are distinct facts.
+Failure retains the last success and shows the failed check separately.
+
+Carry collector output through a deterministic supported bridge, not an agent's
+retyped array of rows or IDs. Persist the source binding/scope, scan identity,
+schema, source-check times and coverage/errors with the payload; validate its
+identity and version before committing. A payload hash detects altered transport,
+not whether Drive actually contains the source. A fresh import clock cannot
+stand in for source verification. Replaying a scan must be idempotent.
+
+Reconcile metadata, receipts and relevant device reports into the shared
+Inbox/History projection. Account for missing files and packages whose uploaded
+media was cleaned up. An incomplete listing or omitted row is not proof of
+deletion, successful upload or eligibility. Retain last-known data with its real
+coverage; a successful empty scan is different from an unavailable source.
+Resolve conflicting canonical identities before merging records. If an earlier
+import created a phantom row, use a reversible audited retirement linked to the
+verified canonical record; preserve jobs, original receipt evidence and history.
+
+Verify the same already-open viewer sees a committed result, duplicate clicks
+share one task, errors preserve the success time, and ordinary browsing causes
+no collection. Separate these checks from real transfer authorization.
+
 ## Upload Queue
 
 One queue belongs to a destination channel ID and publication mode. Reuse that
