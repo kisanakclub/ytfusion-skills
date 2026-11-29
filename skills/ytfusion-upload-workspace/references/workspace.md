@@ -123,6 +123,15 @@ or run media generation. Preserve measured duration when present and leave it
 unknown otherwise. Source profile/batch labels do not identify the destination
 YouTube channel.
 
+Show the source Drive account email and workspace/folder label in a compact
+visible header, rather than only "Assigned workspace" or a hover tooltip. Read
+the verified identity from the active saved connector binding; it is separate
+from the GCP project owner and target YouTube account. Do not hardcode a pilot
+email, infer it from folder ownership, or query Google on each render. If several
+bindings are assigned, show the active one; an unrecorded account remains
+unrecorded. Keep binding/root IDs and verification time in details, and honor
+the workspace's Privacy setting when displaying the email.
+
 Retain stable Drive file IDs plus version/fingerprint, workspace/package identity,
 manifest/video/thumbnail references, source folder/profile/batch, title, size,
 duration choice/measurement and upload history evidence. Keep credential-bearing

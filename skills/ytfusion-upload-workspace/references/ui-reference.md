@@ -54,6 +54,8 @@ Use native component structure and styles together:
   useful; a saved agenda does not imply a live scheduler.
 - **Inbox:** queue-first workspace navigation, facets/search, source filters, page range,
   queue picker adjoining the table, then the selection footer's **Add N videos**.
+  A compact source header shows the active saved Drive account email and folder
+  without hover; keep it distinct from the queue's destination channel.
   Retain native Original/Extended information and readable worker/channel/timing
   when actual evidence exists. Put unknown source binding and retrieval details
   in info rather than a large disabled field or another helper paragraph.
