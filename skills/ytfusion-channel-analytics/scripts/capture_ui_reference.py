@@ -123,6 +123,7 @@ async def capture(args):
     channels, publications = fixtures(source)
     errors, writes, detail_calls = [], [], []
     schedule_calls = []
+    dense_activity = False
     schedules_checked = NOW - timedelta(days=1)
     pending_reach = False
     traffic_reach_pending = False
@@ -145,11 +146,19 @@ async def capture(args):
             if path == '/api/channel-statistics/activity' and request.request.method == 'POST':
                 channel=next(row for row in channels if row['internal_name']==request.request.post_data_json['channel'])
                 events=[dict(id='youtube:'+str(i),video_id=f'{i:011d}',kind='published',day=day,
-                    at=day+'T18:00:00Z',title='A quiet home with warm natural materials',timing='publish')
+                    at=day+'T18:00:00Z',title='A quiet home with warm natural materials',thumbnail='https://i.ytimg.com/vi/AbCdEf_1-23/mqdefault.jpg',timing='publish')
                     for i,day in enumerate(('2026-11-03','2026-11-08','2026-11-14','2026-11-14','2026-11-20','2026-11-24'))]
                 events.extend([dict(id='scheduled',video_id='00000000999',kind='scheduled',day='2026-11-29',at='2026-11-29T12:00:00Z',title='Upcoming on YouTube',timing='publish'),
                     dict(id='queue:shared-date',kind='queued',day='2026-11-29',at='2026-11-29T14:00:00Z',title='Queued on the same date',timing='publish',privacy='scheduled',state='queued',paused=False),
                     dict(id='queue:demo',kind='queued',day='2026-11-30',at='2026-11-30T12:00:00Z',title='Next planned upload',timing='upload',privacy='public',state='queued',paused=False)])
+                if dense_activity:
+                    events=[row for row in events if row['kind']=='queued']
+                    for i in range(29):
+                        day=(date(2026,9,1)+timedelta(days=i*3)).isoformat()
+                        events.append(dict(id='dense-pub:'+str(i),video_id=f'{i:011d}',kind='published',day=day,at=day+'T18:00:00Z',title='Saved publication '+str(i),timing='publish'))
+                    for i in range(10):
+                        day=(date(2026,11,29)+timedelta(days=i*3)).isoformat()
+                        events.append(dict(id='dense-schedule:'+str(i),video_id=f'{100+i:011d}',kind='scheduled',day=day,at=day+'T12:00:00Z',title='Saved schedule '+str(i),timing='publish'))
                 if schedule_calls:
                     events.append(dict(id='scheduled-new',video_id='00000000998',kind='scheduled',day='2026-11-28',at='2026-11-28T12:00:00Z',title='Newly checked schedule',timing='publish'))
                 await request.fulfill(json=dict(success=True,activity=dict(channel_id=channel['channel_id'],events=events,
@@ -346,9 +355,15 @@ async def capture(args):
         # Click the actual canvas marker, without using the accessible date list.
         point=await page.evaluate('''() => {const box=currentChart.canvas.getBoundingClientRect();
             return {x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-14')),
-                    y:box.y+currentChart.scales.publications.top+10};}''')
+                    y:box.y+currentChart.scales.publications.top+12};}''')
         await page.mouse.click(point['x'],point['y'])
         await page.locator('#chartActivity .ca-detail').get_by_text('14 Nov 2026 · 2 videos',exact=True).wait_for()
+        await page.mouse.move(point['x'],point['y']);await page.clock.run_for(350)
+        await page.locator('#activityCanvasTooltip').get_by_text('2 videos published',exact=True).wait_for()
+        assert await page.locator('#activityCanvasTooltip li').count()==2
+        assert await page.locator('#activityCanvasTooltip img').count()==2
+        assert 'A quiet home with warm natural materials' in await page.locator('#activityCanvasTooltip').inner_text()
+        await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-publication-card.png'))
         await page.locator('#chartActivity').get_by_role('button',name='Close video activity details',exact=True).click()
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity.png'))
         assert '1 scheduled' in await page.locator('#chartActivity').inner_text()
@@ -365,15 +380,47 @@ async def capture(args):
         async def click_plan(offset,title):
             point=await page.evaluate('''offset => {const box=currentChart.canvas.getBoundingClientRect();return {
                 x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-29')),
-                y:box.y+currentChart.scales.publications.top+10+offset*18};}''',offset)
+                y:box.y+currentChart.scales.publications.top+12+offset*20};}''',offset)
             await page.mouse.click(point['x'],point['y'])
             await page.locator('#chartActivity .ca-detail').get_by_text(title,exact=True).wait_for()
             assert await page.locator('#chartActivity .ca-detail li').count()==1
             await page.get_by_role('button',name='Close video activity details',exact=True).click()
-        await click_plan(1,'Upcoming on YouTube')
-        await click_plan(2,'Queued on the same date')
+        await click_plan(0,'Upcoming on YouTube')
+        await click_plan(1,'Queued on the same date')
         await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
         await page.locator('.chart-modal-content').screenshot(path=str(output/'statistics-upcoming.png'))
+        assert await page.locator('[data-activity-plans]').get_attribute('aria-expanded')=='false'
+        assert await page.locator('.ca-plans').count()==0, 'Planned activity starts collapsed'
+        await page.locator('[data-activity-plans]').click()
+        assert await page.locator('.ca-plans tbody tr').count()==3
+        assert 'Scheduled on YouTube' in await page.locator('.ca-plans tbody tr').first.inner_text()
+        assert 'Queued · planned publish' in await page.locator('.ca-plans tbody tr').nth(1).inner_text()
+        assert 'Queued · upload start' in await page.locator('.ca-plans tbody tr').nth(2).inner_text()
+        await page.locator('#chartActivity').screenshot(path=str(output/'statistics-plans-expanded.png'))
+        await page.set_viewport_size({'width':430,'height':1000})
+        assert await page.locator('.ca-plans').evaluate('node=>node.scrollWidth<=node.clientWidth+1')
+        await page.locator('#chartActivity').screenshot(path=str(output/'statistics-plans-expanded-mobile.png'))
+        await page.set_viewport_size({'width':1600,'height':1000})
+        await page.locator('[data-activity-plans]').click()
+        await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
+        await page.set_viewport_size({'width':1366,'height':768})
+        await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
+        await page.clock.run_for(500)
+        plot=await page.locator('#insightsPlot').bounding_box()
+        body=await page.locator('#insightsBody').bounding_box()
+        modal=await page.locator('.chart-modal-content').bounding_box()
+        controls=await page.locator('.insights-controls').bounding_box()
+        assert plot['y']+plot['height']<=body['y']+body['height']+1, 'The complete plot and its dates must fit with range controls on a laptop'
+        assert plot['height']>=300, 'The plot must keep a useful reading height'
+        assert await page.locator('#analyticsChart').evaluate('node=>node.getBoundingClientRect().bottom<=node.parentElement.getBoundingClientRect().bottom+1'), 'The chart legend must stay above the activity section'
+        assert controls['y']+controls['height']<=plot['y']
+        await page.locator('.chart-modal-content').screenshot(path=str(output/'statistics-overview-compact.png'))
+        await page.locator('#insightsBody').evaluate('node=>node.scrollTop=node.scrollHeight')
+        assert abs((await page.locator('.insights-controls').bounding_box())['y']-controls['y'])<1
+        assert await page.get_by_role('button',name='90d',exact=True).is_visible()
+        assert len(detail_calls)==before_requests and not schedule_calls, 'Layout and scrolling must not refresh data'
+        await page.set_viewport_size({'width':1600,'height':1000})
+        await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
         await page.set_viewport_size({'width':430,'height':1000})
         await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
         assert await page.locator('.chart-modal-content').evaluate('node=>node.scrollWidth<=node.clientWidth+1')
@@ -393,6 +440,16 @@ async def capture(args):
         assert 'Scheduled on YouTube: 1' in await page.locator('#activityCanvasTooltip').inner_text()
         assert 'Queued publish: 1' in await page.locator('#activityCanvasTooltip').inner_text()
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-upcoming-hover.png'))
+        point=await page.evaluate("""() => {const box=currentChart.canvas.getBoundingClientRect();return {
+            x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-12-02')),
+            y:box.y+currentChart.chartArea.top+30};}""")
+        await page.mouse.move(point['x'],point['y']);await page.clock.run_for(350)
+        assert not await page.locator('#activityCanvasTooltip').is_visible()
+        assert await page.evaluate('currentChart.tooltip.opacity===0'), 'An empty future day must not borrow historical metrics'
+        point=await page.evaluate("""() => {const box=currentChart.canvas.getBoundingClientRect(),index=currentChart.data.labels.indexOf('2026-11-13');return {
+            x:box.x+currentChart.scales.x.getPixelForValue(index),y:box.y+currentChart.getDatasetMeta(0).data[index].y};}""")
+        await page.mouse.move(point['x'],point['y']);await page.clock.run_for(350)
+        assert await page.evaluate('currentChart.tooltip.afterBody.length===0'), 'No zero/no-event activity line in performance hover'
         await page.mouse.move(0,0)
         await page.get_by_role('combobox',name='Upcoming range').select_option('7')
         assert await page.evaluate("end=>currentChart.data.labels.at(-1)===end",(pacific_today+timedelta(days=7)).isoformat())
@@ -404,7 +461,7 @@ async def capture(args):
         await page.get_by_role('button',name='↻ Refresh schedules',exact=True).click()
         await page.wait_for_function("document.getElementById('chartActivityLegend').textContent.includes('Scheduled 2')")
         assert schedule_calls==[{'channel':'Aurora_Studio'}]
-        assert await page.evaluate('currentChart.scales.publications.height')>height_before, 'A new marker lane must resize after refresh'
+        assert await page.evaluate('currentChart.scales.publications.height')==height_before, 'New dates must not add marker rows'
         assert '27 Nov 2026, 12:00 WIB' in await page.locator('#chartActivityFreshness').inner_text()
         assert len(detail_calls)==before_requests, 'Schedule refresh must not refresh Analytics'
         await page.locator('#insightsBody').evaluate('node=>node.scrollTop=0')
@@ -529,11 +586,14 @@ async def capture(args):
         box=await page.locator('.chart-modal-content').bounding_box()
         assert abs(box['width']-desktop_modal['width'])<1 and abs(box['height']-desktop_modal['height'])<1
         await page.locator('.chart-modal-content').screenshot(path=str(output / 'statistics-traffic.png'))
+        await page.set_viewport_size({'width':1600,'height':768})
+        nav_box=await nav.bounding_box()
         await page.locator('#insightsBody').evaluate('node=>node.scrollTop=node.scrollHeight')
         assert await page.locator('#insightsBody').evaluate('node=>node.scrollTop>0'), 'Exercise a genuinely scrolling report'
         scrolled_nav=await nav.bounding_box()
         assert abs(scrolled_nav['y']-nav_box['y'])<1 and await page.locator('.chart-close-btn').is_visible()
         await page.locator('.chart-modal-content').screenshot(path=str(output/'statistics-traffic-scrolled.png'))
+        await page.set_viewport_size({'width':1600,'height':1000})
         traffic_reach_pending=True
         await page.locator('#reportRefresh').click()
         await page.get_by_role('cell',name='Pending',exact=True).first.wait_for()
@@ -638,6 +698,35 @@ async def capture(args):
         await area.screenshot(path=str(output / 'publishing-desktop.png'))
         await page.set_viewport_size({'width': 430, 'height': 1100})
         await area.screenshot(path=str(output / 'publishing-mobile.png'))
+        await page.set_viewport_size({'width':1600,'height':1000})
+        await page.get_by_role('tab',name='Statistics',exact=True).click()
+        dense_activity=True
+        await page.locator('[aria-label="Open views chart"]').first.click()
+        await page.get_by_role('button',name='90d',exact=True).click()
+        await page.get_by_role('button',name='Recent + Upcoming',exact=True).click()
+        await page.wait_for_function("currentChart.data.labels.length>100 && document.getElementById('chartActivityLegend').textContent.includes('Published 29')")
+        await page.clock.run_for(600)
+        assert await page.evaluate('currentChart.scales.publications.height<=66'), 'Counts must not form a vertical waterfall'
+        assert await page.evaluate('currentChart.scales.x.labelRotation===0 && currentChart.scales.x.ticks.length<=8'), 'Dates must be sparse and horizontal'
+        assert await page.evaluate("currentChart.scales.x.ticks.every(row=>!/^\\d{4}-/.test(row.label))")
+        await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity-dense.png'))
+        before=len(detail_calls)
+        await page.set_viewport_size({'width':430,'height':1000})
+        await page.clock.run_for(300)
+        await page.locator('#insightsPlot').scroll_into_view_if_needed()
+        assert await page.evaluate('currentChart.scales.publications.height<=66 && currentChart.scales.x.labelRotation===0 && currentChart.scales.x.ticks.length<=4')
+        point=await page.evaluate("""() => ({
+            x:currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-21')),
+            y:currentChart.scales.publications.top+12})""")
+        await page.locator('#analyticsChart').click(position=point)
+        try:
+            await page.locator('#chartActivity .ca-detail').get_by_text('21 Nov 2026 · 1 video',exact=True).wait_for(timeout=3000)
+        except Exception:
+            await page.locator('.chart-modal-content').screenshot(path='/private/tmp/ytfusion-density-click-debug.png')
+            print('DENSE_CLICK_DEBUG',json.dumps(dict(point=point,body=await page.locator('#insightsBody').bounding_box(),plot=await page.locator('#insightsPlot').bounding_box(),canvas=await page.locator('#analyticsChart').bounding_box(),details=await page.locator('#chartActivity').inner_text(),scroll=await page.locator('#insightsBody').evaluate('node=>node.scrollTop'))))
+            raise
+        assert len(detail_calls)==before, 'A dense marker click reads the saved exact date only'
+        await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity-dense-mobile.png'))
         assert not errors, errors
         assert not writes, writes
         await browser.close()

@@ -301,8 +301,9 @@ publication from a private upload. Preserve partial/unloaded coverage and Privac
 
 Recent + Upcoming extends the selected historical graph with a Next 7/30/90
 days selector, Today divider and future shading. Keep performance totals and
-series semantics unchanged; render per-kind counts on their own date-aligned
-rows and show the compact legend above the plot. Reuse `extendWindow`, the
+series semantics unchanged. Align colored counts on a thin shared date baseline;
+only different kinds on the same date stack, with at most three rows. Use sparse
+horizontal short date labels and keep the compact legend above the plot. Reuse `extendWindow`, the
 native marker plugin and current CSS instead of creating a future API period.
 
 ![Native recent history and upcoming plans](ui/statistics-upcoming.png)
@@ -319,7 +320,35 @@ marker shows an activity-only tooltip instead of an older nearest metric.
 Keep Performance updated and Schedules checked separate and visible. The compact
 Refresh schedules control beside the plot affects this channel only and retains
 the old successful clock during a check or error. A refresh that introduces
-new event rows resizes the native marker axis. The source component and CSS are
+a new kind on the same date resizes the native marker axis; additional dates
+must not grow it. Omit empty/zero activity lines from hover. The source component and CSS are
 the authority; this screenshot is an anonymous example.
 
 ![Native selected-channel schedule refresh](ui/statistics-schedules-refreshed.png)
+
+Long intervals use the same slim activity strip, without alternating dates
+between rows. Exact kind/date details remain clickable on narrow screens.
+
+![Native compact activity over a long interval](ui/statistics-activity-dense.png)
+
+![Native compact activity on a narrow viewport](ui/statistics-activity-dense-mobile.png)
+
+Keep the dialog identity, topic/metric bar and date/custom-date toolbar outside
+its scrolling report body. Desktop metric choices align beside topics; presets
+and Custom dates share a compact toolbar. Reduce spacing rather than hiding
+primary metrics, and keep schedule checks distinct from performance dates. The
+complete plot and date axis fit with range choices on a laptop-height viewport.
+Scroll the report without moving those controls; do not add data requests.
+
+![Native compact header and visible range controls on a laptop](ui/statistics-overview-compact.png)
+
+Marker hover follows Studio's compact anchored card: count, date and saved
+thumbnail/title rows, without moving the graph. Reuse the native component and
+respect Privacy; missing thumbnails show a placeholder without Google lookups.
+Planned activity starts collapsed. Expand it to a time-ordered table with WIB
+date/time, direct video titles and distinct schedule/queue timing, not date chips
+that require another click. Its bounded list adapts to a narrow viewport.
+
+![Native marker card with saved titles and thumbnails](ui/statistics-publication-card.png)
+
+![Optional expanded Planned activity list](ui/statistics-plans-expanded.png)
