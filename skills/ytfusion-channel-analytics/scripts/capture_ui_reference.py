@@ -29,6 +29,7 @@ SOURCE_FILES = (
     'src/static/css/channel_insights.css', 'src/static/js/channel_insights.js',
     'src/channel_insights.py', 'src/channel_reach.py',
     'src/channel_content.py', 'src/static/js/channel_content.js', 'src/static/js/agent_setup.js',
+    'src/channel_activity.py', 'src/static/js/channel_activity.js',
     'docs/CHANNEL_STATISTICS_PRODUCT_PRINCIPLES.md', 'AGENTS.md',
 )
 NOW = datetime(2026, 11, 27, 5, tzinfo=timezone.utc)
@@ -137,7 +138,16 @@ async def capture(args):
         async def route(request):
             parsed = urlparse(request.request.url)
             path = parsed.path
-            if path == '/api/channel-statistics/content' and request.request.method == 'POST':
+            if path == '/api/channel-statistics/activity' and request.request.method == 'POST':
+                channel=next(row for row in channels if row['internal_name']==request.request.post_data_json['channel'])
+                events=[dict(id='youtube:'+str(i),video_id=f'{i:011d}',kind='published',day=day,
+                    at=day+'T18:00:00Z',title='A quiet home with warm natural materials',timing='publish')
+                    for i,day in enumerate(('2026-11-03','2026-11-08','2026-11-14','2026-11-14','2026-11-20','2026-11-24'))]
+                events.extend([dict(id='scheduled',video_id='00000000999',kind='scheduled',day='2026-11-29',at='2026-11-29T12:00:00Z',title='Upcoming on YouTube',timing='publish'),
+                    dict(id='queue:demo',kind='queued',day='2026-11-30',at='2026-11-30T12:00:00Z',title='Next planned upload',timing='upload',privacy='public',state='queued',paused=False)])
+                await request.fulfill(json=dict(success=True,activity=dict(channel_id=channel['channel_id'],events=events,
+                    coverage=dict(status='available',complete=False,known_videos=50,catalog_updated=NOW.isoformat(),queue_status='available'))))
+            elif path == '/api/channel-statistics/content' and request.request.method == 'POST':
                 body=request.request.post_data_json
                 content_calls.append(body)
                 action=body.get('action','peek');channel=body['channel'];page_index=body.get('page',0)
@@ -321,6 +331,20 @@ async def capture(args):
         assert not await page.locator('[data-metric="subscribers"]').is_disabled()
         assert await page.evaluate("currentChartTimeframe === '30d'")
         await page.locator('.chart-modal-content').screenshot(path=str(output / 'statistics-chart.png'))
+        await page.wait_for_function('currentChart.scales.publications?.options.display')
+        # Click the actual canvas marker, without using the accessible date list.
+        point=await page.evaluate('''() => {const box=currentChart.canvas.getBoundingClientRect();
+            return {x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-14')),
+                    y:box.y+currentChart.scales.publications.top+10};}''')
+        await page.mouse.click(point['x'],point['y'])
+        await page.locator('#chartActivity .ca-detail').get_by_text('14 Nov 2026 · 2 videos',exact=True).wait_for()
+        await page.locator('#chartActivity').get_by_role('button',name='Close video activity details',exact=True).click()
+        await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity.png'))
+        assert '1 scheduled' in await page.locator('#chartActivity').inner_text()
+        await page.set_viewport_size({'width':430,'height':1000})
+        assert await page.locator('#chartActivity').evaluate('node=>node.scrollWidth<=node.clientWidth+1')
+        await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity-mobile.png'))
+        await page.set_viewport_size({'width':1600,'height':1000})
         desktop_modal=await page.locator('.chart-modal-content').bounding_box()
         assert await page.locator('#insightsOverview .insights-card').nth(1).get_by_text('72.0% of views',exact=True).is_visible()
         await page.get_by_role('button',name='Last 48h*',exact=True).click()

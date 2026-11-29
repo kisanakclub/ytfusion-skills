@@ -282,3 +282,18 @@ isolated browser, intercepts every page request and rejects write requests.
 It does not import src/app.py, start a backend, read account/config files, call
 Google, or require a connected Mac. Inspect all generated images before replacing
 the reviewed references. Do not change the running application to create them.
+## Publication counts and planned activity
+
+The current native Overview draws publication icons/counts directly on a
+dedicated date-aligned chart axis, above the date labels. Counts stay visible
+without hover or scrolling below the plot. Clicking a canvas marker opens saved
+titles/links and WIB times in `.chart-activity`. Its published-total button also
+opens an accessible date list for keyboard users. Planned YouTube
+schedules and this installation's queued plans have separate labels/counts.
+Use the current app's `channel_activity.js` and `.ca-*` rules from
+`channel_insights.css`; do not recreate a separate timeline theme or infer
+publication from a private upload. Preserve partial/unloaded coverage and Privacy.
+
+![Native visible publication counts and planned dates](ui/statistics-activity.png)
+
+![Native activity on a narrow viewport](ui/statistics-activity-mobile.png)

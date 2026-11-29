@@ -444,3 +444,23 @@ last successful data; avoid repeated login loops or a dashboard that spins forev
 - [Current YouTube Discovery schema](https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest)
 
 - [YouTube RPM definition and view bases](https://support.google.com/youtube/answer/9314357?hl=en)
+## Cached publication activity
+
+Native `POST /api/channel-statistics/activity` with `{channel}` reads the current
+connection's saved Content metadata, matching-channel Publishing cache and this
+installation's owner-scoped queue. Use `src/channel_activity.py` and
+`src/static/js/channel_activity.js` as the current behavior/component reference.
+No Google calls, credential refresh, dispatcher initialization or job writes
+occur. Extend history through the existing explicit Content/Publishing controls.
+
+Draw visible icons/counts per Pacific date on the native chart's separate
+publication axis, aligned above its date labels. Canvas clicks open saved
+titles/links; the total control also opens an accessible date list.
+`published` requires public metadata; `scheduled` is a saved
+YouTube schedule; `queued` is a local plan with separate upload/publish timing
+and pause state. An elapsed schedule needs confirmation, not inferred Published.
+Keep plans separate from historical performance. Retain coverage/completeness,
+source times, partial queue limits and local-device scope; never imply all VPS
+queues are known. Cache-only clicks/date/metric changes must not request Google.
+Privacy hides titles and links. Reuse native helpers where supported; adapt the
+host transport/store without changing these event meanings or copying real data.
