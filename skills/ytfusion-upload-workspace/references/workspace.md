@@ -148,6 +148,10 @@ Include a collection filter when several collections are represented. Do not
 invent source-folder values when the importer did not record them. Put bulk
 select/unselect and clearing selection beside the count, scoped to all matching
 eligible packages, not just the rendered page.
+Already prepared or accepted non-cancelled work is not eligible for selection
+again. Keep its Prepared/Queued row visible in the facet. At the action boundary,
+a repeated request returns the same unchanged job; a conflicting queue/target
+requires an explicit supported move, never an implicit reassignment.
 Open the Inbox on **Newest in Drive**. Sort by the creation time of the
 metadata file when the index has it, with the manifest's recorded creation time
 as fallback. Show the same date in the **Drive added** column (native

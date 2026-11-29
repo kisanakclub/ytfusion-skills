@@ -234,6 +234,7 @@ async def capture(args):
         await page.evaluate("yuShowWorkspace('drive')")
         prepared_row = page.locator('#yuDriveRows .yu-library-row').filter(has_text=prepared['title'])
         assert await prepared_row.locator('.yu-inbox-badge').inner_text() == 'Prepared'
+        assert await prepared_row.locator('.yu-drive-select').is_disabled()
         assert 'target 2:00:00 · 3 songs' in await prepared_row.locator('.yu-video-duration').inner_text()
         assert 'Aurora Studio' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
         assert not await prepared_row.locator('.yu-inbox-queue-destination').count()

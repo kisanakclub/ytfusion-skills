@@ -48,6 +48,8 @@ Use native component structure and styles together:
   meaningful status and next time, quiet utilities and the primary supported
   action. Inside, separate draft rows, accepted-job rows and collapsed completed
   results. Keep aligned Video / Timing / Playlist / Status / Actions columns.
+  Retain the native structural attributes such as mobile `data-label`/group
+  labels: hiding column headers must not leave bare "Not set" or "—" values.
   Show the collection filter and a compact global agenda from saved plans when
   useful; a saved agenda does not imply a live scheduler.
 - **Inbox:** workspace navigation, facets/search, source filters, page range,
