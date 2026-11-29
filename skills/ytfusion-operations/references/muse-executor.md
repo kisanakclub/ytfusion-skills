@@ -178,6 +178,45 @@ the source IP seen by YouTube or sharing across accounts.
 
 ## Recurring tasks and durable upload state
 
+### Space and executor share one operational state
+
+For an assigned operational Upload Workspace, connect the actual executor to
+its authoritative durable jobs. The adapter must read/claim the exact reviewed
+job/revision and report progress/results back to that store, or use a versioned
+bridge with identity-checked acknowledgements. Export plus dry-run validation
+alone is preparation, not an operational queue. Do not mirror jobs into a second
+independent chat/file queue or assume a one-off pilot script is a worker.
+
+Use the host's documented task invocation/storage facilities. Confirm which
+runtime supports them and whether dispatch was accepted, instead of inventing
+hooks or treating a saved request as delivery. Availability of a background-task
+API does not prove process survival, schedule persistence or restart recovery.
+Keep these implementation and verification claims separate.
+
+Admission/claim requires current selected-source evidence, the matching reviewed
+revision, allowed target/publication policy and actual execution authorization.
+Reconcile shared receipts/device reports before insertion. Persist a claim/lease
+and attempt identity transactionally; competing invocations must not both insert.
+No current source check, expired lease with an uncertain upload, or unknown
+insertion outcome may be promoted to fresh Ready work. A local claim lock does
+not coordinate another VM. Preserve the resumable/accepted-video evidence below.
+
+Support controls against the real state: pause blocks later claims while the
+active video finishes; cancel removes waiting work without deleting source media;
+retry/withdraw requires a safe outcome and preserves identity/settings. Store
+acceptance before finishing, then shared receipt and selected cleanup outcomes.
+Heartbeat/report age describes the worker, independently of review validation.
+
+Prove this adapter with disposable jobs and injected Drive/YouTube transports:
+same ID/revision round trip, exclusive claim, pause/cancel, uncertain-outcome
+review and receipt-before-cleanup. Keep fixtures out of the real store and leave
+production flags unchanged. Expose Start/Pause/Retry only for implemented handlers;
+disabled Start may explain the missing assignment authorization in a tooltip.
+A real upload or recurring task requires its assigned scope and host approvals,
+not merely a successful isolated test.
+
+### Scheduled invocations
+
 Create a schedule when the user requests recurring work and the required source,
 channel, timezone, cadence and authorization are resolved. Inspect existing tasks
 first to avoid duplicates, use the supported scheduler, and record its returned

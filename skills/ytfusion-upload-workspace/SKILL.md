@@ -25,6 +25,8 @@ transfer/finishing/receipt/cleanup procedures.
    including current inline/theme rules and matching component classes. Verify
    visual parity as well as working data/actions. Keep the assigned app checkout
    authoritative rather than maintaining a second CSS source in the skill.
+   Inspect the final JavaScript renderers/overrides too: an older template or a
+   copied stylesheet does not establish the current component structure.
 3. Establish which host-supported Space actions, persistent storage and worker
    read/write routes actually work. Prefer direct UI actions when supported.
    Do not assume a snapshot-only limit from an older artifact or promise that
@@ -46,6 +48,8 @@ transfer/finishing/receipt/cleanup procedures.
    activate a recurring task. Keep authorization flags unchanged.
    Verify date/channel/settings validation at the action boundary, and keep
    queue state, validation verdict/time and actual execution separate in the UI.
+   Apply the [readiness and admission checks](references/workspace.md#readiness-and-admission)
+   before describing a draft as queued or a complete workspace as operational.
 
 ## Keep operation and evidence consistent
 
@@ -57,7 +61,9 @@ their actual states. Saving a draft or date does not authorize execution.
 Expose Start, schedule, Pause, Cancel, Retry or cleanup only when the assigned
 executor implements their semantics and the action's authorization is resolved.
 A held queue and implemented read-only worker contract are useful completion
-milestones; report missing execution legs honestly instead of adding decorative
+milestones, not completion of an assigned operational queue. Implement its
+supported store/worker adapter when that work is assigned; verify it with an
+isolated transport before changing production authorization. Report missing execution legs honestly instead of adding decorative
 controls or switching to native YtFusion. Retain existing native installations
 and queues without starting them for an `agent_executor` assignment.
 

@@ -69,6 +69,51 @@ Inbox picker and Review & queue source, not just a pilot screenshot.
   times in WIB. Reading the store now does not make its data current. Keep
   technical read times and export/schema details in the info panel.
 
+## Readiness and admission
+
+Use the native distinctions, with one projection for Inbox, queue and History:
+
+| Evidence | Operator-facing state |
+| --- | --- |
+| Source exists in the saved inventory; no assigned work | Ready in Drive, with the inventory's actual check time |
+| Saved draft or held plan; executor has not accepted it | Prepared / Draft · Not started |
+| Executor accepted the exact revision; no active claim | Queued, Paused or Waiting for schedule, according to its actual control/timing state |
+| Current executor report/claim | Processing and the measured stage/progress; show last report time |
+| YouTube accepted a video ID | Uploaded, retaining publication intent and pending finishing/receipt work |
+| Required finishing, shared receipt and selected cleanup resolved | Completed |
+| Uncertain outcome, conflicting source/report or failed required leg | Needs attention, with the specific next action |
+
+The **In queue** facet may include preparation, as native does. Its row badge
+still says **Prepared** until executor acceptance; the selected target is not a
+worker report. **On hold** on a draft is not a paused running queue. Validation
+expiry belongs in review/info, not as the upload stage or several repeated badges.
+Private/public/unlisted/scheduled are publication policies, not execution states.
+Unknown historical completion details remain **Not recorded**.
+
+Browsing cached inventory must not initiate a scan. Stale source data can be
+saved as a draft with a pending source check; neither Add nor a saved time makes
+it executable. On explicit review/update, resolve only the selected package's
+metadata/file identity and version, shared receipts and applicable device reports
+through the existing transport. Retain the successful check's scope, version,
+time and partial/failed coverage. Unavailable evidence is unknown, not Ready.
+
+Enforce those checks at server admission/validation and again before an execution
+claim, bound to the reviewed revision and fingerprint. A cached receipt gate or
+stale tooltip alone is insufficient. A changed source, receipt-pending upload,
+another device's active assignment or incomplete relevant coverage holds the job
+for reconciliation. Keep the last successful inventory on failure. Do not fetch
+all workspaces or media for each click, or describe an instance-local claim lock
+as cross-device exclusion.
+
+Distinguish four deliverables: **prepared UI**, **implemented adapter**,
+**connected worker round trip**, and **live upload verified**. When an operational
+queue is assigned, a draft-only store and export/dry-run/ack are intermediate
+results. Connect the selected agent executor to the same durable store using
+the [executor contract](../../ytfusion-operations/references/muse-executor.md#space-and-executor-share-one-operational-state).
+Verify its controls and result reports with an isolated transport; preserve real
+authorization/jobs until an actual run is assigned. Do not call a missing adapter
+a Muse limitation without evidence from the host's supported APIs.
+
 ## Drive Inbox
 
 Read the connected Drive workspace using its existing connector/API. Inspect the
@@ -84,6 +129,11 @@ duration choice/measurement and upload history evidence. Keep credential-bearing
 download URLs backend-only; render safe host-served thumbnail previews or an
 honest placeholder. A short-lived thumbnail URL can expire independently of the
 source; do not convert its failure into a missing-video state.
+Preserve native **Original / Extended** source settings, including target minutes
+and music count, separately from measured runtime. Retain those settings in the
+reviewed snapshot. An executor that cannot perform an assigned extension must
+hold that leg explicitly, never silently upload the original instead. A final-video
+assignment does not authorize new generation/rendering merely to fill this UI.
 Retain the available manifest's YouTube settings and value-presence/provenance
 in the private cache. Importer-omitted or not-yet-loaded metadata is not proof
 that the source has no description/tags. Resolve cached values first; an explicit
@@ -253,6 +303,10 @@ video ID, keeping long receipt diagnostics in expandable details.
   Keep optional per-video overrides without requiring repeated metadata entry.
 - Inspect desktop/narrow viewers; keep a compact native-like list and useful
   controls. UI copy stays short; secondary explanation belongs in tooltips/detail.
+- Verify Prepared versus executor-accepted Queued with different fixtures, and
+  stale/foreign-device/receipt evidence at the action boundary. Fixture transport
+  checks cover exclusive claim, pause/cancel and acceptance-before-finishing;
+  they do not authorize production transfer. Reuse already-passing planner tests.
 - Record source/skill revisions, Space identity, authoritative store and actual
   bridge. Report what is implemented, what is held and what was not live-tested.
   Update the same Space on future changes and preserve jobs/grants/preferences.

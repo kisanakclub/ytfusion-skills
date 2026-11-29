@@ -81,6 +81,10 @@ serta [screenshot anonim bawaan](skills/ytfusion-upload-workspace/references/ui-
 Operations tetap mengatur akun dan kontrak upload/finishing/receipt/cleanup.
 Workspace memakai CSS/template native dari checkout yang sama, dengan kelas
 komponen yang sesuai dan pemeriksaan visual; sumber CSS tetap di YtFusion.
+Struktur renderer native terbaru juga menjadi acuan. Draft tampil **Prepared**,
+sedangkan **Queued** memerlukan penerimaan executor. Untuk antrean operasional,
+adapter harus memakai store yang sama, memeriksa sumber/receipt terbaru sebelum
+eksekusi, dan mengembalikan progress/hasil; dry-run saja adalah tahap persiapan.
 
 ```text
 Pasang skills/ytfusion-upload-workspace dan verifikasi discovery. Gunakan untuk

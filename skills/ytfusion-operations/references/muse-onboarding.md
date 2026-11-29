@@ -28,6 +28,10 @@ user intervention. Setup alone does not authorize an upload, publication or Live
    Follow the native channel-queue and batch-plan workflow for routine uploads.
    Existing private pilot data is not the default task; per-video metadata forms
    are optional overrides to the resolved package/assignment settings.
+   A prepared UI is an intermediate milestone when an operational queue is
+   assigned. Follow the workspace's readiness/admission checks and the executor's
+   one-store adapter contract; Prepared is not worker-accepted Queued. Prove the
+   connection and control semantics with isolated jobs before enabling real work.
 2. Inspect actual connectors, cloud browser, local computer control, execution,
    persistent storage, networking and job facilities. Follow an existing mode
    choice. For a new Muse final-video uploader, prefer `agent_executor` when its
@@ -174,6 +178,10 @@ files/text to the builder, not screenshots alone. Keep CSS authoritative in
 YtFusion, with generated copies only in build output. Compare typography,
 colors, density and geometry at equal desktop/narrow viewports. An installed
 guide or working data does not prove that the delivered visuals match native.
+Inspect final JavaScript render/override structure as well as CSS: native compact
+expandable channel summaries, draft/accepted/completed sections, Inbox selection
+footer and Original/Extended source settings must not be replaced by a new card
+system. Review expiry and technical IDs belong in detail, not the main upload stage.
 
 Full channel-stats-style setup includes Statistics and the read-only Publishing
 overview, English labels by default, filters, charts, available earnings/RPM,

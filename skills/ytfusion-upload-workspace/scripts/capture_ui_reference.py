@@ -24,6 +24,7 @@ SOURCE_FILES = (
     'src/static/js/yt_queue_schedule.js', 'src/static/js/yt_upload_clock.js',
     'src/static/js/yt_queue_order.js', 'src/static/js/yt_upload_progress.js',
     'src/static/js/yt_completed_groups.js', 'src/static/js/hds_upload_sync.js',
+    'src/static/js/yt_video_duration.js', 'src/static/css/yt_drive_workspace.css',
     'src/static/js/yt_project_activity.js', 'src/static/css/yt_project_activity.css',
     'src/static/css/yt_drive_inbox.css', 'src/static/css/yt_channel_queue.css',
     'src/static/css/yt_queue_schedule.css',
@@ -44,6 +45,8 @@ def fixtures():
                         original_duration_seconds=720 + index * 85,
                         youtube=dict(title=title, description='Fictional reference video.', tags=['design'],
                                      category='22', privacy='private'))
+        if index == 4:
+            manifest['extended_duration'] = dict(minutes=120, musicCount=3)
         row = dict(manifest=manifest, manifestPath=f'Studio/Metadata/{index}.json',
                    driveCreatedAt=(NOW - timedelta(hours=index)).isoformat(),
                    root='Synthetic Drive', matchCount=1,
@@ -203,6 +206,38 @@ async def capture(args):
         await page.evaluate("yuOpenQueueSchedule('synthetic-private')")
         await page.locator('#yuQueueScheduleDialog').wait_for(state='visible')
         await page.locator('#yuQueueScheduleDialog').screenshot(path=str(output / 'queue-settings-desktop.png'))
+        await page.locator('#yuQueueScheduleDialog').evaluate('(dialog) => dialog.close()')
+
+        # A prepared source belongs in the In queue facet, but its badge must
+        # not claim executor acceptance. This state is distinct from the two
+        # accepted queued jobs already pictured above. All data is fictional.
+        prepared = dict(
+            queue_id='synthetic-scheduled', project='project-4',
+            projectRef=rows[4]['manifest']['projectRef'], draft_name='Final',
+            channel_id='quiet', privacy='scheduled',
+            title=rows[4]['manifest']['youtube']['title'], description='Fictional reference video.',
+            tags=['design'], category_id='22', made_for_kids=False,
+            contains_synthetic_media=True, publish_at=(NOW + timedelta(days=5)).isoformat(),
+            video_path='drive://synthetic-file-4', video_name=rows[4]['video']['name'],
+            original_duration_seconds=1060, extended_duration=dict(minutes=120, musicCount=3),
+            _drive_job_id='synthetic-package-4',
+            _drive_source=dict(root='Synthetic Drive', manifestPath=rows[4]['manifestPath'],
+                               videoPath='Studio/Videos/4.mp4'),
+            _filename_match_checked=True, _filename_match_version=2,
+            collectionName='Studio Collection', collectionId='synthetic-collection')
+        await page.evaluate('''draft => {
+            yuQueue.push(draft);
+            yuChannelOpen.set('synthetic-scheduled',true);
+            yuRenderQueue();
+        }''', prepared)
+        await area.screenshot(path=str(output / 'upload-queue-prepared-desktop.png'))
+        await page.evaluate("yuShowWorkspace('drive')")
+        prepared_row = page.locator('#yuDriveRows .yu-library-row').filter(has_text=prepared['title'])
+        assert await prepared_row.locator('.yu-inbox-badge').inner_text() == 'Prepared'
+        assert 'target 2:00:00 · 3 songs' in await prepared_row.locator('.yu-video-duration').inner_text()
+        assert 'Aurora Studio' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
+        assert not await prepared_row.locator('.yu-inbox-queue-destination').count()
+        await area.screenshot(path=str(output / 'drive-inbox-prepared-desktop.png'))
         assert not errors, errors
         assert not writes, writes
         await browser.close()
@@ -211,6 +246,10 @@ async def capture(args):
                     source_has_local_changes=bool(subprocess.check_output(
                         ['git', '-C', str(source), 'diff', 'HEAD', '--name-only', '--', *SOURCE_FILES], text=True).strip()),
                     synthetic_data=True,
+                    scenarios=dict(
+                        accepted='Two accepted private queued jobs with recorded upload starts.',
+                        prepared='One scheduled draft with source Extended settings; Prepared badge, no worker destination.',
+                        limitations='Offline UI fixtures only; no upload, scheduler or executor proof.'),
                     source_sha256={name: hashlib.sha256((source / name).read_bytes()).hexdigest() for name in SOURCE_FILES},
                     images=sorted(path.name for path in output.glob('*.png')))
     (output / 'source.json').write_text(json.dumps(manifest, indent=2) + '\n')

@@ -38,6 +38,42 @@ second token table. Check long titles, empty/partial data and draft/held states.
 Working queue actions alone do not establish visual parity; report actual host
 limitations and distinguish source, installed skill and delivered workspace.
 
+### Match the rendered structure
+
+Follow the final `yuRenderChannels`/`yuRenderQueue` and booking/editor overrides
+in `yt_channel_queue.js`, not just the older `.yu-jsels` markup in the template.
+Use native component structure and styles together:
+
+- **Queues:** compact expandable `details`/`summary`, mode/target/counts/source,
+  meaningful status and next time, quiet utilities and the primary supported
+  action. Inside, separate draft rows, accepted-job rows and collapsed completed
+  results. Keep aligned Video / Timing / Playlist / Status / Actions columns.
+  Show the collection filter and a compact global agenda from saved plans when
+  useful; a saved agenda does not imply a live scheduler.
+- **Inbox:** workspace navigation, facets/search, source filters, page range,
+  queue picker adjoining the table, then the selection footer's **Add N videos**.
+  Retain native Original/Extended information and readable worker/channel/timing
+  when actual evidence exists. Put unknown source binding and retrieval details
+  in info rather than a large disabled field or another helper paragraph.
+- **Review:** use native compact batch timing groups and optional per-video
+  overrides. Keep revision/validation diagnostics in detail/info. The normal
+  screen should answer which channel, which videos, what timing and what stage.
+
+Derive content width and typography from the native workspace, adapting only
+for the Muse shell. A wider root, large always-open cards, tiny text and repeated
+validation badges are not visual parity merely because the same CSS is loaded.
+Check actual visible list area, not an offscreen DOM height. Compare like states:
+a collapsed native queue versus a fully expanded Muse editor is not a valid
+comparison. Include prepared, accepted/waiting and completed fixture views when
+their components change; never seed fixtures into delivered jobs.
+
+![Native queue with a prepared scheduled draft and separate accepted private jobs](ui/upload-queue-prepared-desktop.png)
+
+![Native Inbox: Prepared differs from an accepted job's worker/channel/timing](ui/drive-inbox-prepared-desktop.png)
+
+These additional fixtures show the state distinction and Original/Extended
+source settings. They do not prescribe a pilot's channel, visibility or dates.
+
 A visual-only update preserves Inbox/queue/History snapshots, source/job IDs,
 receipts, draft/held acknowledgement, selection and execution flags. It does not
 authorize a Drive scan, media transfer, draft mutation, scheduling or native-app

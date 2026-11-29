@@ -1,8 +1,13 @@
 {
   "source_repository": "https://github.com/kisanakclub/Yt_FusionX",
-  "source_commit": "8f84dbf8a330307b6ddee79d30e53196448c1418",
+  "source_commit": "da929ab83183ec716f338ce65800ba4f54854a45",
   "source_has_local_changes": false,
   "synthetic_data": true,
+  "scenarios": {
+    "accepted": "Two accepted private queued jobs with recorded upload starts.",
+    "prepared": "One scheduled draft with source Extended settings; Prepared badge, no worker destination.",
+    "limitations": "Offline UI fixtures only; no upload, scheduler or executor proof."
+  },
   "source_sha256": {
     "src/templates/base.html": "29b1fc59acd0a0e8733b39db7d828e4fcf4b23acb8ddfc97e52e7003a8fdd79d",
     "src/templates/yt_upload.html": "6baf3106914fea92e8659ae470ea005a489912d44d0f51230212f78dc01f30da",
@@ -16,6 +21,8 @@
     "src/static/js/yt_upload_progress.js": "efb84caf29baa06f1f15d5a2241d12b979d08aaa6bc0be2393ac1ea67238e915",
     "src/static/js/yt_completed_groups.js": "4ae6a443557c1ca84bb5b1672dbe49b00df1f84c12f4586d5daff613181b941a",
     "src/static/js/hds_upload_sync.js": "97d5c61371e50c76b0ed2abe764cc45f43e56736d491b65031e24eb19ec5bed8",
+    "src/static/js/yt_video_duration.js": "5a02198ba6237cf57bdbbfacb34c871fb15937a3d81bd8f9e6a33140e0a18c01",
+    "src/static/css/yt_drive_workspace.css": "117de382526a63c5257d93bdc85ddc8a766a91d8e9c2616badd923d9ca1755ad",
     "src/static/js/yt_project_activity.js": "b72ceea3686b565cfe4eb630c6902778645bae9351cd59420099b08a5bbc5c4b",
     "src/static/css/yt_project_activity.css": "6fc506fd3efe9a307ead10084649d06e9d9545341180719f271664a9b8a78fcf",
     "src/static/css/yt_drive_inbox.css": "88124ef44220ab7cc42701ee1329574013154636759a1945efab9ab29abdd86b",
@@ -25,8 +32,10 @@
   "images": [
     "drive-inbox-desktop.png",
     "drive-inbox-mobile.png",
+    "drive-inbox-prepared-desktop.png",
     "queue-settings-desktop.png",
     "upload-queue-desktop.png",
-    "upload-queue-mobile.png"
+    "upload-queue-mobile.png",
+    "upload-queue-prepared-desktop.png"
   ]
 }
