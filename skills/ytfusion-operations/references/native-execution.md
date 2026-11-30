@@ -45,6 +45,19 @@ digests and descriptor provenance before declaring a mismatch. Correct a local
 parser/cache error locally; never rewrite remote history or its marker to make
 verification pass. Reuse the downloaded evidence before another bounded read.
 
+The pilot's vendored `gws 0.22.5` routed `application/json` through its JSON
+renderer even with `alt=media --output`; binary-video success did not establish
+this read boundary. Inspect the installed interface rather than repeating LRO
+`files.download` calls or fetching an authenticated download URI without auth.
+Formatting differences alone are harmless to the native object digest. Remove
+only a documented connector envelope/metadata at its actual boundary, then
+verify the payload digest; do not discard unknown data or coerce numbers. If
+the payload still differs and no preserving supported route exists, record that
+specific transport limitation and keep execution held. An authorized official
+Drive API connection can use the same native helpers; never export a connector's
+credentials or change the shared hashing protocol to work around its renderer.
+See the upstream [JSON/binary response routing](https://github.com/googleworkspace/cli/blob/main/crates/google-workspace-cli/src/executor.rs).
+
 Native `binding()` can return no coordination for an eligible legacy workspace.
 That is legacy behavior, not proof of a shared atomic claim. Preserve its recorded
 mode and report the actual coverage. Do not claim cross-device exclusion from a

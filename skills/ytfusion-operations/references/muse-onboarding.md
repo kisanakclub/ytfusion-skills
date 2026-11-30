@@ -126,7 +126,16 @@ External Testing token condition, not all possible token expiration/revocation.
 Use a working built-in Drive connector if it can deliver binary bytes to this
 VM. For upload assignments, also inspect its supported JSON receipt create/read
 operations and access to the existing workspace's history folder; download alone
-does not establish post-upload recording capability. Do not write a fake receipt
+does not establish post-upload recording capability. For native coordination,
+check semantic JSON readback plus pre-generated-ID/create-only support from
+[native execution](native-execution.md) before choosing the connection route.
+A video download does not prove that the same transport preserves JSON records.
+If a connector cannot meet that contract, plan an authorized direct Drive API
+connection at initial setup rather than requiring a second Drive login later.
+The Drive account may differ from the YouTube account; keep that choice private
+and dynamic. An existing connection backup can avoid another login when its
+transfer to this VM is explicitly authorized. Keep the working connector intact.
+Do not write a fake receipt
 as a probe. Rclone, a Mac connector and the native Drive UI are alternatives, not
 universal requirements. Verify access to the exact assigned file/folder.
 Enabling an API, installing client JSON and granting account access are separate.
