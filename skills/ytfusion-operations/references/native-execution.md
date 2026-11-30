@@ -56,10 +56,18 @@ Drive documents [pre-generated IDs and duplicate-create 409 responses](https://d
 `Chain` verifies schema/root/scope/sequence/previous hash and reduced state hash,
 then replays the winner. Cursor caches accelerate reads; they cannot authorize
 an upload or cleanup by themselves. Preserve this protocol rather than replacing
-it with file-name locks, update-CAS, rename or expiring leases.
+it with file-name locks, update-CAS, rename or expiring leases. Install the native
+helpers' required dependencies in the actual worker environment; do not inject
+compatibility stubs into `sys.modules`, suppress locks or replace production
+locking merely to make an import/test pass. Fake I/O belongs in isolated tests.
 
-Inspect the connector's actual interface. If it lacks these operations, an already
-authorized official Drive API transport may supply them. Do not infer capability
+Inspect the connector's actual interface, including generic request-body/JSON
+inputs as well as convenience flags. Missing a dedicated `--id` flag is not proof
+that `files.create` cannot accept an ID. Inspect help/schema and the serialized
+request with injected I/O; a command labelled dry-run can still trigger a host
+approval card. Do not create probes in the real coordinator folder or infer
+permission from that label. If the interface lacks the required operations, an
+already authorized official Drive API transport may supply them. Do not infer capability
 from generic create-file, fabricate method names or add credentials/permissions
 without the applicable assignment. Record the specific missing capability if no
 supported transport exists. Test with injected transports without network access;
