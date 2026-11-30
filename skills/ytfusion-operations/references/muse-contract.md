@@ -21,9 +21,14 @@ the verified implementation and do not repeat full setup or UI acceptance.
 3. Choose supported connectors, transport, storage and host bindings freely
    within the assignment. This does not authorize a different operator flow,
    changed defaults, extra Google scans, an independent queue or a new visual
-   design. Reuse current native styles/component structure and suitable pure
-   helpers where available. Inspect imports first; do not import `src/app.py`,
-   start a native backend for an `agent_executor` task or copy Private engines
+   design. Reuse current native styles/component structure. Use the existing
+   callable native helpers for identity, state transitions, duplicate admission
+   and receipts; a prose description is not a substitute for calling that code.
+   Keep host adaptation at connector I/O, credential references, durable storage,
+   task dispatch and rendering boundaries. If coupling prevents direct reuse,
+   identify that specific boundary before implementing an equivalent; do not
+   independently redesign the surrounding workflow. Inspect imports first; do
+   not import `src/app.py`, start a native backend for an `agent_executor` task or copy Private engines
    into this skill repo. Reuse the instance's maintained adapter before creating
    another implementation of the same workflow.
 4. A host limitation needs evidence from its current supported interface and a

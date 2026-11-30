@@ -37,6 +37,13 @@ connector is not permission to redesign the product.
    assigned. Follow the workspace's readiness/admission checks and the executor's
    one-store adapter contract; Prepared is not worker-accepted Queued. Prove the
    connection and control semantics with isolated jobs before enabling real work.
+   Install a maintained compatible adapter when one is available; new accounts,
+   source folders and channels belong in private instance configuration, not in a
+   newly generated worker. Record the actual adapter location and revision.
+   A worker existing only in another instance's private state is not a bundled
+   installer. If no reusable implementation is available, identify that concrete
+   implementation gap once instead of presenting every new instance as routine
+   configuration or repeatedly rebuilding an approximate native workflow.
 2. Inspect actual connectors, cloud browser, local computer control, execution,
    persistent storage, networking and job facilities. Follow an existing mode
    choice. For a new Muse final-video uploader, prefer `agent_executor` when its

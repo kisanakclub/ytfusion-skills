@@ -35,6 +35,16 @@ create missing system folders or silently change the rollout marker on upload.
 An unregistered package can be registered through the native package-chain flow
 only after the workspace binding is valid and that execution is authorized.
 
+Resolve a reported history mismatch narrowly. Use the current marker for the
+assigned workspace; a descriptor cached on another host is a discovery hint.
+Parse the actual downloaded JSON and compare `hds_drive_coordination.digest`
+against `legacyHistory.sha256`, retaining schema, scope and receipt validation.
+Do not compare a CLI envelope or raw file bytes, retype a hash, or round-trip
+through a serializer that changes numeric types. Report actual and expected
+digests and descriptor provenance before declaring a mismatch. Correct a local
+parser/cache error locally; never rewrite remote history or its marker to make
+verification pass. Reuse the downloaded evidence before another bounded read.
+
 Native `binding()` can return no coordination for an eligible legacy workspace.
 That is legacy behavior, not proof of a shared atomic claim. Preserve its recorded
 mode and report the actual coverage. Do not claim cross-device exclusion from a
