@@ -66,6 +66,10 @@ not a reason to download/probe remote media or backfill every old package.
 Metadata-only edits retain the existing source measurement unless the source
 changes. Old history without a saved duration choice does not prove Original.
 
+For a worker sharing native Drive coordination, apply the
+[native execution contract](native-execution.md) before transfer and at the
+receipt/disposal boundaries below.
+
 ## Transfer and finish one video
 
 1. Reconcile the ledger, native/Drive receipts and existing YouTube result before

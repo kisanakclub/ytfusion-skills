@@ -212,6 +212,9 @@ For a native-compatible Drive workspace, follow the
 Read registered `_Device Status` reports in addition to completed receipts.
 Keep their advisory assignment projection separate from the native durable
 coordination protocol; an artifact-local shared log is not either of those.
+When implementing or repairing that shared execution leg, follow the targeted
+[native execution contract](native-execution.md), including its legacy binding,
+ID-pinned transport, journal and fixture boundaries.
 
 Support controls against the real state: pause blocks later claims while the
 active video finishes; cancel removes waiting work without deleting source media;
