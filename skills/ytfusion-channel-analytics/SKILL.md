@@ -56,6 +56,9 @@ Adding metrics must preserve manual collection boundaries and cached navigation.
 4. If a required connection/API/grant is actually missing, explain that precise
    blocker. When installed, reuse `ytfusion-operations` for account/project setup;
    do not create clients, broaden grants or reauthenticate merely to build a UI.
+   Full Muse onboarding includes the monetary scope in initial channel consent;
+   apply its [combined access procedure](../ytfusion-operations/references/muse-onboarding.md#google-project-branding-and-publication)
+   when that setup is assigned, and reuse an existing sufficient grant.
 
 ## Deliver and maintain
 

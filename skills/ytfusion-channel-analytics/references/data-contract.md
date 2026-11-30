@@ -420,7 +420,10 @@ AdSense API is required for this metric. Enabling an API or declaring a consent
 scope does not expand an old token's actual grant. Verify the actual failure
 before prescribing another login.
 
-When the user requests earnings and the grant is missing, explain one-time
+Full Muse onboarding includes earnings/RPM access by default, with the monetary
+scope bundled into the first supported channel consent. It does not require a
+separate earnings choice; narrower reporting/UI assignments keep their scope.
+When that setup or an earnings request finds the grant missing, explain one-time
 reauthorization with the existing client/channel; preserve working credentials
 until it succeeds. Native v2 exposes **Enable earnings** in channel-stats and uses
 `/re-authenticate/<internal-name>?earnings=true`. Ordinary Add Channel does not

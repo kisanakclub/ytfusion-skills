@@ -71,6 +71,17 @@ For an existing channel requiring a new grant, use native re-authentication or
 project-switch controls rather than deleting/recreating the channel. Connecting
 a channel does not start Studio, upload a trial video, or establish Live access.
 
+Full Muse onboarding prepares YouTube/Analytics plus
+`yt-analytics-monetary.readonly` in the initial channel consent by default; follow
+[onboarding](muse-onboarding.md#google-project-branding-and-publication). Inspect
+the selected helper's real scope handling before login. Native ordinary Add
+Channel and Enable earnings are distinct paths: do not assume adding a URL
+parameter to Add Channel requests monetary access. An existing native connection
+can use **Enable earnings** (`/re-authenticate/<internal-name>?earnings=true`),
+then transfer the verified matching client/token through the private supported
+route if the executor needs it. Preserve the old connection until success.
+Do not recreate projects/clients or repeat login when the grant already suffices.
+
 For a Muse executor using local authorization, transfer only the selected
 channel's matching token/client pair through supported private host transfer or
 the native export/import path. Keep the original connection intact. Verify

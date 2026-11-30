@@ -78,7 +78,9 @@ turning it on does not activate Live on a channel. Do not enable unrelated APIs
 or promise revenue access from a non-monetary Analytics grant.
 Publishing reads use Data API with the existing supported grant; a dashboard
 setup does not itself authorize schedule writes. Earnings/RPM use Analytics and
-the optional monetary grant, not a separate monetization/AdSense API. A returned
+the monetary grant, not a separate monetization/AdSense API. Full Muse setup
+includes this access by default; narrower assignments need only their features.
+A returned
 revenue permission error is not proof that the channel is not monetized.
 For thumbnail CTR, verify `youtubereporting.googleapis.com` separately and reuse
 the Analytics read grant. Follow the Analytics skill's Reach data contract for
@@ -90,9 +92,14 @@ For native login, inspect `SCOPES` in `src/app.py`, Drive authorization in
 the scopes actually requested in **Google Auth Platform → Data Access** and save.
 Current channel login requests `openid`, `userinfo.email`, `youtube.force-ssl`,
 `youtubepartner`, and `yt-analytics.readonly`; current Web Drive requests full
-`drive` plus identity scopes. Optional **Enable earnings** also requests
+`drive` plus identity scopes. Native **Enable earnings** also requests
 `https://www.googleapis.com/auth/yt-analytics-monetary.readonly` through the same
-YouTube Analytics API; include it in Data Access when that feature is assigned.
+YouTube Analytics API. For full Muse setup, include this scope in Data Access,
+the privacy disclosure and the initial combined channel authorization; do not
+defer it to a later earnings button or ask whether to include it again.
+Inspect the chosen login helper first: scope declaration alone does not make
+its actual authorization request include the scope. Use a supported combined
+flow, preserving actual host/Google consent. Do not invent form/query parameters.
 Existing channel tokens need one-time additional consent for monetary access,
 not a new project/client JSON. Preserve the working connection until consent
 succeeds; API activation and In production alone do not grant the scope.

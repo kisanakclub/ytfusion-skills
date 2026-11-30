@@ -39,8 +39,12 @@ the verified implementation and do not repeat full setup or UI acceptance.
    frontend buttons and assignment notes are not enforcement. Keep one durable
    authority or an identity-checked versioned bridge. Do not reconstruct rows,
    jobs or receipts from chat summaries when structured source results exist.
-6. Setup, UI work and reporting do not imply upload, publication, source deletion,
-   new grants, billing, recurring work or permission to push source/skills.
+6. Keep setup, UI work and reporting within their assigned access scope. Full
+   Muse onboarding includes earnings/RPM access in its first combined channel
+   consent as specified in [onboarding](muse-onboarding.md#google-project-branding-and-publication);
+   grants still follow the host's actual consent requirements. A routine UI/report
+   update does not add grants. Upload, publication, source deletion, billing,
+   recurring work and source/skill pushes require their own assignment.
    Preserve already-authorized scopes. Use disposable fixtures for transfer and
    destructive failure paths unless live execution was separately assigned.
 

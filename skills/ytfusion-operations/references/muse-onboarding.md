@@ -71,6 +71,29 @@ Resolve runtime, branding host and login receiver independently using the
 Use the actual project/grants for upload, Publishing and Analytics readiness;
 saved setup checkboxes or client archives alone are not connection evidence.
 
+Full Muse setup includes earnings and RPM access by default. Plan
+`yt-analytics-monetary.readonly` together with the assigned YouTube/upload and
+Analytics scopes before the first channel consent; do not ask the user to choose
+earnings again or postpone that scope until a card is opened. Declare the actual
+scope in the same project's Data Access and explain it in the public privacy
+page. Use a supported combined authorization route; inspect the helper's actual
+scope support before starting login. Drive may need its own account/consent.
+Host-required consent still applies at the actual grant; this setup policy does
+not bypass Google or host approval. Explicitly narrower assignments retain their
+scope. A visual-only update does not authorize a new grant.
+
+For an existing connection, inspect the granted scopes first. Reuse a sufficient
+grant; otherwise complete one additional consent with the same assigned
+client/channel, preserving working credentials until success. Verify the grant
+and a bounded monetary read, then record grant readiness separately from revenue
+availability/YPP eligibility. If the scope is not granted or cannot be verified,
+preserve working upload/basic Analytics and report that exact pending step.
+Do not silently call full setup ready with only a permission-required card.
+A verified grant with unavailable/non-eligible revenue is a separate data state,
+not a reason to repeat consent or block uploads. Classify actual API failures;
+do not infer eligibility from a generic permission error. Reuse this evidence
+instead of checking each card.
+
 For a new Muse branding site, use **Firebase Hosting on Spark as the first
 choice**, preferably in the assigned Google project/account, following the
 successful pilot. Check the current no-billing plan, access and terms, then
@@ -201,8 +224,9 @@ Audience/Revenue, with Earnings/RPM in Revenue and Impressions/CTR in Reach.
 Lead Overview with Views, Engaged views, watch time and subscriber change before
 the graph; place viewing averages/runtime/saved Reach below. Verify the current
 contracts instead of copying a pilot account, sample data or fixed Gmail.
-Record source/skill revisions and verify the delivered viewer. Missing revenue
-permission stays explicit; do not initiate a new grant just to fill a screenshot.
+Record source/skill revisions and verify the delivered viewer. On visual-only
+updates, missing revenue permission stays explicit without a new grant just for
+a screenshot. Full onboarding follows the combined consent procedure above.
 An uploader-only assignment does not require creating this dashboard.
 
 On an assigned update, reconcile source/skill changes with the existing artifact;

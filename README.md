@@ -159,6 +159,13 @@ login tambahan. Tanyakan hanya data/persetujuan yang memang masih diperlukan.
 Bila perlu project sendiri, siapkan API Data/Analytics/Reporting/Drive sesuai tugas,
 branding publik (utamakan Firebase Hosting Spark untuk situs baru), status
 In production dan client sesuai jalur login yang valid.
+Setup lengkap ini mencakup earnings/RPM: sertakan yt-analytics-monetary.readonly
+bersama izin YouTube/Analytics pada consent channel pertama lewat metode yang
+benar-benar mendukungnya. Tidak perlu menanyakan pilihan earnings lagi. Pada
+koneksi lama, periksa grant dan lakukan sekali persetujuan tambahan hanya bila
+belum cukup, dengan client/channel yang sama. Verifikasi grant dan baca monetary
+secara terbatas; bedakan izin siap dari pendapatan yang tersedia. Persetujuan
+Google/host tetap dilakukan pada waktunya, dan koneksi Drive bisa terpisah.
 Simpan credential lewat jalur privat; jangan minta password/token/kode di chat.
 
 Sebelum upload, ikuti references/upload-workflow.md: metadata dan default
