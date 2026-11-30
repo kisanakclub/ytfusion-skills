@@ -39,6 +39,15 @@ cache it rather than requesting identity on every filter click. Read reports fro
 `https://youtubeanalytics.googleapis.com/v2/reports` with the matching channel's
 credentials. Bind the credential to the resolved channel ID, not its display name.
 
+Call the assigned source's `channel_analytics.fetch_reports(overview_only=True)`
+for the table refresh, using a supported injected request/service adapter when
+the host needs one. Keep native calendar, gap, permission and report aggregation
+helpers authoritative rather than maintaining copies of their formulas in a
+host fetch script. Use the existing `InsightsStore.detail` / Content handlers
+for their groups; the full-report default is not a substitute for the lightweight
+overview or permission to prefetch RPM. Mapping native output into an artifact
+payload must preserve series, dates, status and request boundaries.
+
 ## Metrics and honest labels
 
 | Data | Meaning and presentation |

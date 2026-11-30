@@ -60,6 +60,15 @@ the verified implementation and do not repeat full setup or UI acceptance.
 
 ## Required acceptance for the changed portion
 
+Give the host one bounded implementation brief: concrete gaps, native entry
+points, allowed adaptations/side effects, preserved state and completion checks.
+Let it finish independent authorized steps without a new chat message for each
+one. Ask for an intermediate checkpoint only at a concrete blocker or a change
+that affects correctness; do not repeatedly restate the same brief or expand
+the acceptance boundary while it is working. Review the returned evidence before
+assigning the next stage. A large context is useful when it removes ambiguity,
+not when it repeats the entire pilot history.
+
 Use existing checks and saved evidence where still applicable. Test the deployed
 path that the user will actually invoke, not only an isolated replacement helper.
 

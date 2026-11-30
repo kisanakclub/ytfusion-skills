@@ -33,7 +33,7 @@ unrelated Regular/Live content without checking its workflow and assignment.
 | AI disclosure | HDS UI defaults to true; Drive import uses `containsSyntheticMedia !== false`, so an absent field defaults true and explicit false remains false. Send `status.containsSyntheticMedia` explicitly after resolving the job |
 | Audience | Resolve package/user choice; current HDS/import default is not made for kids. Send **`status.selfDeclaredMadeForKids: false`** for that choice. `madeForKids` is YouTube's resulting status, not the writable declaration |
 | Thumbnail | Use the selected project image or the package's validated `thumbnailFile` when available. Preserve explicit removal/custom selection. Upload it as a finishing operation, not as a `videos.insert` field |
-| Playlist | Keep explicit ID/name/none. Otherwise current UI selects the first existing playlist returned for the destination channel. No playlists means none; do not invent/create one just to satisfy a default. Resolve actual full IDs and ownership |
+| Playlist | Keep explicit ID/name/none. Otherwise current UI selects the first existing playlist during job preparation, before review/acceptance; save that resolved ID/label with the job. An explicit No playlist stays empty. Finishing must not choose the first playlist again or replace the reviewed target. No playlists means none; do not invent/create one just to satisfy a default. Resolve actual full IDs and ownership |
 | Privacy/publication | Follow the assignment. A private test stays private with no `publishAt`; never copy a source's public/scheduled setting over that instruction. Native scheduled mode needs a valid publication choice before Start; backend fallback is not a substitute for scheduling validation |
 | Cleanup | Resolve final local/VM, final Drive, and footage policies separately. Preserve saved choices and obtain actual deletion authorization where required; see below |
 
@@ -133,6 +133,16 @@ receipt through the connected Drive transport. Rclone is the native sync
 transport, not a requirement for a supported Muse connector implementation.
 Never import `src/app.py` to obtain its recording hook or fabricate a collection,
 project reference, upload time or successful finishing result.
+
+Validate receipts before matching them in both Inbox collection and executor
+source checks. Reuse the native identity/history helpers, including
+`active_uploads` for explicit reopen events; title/draft name plus revision is
+not enough to associate different projects. Preserve the native legacy/manual
+rules rather than inventing a stricter replacement key. Unreadable or conflicting
+history remains an issue, not an empty successful read that makes a source Ready.
+The JSON readback must preserve the actual payload as required by the
+[native execution contract](native-execution.md); a binary-video download
+working through a connector does not prove its JSON receipt path works.
 
 Resolve the workspace's real system-data parent. Older workspaces keep
 `_Upload Results` at the root; newer ones may use
