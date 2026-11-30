@@ -17,6 +17,10 @@ For connected-channel reports or a reusable Muse Analytics dashboard, use
 For a Muse Space showing real Drive packages, a persistent held/upload queue and
 History, use [Upload Workspace](../ytfusion-upload-workspace/SKILL.md). Its UI and
 worker bridge are verified separately from actual upload authorization.
+For Muse setup or executor/dashboard changes, read the shared
+[implementation and completion contract](references/muse-contract.md).
+Adapt host integration while preserving the native product behavior; verify
+the changed deployed path before reporting it complete.
 For an assigned source/skill maintenance change, read the
 [maintenance map](references/skill-maintenance.md) to keep relevant procedures,
 onboarding prompts and visual references aligned. Routine operations use the

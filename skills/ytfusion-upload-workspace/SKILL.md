@@ -10,6 +10,10 @@ instance's assigned Drive, channels, existing executor and private state. This
 skill builds the operator's visual workspace; use
 [Operations](../ytfusion-operations/SKILL.md) for Google onboarding and actual
 transfer/finishing/receipt/cleanup procedures.
+Before building or updating, read the shared
+[Muse implementation and completion contract](../ytfusion-operations/references/muse-contract.md).
+Host bindings may change; native operator flow, settings, states, request
+boundaries and visual structure remain requirements.
 
 ## Build from actual capabilities
 

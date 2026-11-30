@@ -48,6 +48,8 @@
     "statistics-content-unloaded.png",
     "statistics-content.png",
     "statistics-desktop.png",
+    "statistics-earnings-summary-mobile.png",
+    "statistics-earnings-summary.png",
     "statistics-header-mobile.png",
     "statistics-header.png",
     "statistics-overview-48h.png",
@@ -73,5 +75,43 @@
     "statistics-upcoming-hover.png",
     "statistics-upcoming-mobile.png",
     "statistics-upcoming.png"
-  ]
+  ],
+  "capture_groups": {
+    "earnings_summary": {
+      "source_repository": "https://github.com/kisanakclub/Yt_FusionX",
+      "source_commit": "e801b4a977ca6bf8f651a63651ae7a7af5963811",
+      "source_has_local_changes": true,
+      "synthetic_data": true,
+      "source_sha256": {
+        "src/app.py": "4fd63819d67f80057ba6a3a68f42d4e1e9c4fec59f884bd2a9d4552e89932156",
+        "src/templates/base.html": "29b1fc59acd0a0e8733b39db7d828e4fcf4b23acb8ddfc97e52e7003a8fdd79d",
+        "src/templates/channel_statistics.html": "e9e382c695242dafa714a897a2780f9e41eb5b1b5400a83b82676d4483d729a6",
+        "src/templates/partials/channel_publishing.html": "157f6928779ee6dcbe4ee5623e3118afd5262c1d9dbe4457bfff001631328a6c",
+        "src/static/css/channel_publishing.css": "e965df2fd06dbdea07925f33463589e97aee681d3de3dba07d44185fdeba2bcb",
+        "src/static/js/channel_publishing.js": "a8dd6095760df70ed37b987469730fd17e3303339986a05f3c30ae4d07ae78af",
+        "src/static/js/hds_time.js": "a17bc1cd18cf1b70bf1e875a6aba0cabadae6a5cf55cacb609a091eaae718e6c",
+        "src/channel_analytics.py": "7754e7f45b79d96f6148b4f696e1bb36b03340f700145a2199c35d83f7f90438",
+        "src/channel_publishing.py": "89ca1c4f53dd70cffafb26af043966581bbebbf638e0dd43387932f9aa2f367f",
+        "src/static/css/channel_insights.css": "be4a58fcb7bb31a59b363eacbe915af69180260fc250a7608051e3c5c1d58a81",
+        "src/static/js/channel_insights.js": "9d774cf8ca58ea65618108f209728709fd35071b687a5e8fce7e6a4ba5ad801c",
+        "src/channel_insights.py": "2ddcbd9a721905b23439e683f71e6209fc1e300966ecb6333c4f30a005133eaf",
+        "src/channel_reach.py": "33cb43e46c9ac14c75403329561c77459b1f633b77d8bf5d0dd97c47c37968af",
+        "src/channel_content.py": "822d8f3236a6c98eb4ff90576fd4e9cad16acf1167db6915e0c53163e62da3b1",
+        "src/static/js/channel_content.js": "9d6c8e6786456835840290313056523d6bd941f81067825e3e79acd3b2d749b3",
+        "src/static/js/agent_setup.js": "601839f47df88ddba604a42220e16354fb88066abb6fb5bb033d19d0af1665fb",
+        "src/channel_activity.py": "31ecb3c7344f61110d7dfd9c3aedfbf8c19b347868996a46352c774ebb57def4",
+        "src/static/js/channel_activity.js": "8fe49fd192b9b4e707f61efb0f122c75d525c6020984c2e697079defb00d47f4",
+        "docs/CHANNEL_STATISTICS_PRODUCT_PRINCIPLES.md": "9fced8832feff241faf6689e7352a426a7a4f7c8e9ee481beaf75599a6787b59",
+        "AGENTS.md": "902218fe187371af3c768b1c2809e4ac8c29ba9405f1ece15057a7f148941485"
+      },
+      "images": [
+        "statistics-desktop.png",
+        "statistics-header.png",
+        "statistics-header-mobile.png",
+        "statistics-earnings-summary.png",
+        "statistics-earnings-summary-mobile.png",
+        "statistics-privacy.png"
+      ]
+    }
+  }
 }

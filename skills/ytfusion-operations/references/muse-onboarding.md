@@ -5,6 +5,11 @@ from the private assignment and actual state; do not reinstall on every chat.
 The outcome is an instance that can perform its assigned workflow with minimal
 user intervention. Setup alone does not authorize an upload, publication or Live.
 
+Read the [implementation and completion contract](muse-contract.md) before setup
+or a relevant update. It binds the native behavior, allowed host adaptations and
+completion evidence for both dashboards and the executor; free choice of a
+connector is not permission to redesign the product.
+
 ## Discover once, save the decisions
 
 1. Obtain the skill package and the assigned YtFusion source following
@@ -17,7 +22,7 @@ user intervention. Setup alone does not authorize an upload, publication or Live
    host policy/dependency fields. Matching source hashes alone does not update
    a separate host catalog such as a generated `skill.yaml`.
    Include [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md) in
-   discovery during setup. When a visual Drive Inbox, Upload Queue or History is
+   discovery during setup. When visual Upload Queues, Drive Inbox or History are
    assigned, open its bundled captures and reuse the existing private Space for
    that assignment when possible. Verify the Space-to-worker connection with a
    held job before enabling execution controls.

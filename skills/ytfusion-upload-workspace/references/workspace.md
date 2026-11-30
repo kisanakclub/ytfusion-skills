@@ -1,4 +1,4 @@
-# Drive Inbox, Upload Queue and History in Muse
+# Upload Queues, Drive Inbox and History in Muse
 
 ## Authority and first useful proof
 
@@ -203,6 +203,9 @@ Poll only that task's stored status while pending, then reread Inbox, facets,
 History and status after its result commits. Stop polling at a terminal state;
 do not poll Google or require reopening the viewer to see a completed update.
 Dispatch accepted, task done and successful source collection are distinct facts.
+An acknowledged request is not evidence that a collector is running. Verify the
+currently deployed action-to-collector path through commit and viewer readback;
+do not substitute an isolated helper's test for that path.
 Failure retains the last success and shows the failed check separately.
 
 Carry collector output through a deterministic supported bridge, not an agent's
@@ -353,3 +356,5 @@ video ID, keeping long receipt diagnostics in expandable details.
 - Record source/skill revisions, Space identity, authoritative store and actual
   bridge. Report what is implemented, what is held and what was not live-tested.
   Update the same Space on future changes and preserve jobs/grants/preferences.
+  Use the shared [completion record](../../ytfusion-operations/references/muse-contract.md#completion-record)
+  for the changed portion; do not report a pending refresh as a verified result.

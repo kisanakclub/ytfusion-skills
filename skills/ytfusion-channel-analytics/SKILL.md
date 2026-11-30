@@ -13,6 +13,9 @@ do not repeat account setup when a valid connection already exists.
 
 For dashboard setup or development, follow [the development principles](references/development-principles.md)
 and the assigned source's `docs/CHANNEL_STATISTICS_PRODUCT_PRINCIPLES.md`.
+Read the shared [Muse implementation and completion contract](../ytfusion-operations/references/muse-contract.md)
+for a Muse build/update: adapt host integration while preserving native behavior
+and prove the changed deployed path, including the viewer.
 Adding metrics must preserve manual collection boundaries and cached navigation.
 
 - For a quick question, return the requested figures, dates and a short

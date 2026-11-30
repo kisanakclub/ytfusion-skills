@@ -46,6 +46,20 @@ verification steps; a repo pull alone does not update a dashboard.
 
 ![Native Statistics: compact header, tabs, filters, earnings summary and channel table](ui/statistics-desktop.png)
 
+The compact earnings strip reads left to right: **Latest reported day → This
+month so far → Last month → Total earnings**. The latest-day amount sums the
+saved latest day for each eligible channel; its date or **Dates vary** stays
+visible with the contributor count. All four totals follow Privacy and use cache.
+
+![Native earnings strip: reporting day, current month, previous month, available history](ui/statistics-earnings-summary.png)
+
+![Native earnings strip on a narrow viewport](ui/statistics-earnings-summary-mobile.png)
+
+The source manifest's `capture_groups` records scoped updates and their source
+hashes for the listed images; those entries supersede the older full-capture
+baseline for that group. Use `--summary-only` with the capture helper for a
+summary/Privacy change, preserving provenance for unrelated captures.
+
 Preserve the table-first density, restrained teal accents, aligned numbers,
 category/search controls and chart cells. The Chart header has a shared interval
 selector with a 90d default; each row shows a cached views sparkline. The modal

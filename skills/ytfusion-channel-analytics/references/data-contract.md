@@ -369,6 +369,11 @@ Native `analytics.report_version == 2` includes:
   calendar totals. A total with missing days is null. A graph may sum reported
   days only if partial coverage is clearly labeled; do not describe it as a
   complete calendar total.
+  The all-channel Latest reported day summary sums eligible cached `earnings_24h`
+  values in the same currency, with contributor coverage. Its channels can have
+  different `reports.earnings.latest_reported_day` dates: disclose this instead
+  of describing their sum as one shared calendar day's revenue. It adds no API
+  collection and follows the same monetary Privacy as monthly/history totals.
 - `reports.earnings.periods.this_month` / `last_month`: Pacific calendar boundaries,
   `value` (sum of reported daily API revenue), requested dates, latest reporting
   day, `reported_days` / `expected_days`, `complete` and status. Flat fields

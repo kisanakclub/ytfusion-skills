@@ -11,7 +11,9 @@ essential rules together with the bundled data/dashboard/UI references:
   not trigger optional Google requests or a full catalog scan.
 - Keep main overview, optional detail groups, Content Catalog, Content Performance,
   Content Earnings and Reach independently refreshable and timestamped. No
-  Refresh all details cascade, automatic polling or setup-time catalog scan.
+  Refresh all details cascade, periodic Google polling or setup-time catalog scan.
+  A dispatched refresh may poll its local stored task status while pending,
+  reread the committed snapshot in the open viewer, then stop.
 - Batch compatible metrics and video IDs. Catalog reads one page of at most 50
   uploads plus its metadata batch. Performance uses one multi-video Analytics
   query for that page/period. Earnings stays optional; combine it with Performance

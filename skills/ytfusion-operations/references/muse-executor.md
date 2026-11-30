@@ -8,6 +8,9 @@ them merely to evaluate this mode.
 
 For first setup, use [Muse onboarding](muse-onboarding.md). Select methods from
 actual capabilities and the user's goal, not a fixed host/provider recipe.
+For implementation or updates, apply the shared
+[implementation and completion contract](muse-contract.md). Adapt transport and
+host bindings while preserving the assigned native workflow and settings.
 
 ## Choose the execution mode from actual capabilities
 
@@ -306,9 +309,11 @@ restart. A subsequent invocation must recover from durable state. Keep completed
 receipts when cleaning staging files, and preserve sources according to the task.
 Notify for requested milestones or failures needing attention, not every poll.
 
-This reference specifies the candidate workflow; it ships no standalone uploader,
+This reference specifies required behavior for the assigned workflow, with
+host-specific integration; it ships no standalone uploader,
 connector integration, checkpoint implementation, or pre-created recurring job.
-Report prepared, implemented, connected, and actually tested states separately.
+Use the shared contract's completion record to distinguish prepared, implemented,
+deployed and actually tested states. A written procedure is not runtime enforcement.
 
 Primary references: [Muse runtime and approvals](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse),
 [Drive file download](https://developers.google.com/workspace/drive/api/guides/manage-downloads),

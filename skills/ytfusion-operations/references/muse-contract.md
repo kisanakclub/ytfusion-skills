@@ -1,0 +1,87 @@
+# Muse implementation and completion contract
+
+Read this before setting up or changing a Muse executor, Upload Workspace or
+Analytics dashboard. It defines the shared boundaries; read only the linked
+feature references needed by the assignment. Routine uploads and reports reuse
+the verified implementation and do not repeat full setup or UI acceptance.
+
+## Preserve the product; adapt the host integration
+
+1. Follow the user's current instruction and saved explicit choices. Accounts,
+   project IDs, channels, sources, publication policy and cleanup are private
+   instance data. A pilot, screenshot or newly introduced default cannot replace
+   those choices. Preserve the chosen execution mode and existing artifact/job
+   identities; reconnect or migrate only when assigned or actually required.
+2. The assigned current YtFusion source and maintained feature contracts define
+   observable workflow, settings, statuses, cache/request boundaries and UI.
+   Read relevant final renderers, handlers and helpers, including overrides.
+   Screenshots illustrate states; they do not override newer source or establish
+   live data. Resolve a source/guide mismatch against the target implementation
+   and record it for the maintainer instead of inventing a third behavior.
+3. Choose supported connectors, transport, storage and host bindings freely
+   within the assignment. This does not authorize a different operator flow,
+   changed defaults, extra Google scans, an independent queue or a new visual
+   design. Reuse current native styles/component structure and suitable pure
+   helpers where available. Inspect imports first; do not import `src/app.py`,
+   start a native backend for an `agent_executor` task or copy Private engines
+   into this skill repo. Reuse the instance's maintained adapter before creating
+   another implementation of the same workflow.
+4. A host limitation needs evidence from its current supported interface and a
+   specific missing or failed capability. Keep working portions and expose the actual supported
+   alternative from the feature guide. Record the difference privately and
+   describe its user-visible effect. If a required behavior remains missing,
+   report that portion as incomplete; a silent simplification is not parity.
+   Ask only when the alternative materially changes the assigned outcome or
+   needs new access. Ordinary authorized preparation and bounded recovery proceed
+   without repeated permission questions; host approval requirements still apply.
+5. Enforce identities, revisions, receipt/duplicate checks, validation and action
+   authorization in the real backend/adapter at the action boundary. Disabled
+   frontend buttons and assignment notes are not enforcement. Keep one durable
+   authority or an identity-checked versioned bridge. Do not reconstruct rows,
+   jobs or receipts from chat summaries when structured source results exist.
+6. Setup, UI work and reporting do not imply upload, publication, source deletion,
+   new grants, billing, recurring work or permission to push source/skills.
+   Preserve already-authorized scopes. Use disposable fixtures for transfer and
+   destructive failure paths unless live execution was separately assigned.
+
+## Required acceptance for the changed portion
+
+Use existing checks and saved evidence where still applicable. Test the deployed
+path that the user will actually invoke, not only an isolated replacement helper.
+
+| Assigned portion | Evidence required before calling that portion complete |
+| --- | --- |
+| Visual workspace/dashboard | Current source styles, theme and final component structure are actual builder inputs. Compare like states at equal desktop/narrow viewports: typography, geometry, navigation, usable list/plot area and Privacy. Keep Upload Queues → Drive Inbox → History; Server Files belongs before History only when supported. Preserve the saved Drive email/folder and channel/project distinctions. |
+| Refresh action | Click the real control once; follow its scoped request/task through actual collection, validated durable commit and readback to the same already-open viewer. Task acknowledgement is not running; task done alone is not successful collection. Source success dates come from collection, not dispatch/import/view clocks. Verify duplicate clicks share the in-flight request and failures retain the last success. |
+| Queue/executor connection | A held job survives reload and the actual adapter reads that exact ID, revision, settings and dates. Verify supported claim/control semantics with isolated transport and unchanged production authorization. Prepared and worker-accepted Queued remain distinct. Export/dry-run alone proves preparation, not an operational queue. |
+| Authorized real upload | Persist YouTube acceptance before finishing. Verify the same video's settings, thumbnail/playlist, recognized Drive receipt readback and assigned cleanup. Resolve uncertain outcomes before another insert; finishing failure resumes that video. Unassigned live transfer stays untested. |
+
+Refresh acceptance follows the feature's existing collection scope. Analytics
+refreshes only the selected overview/report/group; Inbox reconciles source data,
+receipts and Inbox/History projections. Pending-task status polling reads local
+stored state and stops at completion; it does not permit periodic Google polling.
+A visual-only assignment uses fixtures/cached data and reports live collection
+as untested. Do not scan Drive or fetch optional reports just for screenshots.
+Do not close the verification session while its refresh is pending and report
+success; retain the request identity and resume verification or report pending.
+
+## Completion record
+
+Keep one concise private record for the changed components, with:
+
+- assigned scope/mode, app and skill revisions, installed skill/discovery version;
+- existing artifact identity, deployed adapter/collector entry point and revision;
+- checks performed, fixture versus live evidence, request/commit identity and
+  actual source success/cutoff dates where relevant;
+- concrete host differences, pending tasks and unmet assigned requirements.
+
+Report implemented, deployed and verified separately. An unchanged API value can
+still be fresh when its real retrieval/commit is verified; a new clock alone is
+not proof. Repo push, Publish Shared, installed discovery and migrated Muse
+artifacts/workers are distinct outcomes. Mark an assigned portion complete only
+when its relevant evidence passes; retain partial progress without claiming the
+whole task is done. Keep the user-facing report short and free of credentials.
+
+Feature details: [onboarding](muse-onboarding.md), [executor](muse-executor.md),
+[upload workflow](upload-workflow.md), [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md)
+and [Analytics](../../ytfusion-channel-analytics/SKILL.md).

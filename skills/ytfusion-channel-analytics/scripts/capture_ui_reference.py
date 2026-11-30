@@ -110,6 +110,26 @@ def fixtures(source):
     return channels, publications
 
 
+def write_manifest(source, output, errors, writes, summary_only=False):
+    revision = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
+    images = ['statistics-desktop.png', 'statistics-header.png', 'statistics-header-mobile.png', 'statistics-earnings-summary.png',
+              'statistics-earnings-summary-mobile.png', 'statistics-privacy.png'] if summary_only else sorted(path.name for path in output.glob('*.png'))
+    manifest = {'source_repository': 'https://github.com/kisanakclub/Yt_FusionX', 'source_commit': revision,
+                'source_has_local_changes': bool(subprocess.check_output(['git','-C',str(source),'status','--porcelain'],text=True).strip()),
+                'synthetic_data': True,
+                'source_sha256': {name: hashlib.sha256((source / name).read_bytes()).hexdigest() for name in SOURCE_FILES},
+                'images': images}
+    path = output / 'source.json'
+    if summary_only:
+        previous = json.loads(path.read_text()) if path.exists() else {}
+        previous.setdefault('capture_groups', {})['earnings_summary'] = manifest
+        previous['images'] = sorted(set(previous.get('images', [])) | set(images))
+        manifest = previous
+    path.write_text(json.dumps(manifest, indent=2) + '\n')
+    print(json.dumps({'source_commit': revision, 'images': images,
+                      'page_errors': errors, 'write_requests': writes}))
+
+
 async def capture(args):
     source, output = args.source.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -338,6 +358,31 @@ async def capture(args):
         assert await page.locator('.cs-header-actions').evaluate("node=>node.scrollWidth<=node.clientWidth+1 && node.getBoundingClientRect().height<=80")
         await page.locator('.cs-header-actions').screenshot(path=str(output/'statistics-header-mobile.png'))
         await page.set_viewport_size({'width':1600,'height':1000})
+        summary = page.locator('#earningsSummary')
+        assert await summary.locator('.earnings-summary-label').all_text_contents() == [
+            'Latest reported day', 'This month so far', 'Last month', 'Total earnings']
+        expected = sum(channel['analytics'].get('earnings_24h') or 0 for channel in channels)
+        latest = summary.locator('[data-earnings-metric="earnings_24h"]')
+        assert await latest.locator('.earnings-summary-value').inner_text() == f'${expected:.2f}'
+        assert '2/3 channels' in await latest.inner_text()
+        assert '2026-11-25' in await latest.inner_text()
+        await summary.screenshot(path=str(output/'statistics-earnings-summary.png'))
+        for width in (1024, 768, 430):
+            await page.set_viewport_size({'width':width, 'height':1000})
+            assert await summary.evaluate('node=>{const r=node.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth+1 && node.scrollWidth<=node.clientWidth+1 && [...node.children].every(child=>child.getBoundingClientRect().right<=r.right+1)}'), 'Earnings summary must fit the visible viewport'
+        await summary.screenshot(path=str(output/'statistics-earnings-summary-mobile.png'))
+        await page.set_viewport_size({'width':1600,'height':1000})
+        await page.locator('#privacyBtn').click()
+        assert await summary.locator('.earnings-summary-value').all_text_contents() == ['$$$$']*4
+        await area.screenshot(path=str(output/'statistics-privacy.png'))
+        await page.locator('#privacyBtn').click()
+        assert not detail_calls and not content_calls and not schedule_calls, 'Summary rendering and Privacy use existing cache only'
+        if args.summary_only:
+            assert not errors, errors
+            assert not writes, writes
+            await browser.close()
+            write_manifest(source, output, errors, writes, summary_only=True)
+            return
         await page.locator('[aria-label="Open views chart"]').first.click()
         await page.wait_for_function("document.getElementById('insightsOverviewDetails').textContent.includes('42.7%')")
         assert 'example.creator@gmail.com' in await page.locator('#channelAccount').inner_text()
@@ -730,15 +775,7 @@ async def capture(args):
         assert not errors, errors
         assert not writes, writes
         await browser.close()
-    revision = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
-    files = {name: hashlib.sha256((source / name).read_bytes()).hexdigest() for name in SOURCE_FILES}
-    manifest = {'source_repository': 'https://github.com/kisanakclub/Yt_FusionX', 'source_commit': revision,
-                'source_has_local_changes': bool(subprocess.check_output(['git','-C',str(source),'status','--porcelain'],text=True).strip()),
-                'synthetic_data': True, 'source_sha256': files,
-                'images': sorted(path.name for path in output.glob('*.png'))}
-    (output / 'source.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print(json.dumps({'source_commit': revision, 'images': manifest['images'], 'page_errors': errors,
-                      'write_requests': writes}))
+    write_manifest(source, output, errors, writes)
 
 
 if __name__ == '__main__':
@@ -747,4 +784,5 @@ if __name__ == '__main__':
     parser.add_argument('--chart-js', type=Path, required=True, help='Local Chart.js 4.4.0 UMD file')
     parser.add_argument('--browser', type=Path, help='Optional Chromium/Chrome executable')
     parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'references/ui')
+    parser.add_argument('--summary-only', action='store_true', help='Verify/capture only the cached earnings strip and Privacy; preserve other capture provenance')
     asyncio.run(capture(parser.parse_args()))

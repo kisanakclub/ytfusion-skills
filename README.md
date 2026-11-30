@@ -42,6 +42,11 @@ berulang dan sustained Live belum terbukti dalam pilot itu. Ini paket instruksi,
 bukan uploader/scheduler siap jalan. Baca
 [onboarding Muse](skills/ytfusion-operations/references/muse-onboarding.md) dan
 [kontrak upload lengkap](skills/ytfusion-operations/references/upload-workflow.md).
+Untuk setup atau perubahan executor/dashboard Muse, ikuti
+[kontrak implementasi dan bukti penyelesaian](skills/ytfusion-operations/references/muse-contract.md).
+Konektor dan binding host boleh disesuaikan; alur, default, status, batas request
+dan struktur UI mengikuti source native. Hasil terpasang dan teruji dicatat
+terpisah dari repo atau skill yang baru diperbarui.
 
 ## YtFusion Channel Analytics
 
@@ -76,7 +81,7 @@ saja belum berarti artifact dan refresh API-nya sudah berjalan.
 
 Untuk melihat video di Drive dan menyiapkan antrean secara visual, pasang
 [Upload Workspace](skills/ytfusion-upload-workspace/SKILL.md). Satu Space privat
-berisi **Drive Inbox**, **Upload Queue** dan **History**, memakai source native
+berurutan **Upload Queues → Drive Inbox → History**, memakai source native
 serta [screenshot anonim bawaan](skills/ytfusion-upload-workspace/references/ui-reference.md).
 Operations tetap mengatur akun dan kontrak upload/finishing/receipt/cleanup.
 Workspace memakai CSS/template native dari checkout yang sama, dengan kelas
@@ -88,14 +93,21 @@ eksekusi, dan mengembalikan progress/hasil; dry-run saja adalah tahap persiapan.
 
 ```text
 Pasang skills/ytfusion-upload-workspace dan verifikasi discovery. Gunakan untuk
-membuat satu Space privat YT Upload di Library dengan Drive Inbox, Upload Queue
-dan History. Buka gambar rujukan skill dan baca source native terbaru. Pakai
+membuat atau memperbarui satu Space privat YT Upload di Library dengan urutan
+Upload Queues → Drive Inbox → History. Baca
+skills/ytfusion-operations/references/muse-contract.md; sesuaikan konektor/binding
+host dengan tetap mempertahankan alur, default, status dan batas request native.
+Buka gambar rujukan skill dan baca source native terbaru. Pakai
 koneksi/penugasan yang sudah ada; tampilkan metadata dan riwayat nyata. Buktikan
 antrean channel dan pilihan banyak video mengikuti alur native, dengan review
 pola hari/jam serta preview tanggal sekali untuk satu antrean. Metadata dan
 default dari paket dipakai ulang; editor per video untuk perubahan bila perlu.
 Target terverifikasi, pengaturan dan jadwal sesuai mode tersimpan, bertahan
 setelah reload, dan dibaca executor lewat dry-run tanpa mengeksekusi job.
+Untuk refresh Inbox yang ditugaskan, buktikan klik → collector → commit data
+Inbox/History → viewer yang tetap terbuka; acknowledgment atau task done saja
+bukan bukti data baru. Untuk tugas visual saja gunakan cache/fixture dan tandai
+pengambilan data asli belum diuji. Simpan bukti penyelesaian sesuai kontrak.
 Pertahankan pilot private yang ada tanpa menjadikannya default tugas produksi.
 Sediakan tindak lanjut
 melalui Muse yang benar-benar didukung; pisahkan status draft dari hasil dan
@@ -120,12 +132,17 @@ Siapkan instance Muse ini untuk workflow YtFusion.
 
 Ambil atau gunakan checkout https://github.com/kisanakclub/ytfusion-skills.
 Baca skills/ytfusion-operations/SKILL.md, references/muse-onboarding.md,
-dan references/setup.md. Pasang/daftarkan skill lewat mekanisme host yang
+references/muse-contract.md dan references/setup.md. Pasang/daftarkan skill lewat mekanisme host yang
 tersedia, verifikasi ditemukan, dan simpan referensi versi terpasangnya.
 Ambil atau gunakan source https://github.com/kisanakclub/Yt_FusionX dan baca
 AGENTS.md. Pilih cara eksekusi dari kemampuan nyata host; pelajari logic
 workflow dan pasang dependency yang diperlukan, tanpa mewajibkan server
 aplikasi atau seluruh provider HDS untuk tugas upload final.
+Ikuti kontrak implementasi Muse: sesuaikan konektor/transport/binding host sambil
+mempertahankan alur, default, status, batas request dan UI native. Catat versi
+source dan adapter; verifikasi bagian yang berubah pada jalur terpasang hingga
+viewer, lalu pisahkan bukti fixture, API asli dan pekerjaan yang masih tertunda.
+Pertahankan mode eksekusi yang sudah ditugaskan pada instance lama.
 
 Tugas awal: siapkan Drive, channel YouTube, upload video final dan dashboard
 Channel Analytics sekaligus, tanpa generate/render HDS. Selesaikan setup yang
@@ -133,6 +150,9 @@ diizinkan; upload pertama menunggu
 penugasan video/channel dan izin upload. Buat project GCP baru untuk instance
 baru kecuali aku menunjuk project yang sudah ada. Pelihara profil privat agar
 akun/project/channel dan keputusan tidak perlu dijelaskan ulang.
+Pasang juga skills/ytfusion-upload-workspace dan verifikasi discovery. Bila UI
+upload ditugaskan, gunakan Space yang sama dan urutan Upload Queues → Drive Inbox
+→ History; Server Files hanya bila didukung dan berada sebelum History.
 
 Riset dan kerjakan solusi yang didukung dengan sedikit langkah manual dan
 login tambahan. Tanyakan hanya data/persetujuan yang memang masih diperlukan.
@@ -167,9 +187,9 @@ YouTube atau membuat refresh berulang sebagai bagian setup ini.
 Lanjutkan langkah yang sudah diizinkan sampai selesai atau blocker nyata.
 Ikuti aturan host untuk terms, credential/grant baru dan tindakan sensitif.
 Jangan aktifkan billing, mulai publikasi/Live atau membuat jadwal berulang
-sebelum ditugaskan. Pilih pendekatan sendiri; jangan berhenti pada rencana
-atau mengunci satu provider. Laporkan hasil yang benar-benar terbukti dan
-hal yang masih perlu tindakan pengguna.
+sebelum ditugaskan. Pilih integrasi host yang didukung sesuai kontrak, tanpa
+mengubah perilaku produk. Selesaikan persiapan yang diizinkan; laporkan hasil
+terpasang dan terverifikasi, perbedaan host serta bagian yang masih tertunda.
 ```
 
 Repo aplikasi Private memerlukan akses GitHub yang sesuai; skill tidak memberikan

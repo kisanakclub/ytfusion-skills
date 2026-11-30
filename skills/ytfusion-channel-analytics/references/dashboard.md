@@ -75,11 +75,16 @@ UI language choice overrides that default. Follow the native hierarchy:
   inside its column and monetary values in their own cells. Sorting Chart uses
   the selected interval. Earnings retain their dedicated chart button.
 - When all-channel earnings totals are requested, use a compact summary strip
-  for **Total earnings (available history)**, **This month so far**, and **Last month**.
+  ordered **Latest reported day → This month so far → Last month → Total earnings
+  (available history)**, from the nearest reporting horizon to accumulated history.
   Totals cover all assigned channels, including those outside the current filter.
   Show how many channels supplied data; unknown/unavailable grants do not become
   zero. Keep USD/other currencies separate and show differing cutoffs/partial
   coverage. Available history is bounded (native up to 730 days), not lifetime.
+  Sum latest-day values from existing cache, using each channel's own earnings
+  date. Show that date or **Dates vary** with the contributor count, and explain
+  differing/missing dates in detail. Do not fetch or align a new common-date
+  report just to render this summary. Privacy masks all four amounts.
 - Put periods, metric selection, detailed summaries and any optional daily table
   inside the chart dialog. A 30-day initial graph is useful; preserve later choices.
   Keep the mini-chart period independent of the modal's existing
@@ -246,6 +251,9 @@ when a later request fails. Store operational errors privately; the frontend nee
 a short actionable state, not raw OAuth responses, filesystem paths or secrets.
 
 ## Verify the delivered result
+
+Apply the shared [completion contract](../../ytfusion-operations/references/muse-contract.md#required-acceptance-for-the-changed-portion)
+to the changed deployed path and retain its concise private evidence record.
 
 Use the actual Muse artifact viewer to check:
 
