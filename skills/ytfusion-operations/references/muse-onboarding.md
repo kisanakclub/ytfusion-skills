@@ -253,6 +253,13 @@ Maintain private operational evidence and assignment state. Skill authorship and
 repo publication belong to the maintainer unless the user explicitly delegates
 them; running this skill does not authorize Muse to rewrite its shared guidance.
 
+Upload Workspace setup also proves the
+[native Drive state contract](../../ytfusion-upload-workspace/references/native-drive-state.md):
+manifest identity survives import, peer assignments exclude the same package
+from Ready/selection, and cleaned-up uploaded packages remain represented.
+Check the deployed collector/store/viewer and action boundary with bounded
+fixtures plus assigned real metadata; a local draft test alone is insufficient.
+
 For full Analytics onboarding, also follow the current Channel Analytics data
 contract for Reporting activation, a reused Reach Combined job, pending/history
 coverage, manual cache refresh, and API/project identity. Collect the dynamic

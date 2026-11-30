@@ -39,6 +39,11 @@ the verified implementation and do not repeat full setup or UI acceptance.
    frontend buttons and assignment notes are not enforcement. Keep one durable
    authority or an identity-checked versioned bridge. Do not reconstruct rows,
    jobs or receipts from chat summaries when structured source results exist.
+   Transfer parsed structured payloads through supported actions; validate schema,
+   retained identity, row/series counts and a canonical payload digest on durable
+   readback. A checksum of the source file alone does not validate the committed
+   action payload. Never retype long arrays, fill omitted values from memory or
+   use a new import timestamp to hide partial evidence.
 6. Keep setup, UI work and reporting within their assigned access scope. Full
    Muse onboarding includes earnings/RPM access in its first combined channel
    consent as specified in [onboarding](muse-onboarding.md#google-project-branding-and-publication);

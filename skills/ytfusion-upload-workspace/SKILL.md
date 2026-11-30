@@ -25,6 +25,10 @@ boundaries and visual structure remain requirements.
    [native visual references](references/ui-reference.md), and inspect their
    relevant current source. Give the builder the images and data/action brief;
    the user should not need to supply screenshots.
+   For Inbox/status/admission work, follow the
+   [native Drive state contract](references/native-drive-state.md). Preserve
+   manifest identity and reconcile peer device reports as well as receipts;
+   checking only this artifact's queue cannot establish Ready status.
    Use [native CSS as build input](references/ui-reference.md#reuse-the-current-native-css),
    including current inline/theme rules and matching component classes. Verify
    visual parity as well as working data/actions. Keep the assigned app checkout
@@ -59,6 +63,9 @@ boundaries and visual structure remain requirements.
    Verify [inventory refresh](references/workspace.md#inventory-refresh) from
    source collection through durable import to the already-open viewer; a task
    marked done does not by itself make the displayed inventory fresh.
+   Include a package assigned on another device in the deployed-path proof:
+   it must stay out of Ready and cannot be admitted as new work. Verify the
+   collector, stored identities, projection and action boundary together.
 
 ## Keep operation and evidence consistent
 

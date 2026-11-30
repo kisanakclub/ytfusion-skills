@@ -207,6 +207,11 @@ and attempt identity transactionally; competing invocations must not both insert
 No current source check, expired lease with an uncertain upload, or unknown
 insertion outcome may be promoted to fresh Ready work. A local claim lock does
 not coordinate another VM. Preserve the resumable/accepted-video evidence below.
+For a native-compatible Drive workspace, follow the
+[native Drive state contract](../../ytfusion-upload-workspace/references/native-drive-state.md).
+Read registered `_Device Status` reports in addition to completed receipts.
+Keep their advisory assignment projection separate from the native durable
+coordination protocol; an artifact-local shared log is not either of those.
 
 Support controls against the real state: pause blocks later claims while the
 active video finishes; cancel removes waiting work without deleting source media;

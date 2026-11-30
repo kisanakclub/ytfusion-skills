@@ -71,6 +71,10 @@ Inbox picker and Review & queue source, not just a pilot screenshot.
 
 ## Readiness and admission
 
+For the source map, identity fields, peer report reader, state precedence and
+bounded acceptance cases, read [Native Drive state](native-drive-state.md).
+Its requirements apply to the collector, durable store, UI and executor together.
+
 Use the native distinctions, with one projection for Inbox, queue and History:
 
 | Evidence | Operator-facing state |
@@ -220,6 +224,9 @@ Inbox/History projection. Account for missing files and packages whose uploaded
 media was cleaned up. An incomplete listing or omitted row is not proof of
 deletion, successful upload or eligibility. Retain last-known data with its real
 coverage; a successful empty scan is different from an unavailable source.
+Package inventory includes valid manifests with cleaned-up video files; a
+video-present-only payload is a transfer-source subset, not the complete Inbox.
+History and Inbox use different units and need not have identical counts.
 Resolve conflicting canonical identities before merging records. If an earlier
 import created a phantom row, use a reversible audited retirement linked to the
 verified canonical record; preserve jobs, original receipt evidence and history.

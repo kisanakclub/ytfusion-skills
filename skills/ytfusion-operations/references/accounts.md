@@ -90,6 +90,18 @@ ID and record actual scopes/refresh capability without exposing tokens. A Mac
 success banner alone does not prove VM access. If no private transfer is
 available, request the smallest supported handoff, never tokens in chat.
 
+Prefer a supported native private export or host file transfer for the selected
+connection. When formats differ, the official Google Credentials authorized-user
+JSON serialization/constructor provides a data-only transfer; keep it private and
+do not print its contents. Do not treat an incoming pickle as ordinary JSON or
+bypass a host execution-risk prompt. Verify the transferred checksum, matching
+client/project, actual scopes/refresh capability and VM channel identity before
+backing up and atomically replacing the active credential through its supported
+loader. Confirm the active path, not only the staging file. A successful grant
+does not refresh old report caches; reconcile affected permission states as in
+[Analytics recovery](../../ytfusion-channel-analytics/references/data-contract.md#access-and-recovery),
+without repeating login or refreshing unrelated groups.
+
 ## Connect Google Drive
 
 1. Open **Google Drive** (`/gdrive-downloader`) and inspect **Koneksi Google Drive**.

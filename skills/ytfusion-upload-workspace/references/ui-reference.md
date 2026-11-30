@@ -152,6 +152,11 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   queue navigation, settings dialogs and referenced final scripts/styles.
 - `src/static/js/yt_drive_inbox.js`, `yt_drive_jobs.js`, `hds_upload_sync.js`:
   source facets, package/status/selection rendering and refresh contract.
+- `src/static/js/yt_project_activity.js`, `src/hds_shared_activity.py` and
+  `src/hds_drive_system.py`: peer queue observations, package matching and the
+  registered `_Device Status` location. Follow the
+  [native Drive state contract](native-drive-state.md); a local queue counter
+  alone cannot reproduce the native Inbox status.
 - `src/static/js/yt_channel_queue.js`, `yt_queue_schedule.js`,
   `yt_upload_clock.js`, `yt_queue_order.js`: persistent groups, timing, ordering
   and controls. Read corresponding CSS plus progress/completed helpers as needed.

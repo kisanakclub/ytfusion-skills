@@ -362,6 +362,10 @@ Native `analytics.report_version == 2` includes:
 - `reports.views`, `reports.earnings`, `reports.watch_time`, each with its own
   `status`, `error`, ISO `dates`/`values`, `requested_start`, `requested_end`,
   `latest_reported_day`, `reported_days`, `available_total` and calendar `totals`.
+  Validate `dates.length == values.length`, unique ordered ISO dates and
+  finite-or-null values before committing and after durable readback. Preserve
+  parsed source pairs with a canonical digest instead of retyping arrays. A
+  returned zero is valid; an omitted or truncated pair is unknown, not zero.
 - Failure states distinguish `permission_required`, `api_disabled`, `unauthorized`,
   `forbidden`, `quota_exceeded`, `unavailable` and legitimate `no_data`. A generic
   403 does not prove non-YPP. A watch-time failure remains null, not zero.
@@ -394,6 +398,13 @@ Native `analytics.report_version == 2` includes:
 - `views_available` / `earnings_available` are bounded returned-data sums, up to
   730 days. Views use `chart_labels`/`chart_values`; revenue uses independent
   `earnings_chart_labels`/`earnings_chart_values`. Never align these by array index.
+  The Revenue dialog uses its saved earnings detail report when available, with
+  its own `latest_reported_day` and date window. Reuse native
+  `selectReportWindow` in `src/templates/channel_statistics.html`: inclusive UTC
+  calendar dates, ISO-date lookup, `value ?? null` and finite-value checks.
+  Header range, chart, daily table, total and reported-day coverage must derive
+  from that same window. An overview Views cutoff or main-snapshot array cannot
+  override a valid detail report. Verify this in the viewer, not just getdetail.
 - Channel-level `is_monetized` comes only from the Data API status field and is
   nullable. It does not come from `analytics.is_monetized` or revenue access.
 
@@ -433,6 +444,19 @@ reimport the authorized connection when needed; a native relative URL in a Muse
 artifact would point to the wrong host. Do not auto-grant Google access or promise
 revenue on a channel that is not eligible. Keep upload/normal statistics usable
 without the optional monetary grant.
+
+After an authorized grant change, verify the installed executor credential and
+reuse completed identity/read proofs instead of repeating login/API probes.
+Replace old `permission_required` cache states only for affected reports: reuse
+compatible saved results or mark an unfetched group `not_loaded` with its normal
+Load/Refresh action. Do not retain an obsolete reauthorization prompt or claim
+RPM/data availability merely from its now-sufficient grant. Refresh earnings
+alone when assigned; preserve other groups and their successful fetch times.
+Import/reprojection keeps the original collection time. If overlapping queries
+disagree, compare saved request identity/options, raw rows, parsing and selected
+cache before more probing. Report an unproven cause honestly; never convert an
+empty response to zero to make views agree. A validated compatible daily cache
+can serve a narrower date window without another Google request.
 
 Classify disabled API, insufficient scope, expired/revoked credentials, wrong
 channel, network error, and legitimate empty data separately. Keep unaffected
