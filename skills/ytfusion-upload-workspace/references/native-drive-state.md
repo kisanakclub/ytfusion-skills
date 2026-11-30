@@ -110,10 +110,24 @@ report the specific gap; do not claim native coordination.
 Render/filter/page from cached normalized data without Drive scans. Explicit
 scoped updates reuse unchanged manifest/report JSON by ID/version/hash and read
 only relevant metadata. No video/thumbnail download is needed for queue state.
+A normalized package-observation subset is not a new native device report. If
+transport needs such a subset, validate the complete source report first and
+retain its device/revision/hash, source row count and actual coverage separately
+from the projected observations. Never relabel filtered rows as the complete
+report or expand coverage to make an import pass. A missing peer read must hold
+unconfirmed candidates in both the UI and server; a tooltip alone is insufficient.
+
 Carry parsed structured results to storage; validate identity, row counts,
 coverage and payload digest before commit and read back afterward. Never retype
-arrays or mark an omitted group fresh. A failed/partial part retains its last
-success; task Done alone is not reconciliation. Do not scan other workspaces or
+arrays or mark an omitted group fresh. Verify that the supported action actually
+consumes the payload: a runner that only emits a request is not a completed
+import. For supported chunked intake, use honest partial coverage, stable source
+and import identities, per-chunk digest/readback and final identity-set equality;
+do not infer missing packages or advance full-scan success from a partial chunk.
+The already-open viewer must re-read committed local data without another Google
+scan; rebuilding code may require loading its new bundle once, but each later
+data refresh must not require another page reload or chat request.
+A failed/partial part retains its last success; task Done alone is not reconciliation. Do not scan other workspaces or
 query YouTube to compensate for a missing Drive report reader.
 
 Use existing tests first; add only missing affected cases on disposable state:
