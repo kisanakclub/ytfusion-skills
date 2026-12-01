@@ -178,6 +178,10 @@ deletion permission from an upload assignment or delete a profile/batch folder
 by name. Native implementation: `src/hds_drive_package_delete.py` and the durable
 `trash_packages` job. Connected executors need coordination readers supporting
 `discard_source`/`discard_cancelled` before using the affected package chains.
+Progress counts acknowledged files and packages, not bytes; preparation stays
+indeterminate and 100% requires job success. Drive Trash is recoverable for 30
+days and still uses storage until permanent deletion. Do not empty it as part of
+ordinary package removal unless permanent deletion is explicitly assigned.
 
 The shared receipt is the upload fact. The original manifest's
 `sourceUploadHistory` snapshot may remain null or old after another device uploads;

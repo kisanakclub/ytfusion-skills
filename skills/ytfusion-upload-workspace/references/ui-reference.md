@@ -59,6 +59,8 @@ Use native component structure and styles together:
   `yt_drive_package_delete.js` and its confirmation layout only when the executor
   supports the preview/durable Trash action. Do not add a decorative deletion
   button or a delete-by-name substitute to unsupported Muse instances.
+  Preserve the native file-count percentage and package/file counters during
+  deletion; show preparation separately and never substitute byte-transfer speed.
   A compact source header shows the active saved Drive account email and folder
   without hover; keep it distinct from the queue's destination channel.
   Retain native Original/Extended information and readable worker/channel/timing
@@ -91,6 +93,8 @@ startup merely to populate or test the design.
 ![Native Drive Inbox: compact tabs, facets, filters, selectable video rows](ui/drive-inbox-desktop.png)
 
 ![Native package deletion confirmation with fictional source data](ui/drive-package-delete-desktop.png)
+
+![Native deletion progress counts confirmed files and packages](ui/drive-package-delete-progress-desktop.png)
 
 Keep the native density: compact title/actions, workspace navigation, status
 filters, source facets and aligned rows. Keep the page range and previous/next

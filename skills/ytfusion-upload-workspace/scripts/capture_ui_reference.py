@@ -187,7 +187,18 @@ async def capture(args):
                                 available=True, status='ready')
                 await request.fulfill(json=data)
 
+        delete_job = dict(id='synthetic-delete-job', kind='trash_packages', state='running',
+                          progress=dict(status='checking_packages', completedFiles=0,
+                                        totalFiles=3, completedPackages=0, totalPackages=1))
+        async def deletion_route(request):
+            # Simulate only the fictional plan returned by the intercepted
+            # preview. Never permit a real backend or Drive mutation.
+            if urlparse(request.request.url).hostname != 'reference.invalid':
+                await request.fulfill(status=405, body='Blocked')
+                return
+            await request.fulfill(json=dict(success=True, job=delete_job))
         await page.route('**/*', route)
+        await page.route('http://reference.invalid/api/hds/yt_upload/drive_package_delete/synthetic-preview-only', deletion_route)
         await page.goto('http://reference.invalid/preview')
         await page.wait_for_function("_yuMode === 'vps' && yuChannelReady && !document.querySelector('.yu-workspace').inert")
         await page.evaluate("yuShowWorkspace('drive')")
@@ -206,7 +217,20 @@ async def capture(args):
         await page.locator('#yuDeleteSelectedPackages').click()
         await page.wait_for_function("document.getElementById('yuPackageDeleteConfirm').textContent === 'Move 1 to Trash'")
         await page.locator('#yuPackageDeleteDialog').screenshot(path=str(output / 'drive-package-delete-desktop.png'))
-        await page.get_by_role('dialog', name='Delete Drive packages').get_by_role('button', name='Cancel', exact=True).click()
+        await page.locator('#yuPackageDeleteConfirm').click()
+        await page.wait_for_function("document.getElementById('yuPackageDeletePercent').textContent === 'Checking packages…'")
+        assert await page.locator('#yuPackageDeleteBar').get_attribute('value') is None
+        delete_job['progress'].update(status='trashing', completedFiles=2)
+        await page.wait_for_function("document.getElementById('yuPackageDeletePercent').textContent === '66%'")
+        assert await page.locator('#yuPackageDeleteCounts').inner_text() == '2/3 files · 0/1 packages'
+        await page.locator('#yuPackageDeleteDialog').screenshot(path=str(output / 'drive-package-delete-progress-desktop.png'))
+        await page.set_viewport_size(dict(width=430, height=900))
+        await page.locator('#yuPackageDeleteDialog').screenshot(path=str(output / 'drive-package-delete-progress-mobile.png'))
+        await page.set_viewport_size(dict(width=1440, height=1100))
+        delete_job.update(state='done', result=dict(packageCount=1, fileCount=3))
+        await page.wait_for_function("document.getElementById('yuPackageDeletePercent').textContent === '100%'")
+        assert await page.locator('#yuPackageDeleteCounts').inner_text() == '3/3 files · 1/1 packages'
+        await page.get_by_role('dialog', name='Delete Drive packages').get_by_role('button', name='Done', exact=True).click()
         await page.locator('#yuInboxClearSelection').click()
         await page.set_viewport_size(dict(width=430, height=1100))
         # Omit the native app-shell header, which is not reproduced inside Muse.
@@ -265,7 +289,7 @@ async def capture(args):
                     scenarios=dict(
                         accepted='Two accepted private queued jobs with recorded upload starts.',
                         prepared='One scheduled draft with source Extended settings; Prepared badge, no worker destination.',
-                        package_deletion='Inert one-package Trash confirmation; fictional data and no deletion action.',
+                        package_deletion='Fictional confirmation and simulated progress lifecycle; all requests intercepted, no real deletion.',
                         limitations='Offline UI fixtures only; no upload, scheduler or executor proof.'),
                     source_sha256={name: hashlib.sha256((source / name).read_bytes()).hexdigest() for name in SOURCE_FILES},
                     images=sorted(path.name for path in output.glob('*.png')))
