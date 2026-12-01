@@ -8,6 +8,12 @@ surface is a fullstack artifact (`artifact.create_web_fullstack`), with server
 logic and persistent database. Verify the current documentation and private
 delivery before creating it; keep credential access in trusted VM execution.
 
+For native YtFusion behind Space, use [the private native bridge](../../ytfusion-operations/references/native-space.md).
+The artifact's database is not a second Analytics cache or collector. Reuse the
+actual native renderers/styles and connect their scoped requests to native
+handlers; routine Refresh is a real UI action without an AI handoff. The
+independent API-executor route applies only when explicitly assigned.
+
 Name the persistent artifact for the instance's channel Analytics and keep it in
 **Library**. Present its artifact card in the user's chosen chat; use the main
 chat for coordination and refresh requests unless a side chat is requested.

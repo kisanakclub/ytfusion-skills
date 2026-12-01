@@ -2,11 +2,15 @@
 
 ## Authority and first useful proof
 
-Keep the existing `native_app` / `agent_executor` choice. In agent mode, the native
-source defines behavior and UI references; its authenticated `/api/hds/yt_upload`
-routes require a running native backend and are not a standalone API library.
-Do not import `src/app.py`, copy Private engines into a skill, fabricate native
-projects, or start the native service merely to reproduce the UI.
+For a new Muse instance, prefer native YtFusion behind the Space and follow
+[the private bridge guide](../../ytfusion-operations/references/native-space.md).
+Its authenticated `/api/hds/yt_upload` routes operate the real native queue,
+inventory and durable jobs. Space renders results and sends controls; it has no
+competing job store or ported status rules, and routine clicks do not need AI.
+Preserve an existing explicit `agent_executor` choice until migration is assigned.
+For that independent route, source remains the workflow reference and the
+following worker/store bridge instructions apply. Do not import `src/app.py` as
+a helper, copy Private engines into a skill or fabricate native project state.
 
 Use the actual supported Space storage/actions and worker invocation facilities.
 Inspect their current documentation before selecting a bridge. A Space can

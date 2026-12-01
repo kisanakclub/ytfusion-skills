@@ -27,10 +27,13 @@ the verified implementation and do not repeat full setup or UI acceptance.
    Keep host adaptation at connector I/O, credential references, durable storage,
    task dispatch and rendering boundaries. If coupling prevents direct reuse,
    identify that specific boundary before implementing an equivalent; do not
-   independently redesign the surrounding workflow. Inspect imports first; do
-   not import `src/app.py`, start a native backend for an `agent_executor` task or copy Private engines
-   into this skill repo. Reuse the instance's maintained adapter before creating
-   another implementation of the same workflow.
+   independently redesign the surrounding workflow. For native execution with
+   Space, use [the private native bridge](native-space.md): the real native
+   service owns operational state and routines call its APIs directly. Do not
+   import `src/app.py` as a helper library or copy Private engines into this
+   skill repo. An explicitly independent `agent_executor` is a separate route;
+   preserve it until migration is assigned. Reuse the maintained adapter before
+   creating another implementation of the same workflow.
 4. A host limitation needs evidence from its current supported interface and a
    specific missing or failed capability. Keep working portions and expose the actual supported
    alternative from the feature guide. Record the difference privately and
@@ -77,6 +80,7 @@ path that the user will actually invoke, not only an isolated replacement helper
 | Visual workspace/dashboard | Current source styles, theme and final component structure are actual builder inputs. Compare like states at equal desktop/narrow viewports: typography, geometry, navigation, usable list/plot area and Privacy. Keep Upload Queues → Drive Inbox → History; Server Files belongs before History only when supported. Preserve the saved Drive email/folder and channel/project distinctions. |
 | Refresh action | Click the real control once; follow its scoped request/task through actual collection, validated durable commit and readback to the same already-open viewer. Task acknowledgement is not running; task done alone is not successful collection. Source success dates come from collection, not dispatch/import/view clocks. Verify duplicate clicks share the in-flight request and failures retain the last success. |
 | Queue/executor connection | A held job survives reload and the actual adapter reads that exact ID, revision, settings and dates. Verify supported claim/control semantics with isolated transport and unchanged production authorization. Prepared and worker-accepted Queued remain distinct. Export/dry-run alone proves preparation, not an operational queue. |
+| Native Space integration | A fresh real viewer reads the native service and its controls work without AI dispatch. Verify iframe/mount/transport and session recovery, not only direct action invocation. Native confirmations must actually ask and respect the answer; a sandbox silently cancelling them is an incomplete action, not safe parity. Keep binary assets on a bounded authenticated host path. |
 | Authorized real upload | Persist YouTube acceptance before finishing. Verify the same video's settings, thumbnail/playlist, recognized Drive receipt readback and assigned cleanup. Resolve uncertain outcomes before another insert; finishing failure resumes that video. Unassigned live transfer stays untested. |
 
 Refresh acceptance follows the feature's existing collection scope. Analytics

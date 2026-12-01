@@ -15,6 +15,12 @@ Before building or updating, read the shared
 Host bindings may change; native operator flow, settings, states, request
 boundaries and visual structure remain requirements.
 
+For a new Muse, prefer [native YtFusion behind Space](../ytfusion-operations/references/native-space.md).
+Native owns the actual queue, inventory, reports and transfers; Space reuses its
+renderers and sends controls through the supported private bridge. The separate
+worker/store procedures below apply only to an explicitly independent executor.
+Preserve existing data and mode until migration is assigned.
+
 ## Build from actual capabilities
 
 1. Inspect the saved assignment and any existing upload Space before creating
@@ -46,7 +52,8 @@ boundaries and visual structure remain requirements.
    receipts; preserve stable source/job identities, last-successful data and
    honest partial/error states.
    Follow the native queue-first flow: channel queue → select videos → review
-   the batch plan → supported agent handoff. Resolve source/assignment defaults
+   the batch plan → native API admission/control. An explicitly independent
+   executor uses its verified worker bridge instead. Resolve source/assignment defaults
    once; per-video editing is an optional override, not a mandatory form for
    every upload. Review stores the actual settings and planned dates. Follow the
    [operator flow](references/workspace.md#operator-flow-and-status) before

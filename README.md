@@ -32,7 +32,13 @@ Spark**, mengikuti pilot. Website yang sudah ditugaskan tetap dipakai; hosting
 lain menjadi cadangan bila Firebase tidak memenuhi kebutuhan nyata. Hasil
 publikasi Audience, branding dan verifikasi dicatat terpisah dari hosting.
 
-Untuk tugas Muse yang mengambil video final tanpa dashboard, tersedia
+Untuk Muse baru, utamakan [mesin YtFusion native dengan UI Space](skills/ytfusion-operations/references/native-space.md).
+Native memiliki koneksi, cache, antrean/jadwal, upload/receipt/cleanup serta
+Analytics. Space menjadi UI pemberi tugas dan penampil hasil lewat penghubung
+host privat yang didukung; tombol rutin tidak wajib melalui chat AI. Buktikan
+sambungan native sebelum membangun UI, tanpa membuat sumber status kedua.
+Mode lama yang secara eksplisit ditugaskan tetap dipertahankan sampai migrasi
+diizinkan. Untuk tugas independent executor, tersedia
 [panduan executor Muse](skills/ytfusion-operations/references/muse-executor.md):
 konektor Drive atau API, uploader YouTube resumable, catatan job privat, dan
 scheduler bawaan. Pilot 20 November 2026 membuktikan unduh Drive tervalidasi,
@@ -135,9 +141,14 @@ Baca skills/ytfusion-operations/SKILL.md, references/muse-onboarding.md,
 references/muse-contract.md dan references/setup.md. Pasang/daftarkan skill lewat mekanisme host yang
 tersedia, verifikasi ditemukan, dan simpan referensi versi terpasangnya.
 Ambil atau gunakan source https://github.com/kisanakclub/Yt_FusionX dan baca
-AGENTS.md. Pilih cara eksekusi dari kemampuan nyata host; pelajari logic
-workflow dan pasang dependency yang diperlukan, tanpa mewajibkan server
-aplikasi atau seluruh provider HDS untuk tugas upload final.
+AGENTS.md dan references/native-space.md. Untuk Muse baru, jalankan mesin
+YtFusion asli di VM (execution_mode native_app), dengan Space sebagai UI.
+Buktikan penghubung privat Space action → typed privileged host → native API
+beserta autentikasinya. Native menjadi satu sumber koneksi, cache, status,
+antrean/jadwal, upload/receipt/cleanup dan Analytics; Space memakai renderer,
+CSS dan JS asli dengan adaptasi transport/mount seperlunya. Tombol rutin tidak
+memerlukan AI menyalin payload atau menulis ulang logic. Tidak perlu menyiapkan
+seluruh provider HDS untuk tugas upload final.
 Ikuti kontrak implementasi Muse: sesuaikan konektor/transport/binding host sambil
 mempertahankan alur, default, status, batas request dan UI native. Catat versi
 source dan adapter; verifikasi bagian yang berubah pada jalur terpasang hingga

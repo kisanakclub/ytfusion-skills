@@ -18,9 +18,11 @@ the deployed native behavior below.
 | Refresh scopes | Relevant `_hds_start_status_refresh` handlers in `src/app.py`: Drive, history and devices are separate parts |
 | Execution coordination | `src/hds_upload_coordination.py`: `UploadCoordination`, `SourceAdmissions`; `hds_drive_coordination.py` and its transport |
 
-Reuse suitable pure helpers after inspecting imports, or adapt their contract
-to supported host transport. Do not import `src/app.py` or start a native backend
-for an `agent_executor` task. Map these functions to the deployed collector,
+With [native behind Space](../../ytfusion-operations/references/native-space.md),
+call the actual native APIs and reuse their frontend projector rather than
+porting these rules into the artifact. For an explicitly independent executor,
+reuse suitable pure helpers after inspecting imports, or adapt their contract
+to supported host transport; do not import `src/app.py` as a library. Map these functions to the deployed collector,
 store, projector and action/worker handlers. Correct contradictory local bridge
 notes against current source; an old adapter's omission is not a host limitation.
 

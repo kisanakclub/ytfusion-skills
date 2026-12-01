@@ -17,6 +17,11 @@ Read the shared [Muse implementation and completion contract](../ytfusion-operat
 for a Muse build/update: adapt host integration while preserving native behavior
 and prove the changed deployed path, including the viewer.
 Adding metrics must preserve manual collection boundaries and cached navigation.
+For a new Muse, prefer [native YtFusion behind Space](../ytfusion-operations/references/native-space.md):
+the native Statistics/Insights/Content/Publishing handlers and caches own data
+collection. Space renders and calls scoped controls, without a second collector
+or AI-mediated routine refresh. Preserve an existing explicitly independent
+executor until migration is assigned.
 
 - For a quick question, return the requested figures, dates and a short
   explanation. Do not create an app for every statistics question.

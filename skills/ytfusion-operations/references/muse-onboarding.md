@@ -46,11 +46,13 @@ connector is not permission to redesign the product.
    configuration or repeatedly rebuilding an approximate native workflow.
 2. Inspect actual connectors, cloud browser, local computer control, execution,
    persistent storage, networking and job facilities. Follow an existing mode
-   choice. For a new Muse final-video uploader, prefer `agent_executor` when its
-   supported connectors/APIs meet the workflow; use native operation when assigned.
-   See [Muse executor](muse-executor.md). Source plus needed dependencies can
-   suffice; a running YtFusion server, native Drive onboarding and a full HDS
-   generation install are not prerequisites for an independent executor.
+   choice. For a new Muse instance, prefer native YtFusion with Space as its UI
+   and follow [Native behind Space](native-space.md). Prove the supported private
+   bridge before building a shadow queue or collector. Native owns both Upload
+   and Analytics; chat is another entry point to that same engine. Keep an
+   explicitly assigned independent executor on [its existing route](muse-executor.md)
+   until migration is assigned. A full HDS generation setup is not needed for
+   final-video operations.
 3. Resolve only missing choices: instance role, GCP owner/browser profile,
    channel and account, Drive account/source, branding/contact, and task scope.
    GCP, channel and Drive accounts may differ. A profile name, Gmail tab or typed

@@ -17,6 +17,11 @@ the verified adapter. Read the assigned current source before adapting it.
 | Finishing / retry | `hds_youtube_upload.py` upload/queue completion path; the installed resumable transport and finishing callbacks |
 | Receipt / disposal | `hds_drive_upload_bridge.py` receipt builder/validator; `CleanupCoordination`; `hds_upload_cleanup.py` reservation and disposal |
 
+For a native engine behind a Space, call the actual native controller/API via
+[the private host bridge](native-space.md); do not rebuild the protocol below
+in Space. The adapter details here apply when an independent executor is
+explicitly assigned.
+
 Inspect imports, then reuse pure reducers/Chain/identity/receipt helpers with an
 injected supported transport where possible. Keep host code in the instance's
 maintained adapter; do not copy Private engines into the skill repository.

@@ -1,4 +1,4 @@
 interface:
   display_name: "YtFusion Upload Workspace"
   short_description: "Antrean upload privat dan Drive Inbox di Muse"
-  default_prompt: "Pakai $ytfusion-upload-workspace untuk membuat atau memperbarui Space YT Upload privat dengan Upload Queues → Drive Inbox → History, mengikuti source native dan kontrak implementasi Muse serta membuktikan aksi di viewer."
+  default_prompt: "Pakai $ytfusion-upload-workspace untuk membuat atau memperbarui Space YT Upload privat dengan Upload Queues → Drive Inbox → History. Untuk Muse baru gunakan mesin native melalui penghubung host privat, reuse renderer/source asli dan buktikan aksi di viewer; pertahankan mode instance lama sampai migrasi ditugaskan."

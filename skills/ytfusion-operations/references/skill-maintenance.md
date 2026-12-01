@@ -13,7 +13,7 @@ they do not require editing repositories.
 | Payload/defaults, Original/Extend, receipt, history or cleanup | [Upload workflow](upload-workflow.md); package, uploader, receipt and completion helpers |
 | Channel Statistics, Publishing, chart or metrics | [Analytics skill](../../ytfusion-channel-analytics/SKILL.md), its data/dashboard/Publishing references and [visual source map](../../ytfusion-channel-analytics/references/ui-reference.md) |
 | Google project/API/scopes, OAuth, branding, domain setup | [Google project](google-project.md), [Accounts](accounts.md), [Domain/VPS](../../ytfusion-domain-vps/SKILL.md), [Muse onboarding](muse-onboarding.md) |
-| Agent Setup instructions, install/update/discovery or Muse implementation boundaries | [Setup](setup.md), [Maintenance](maintenance.md), [Muse onboarding](muse-onboarding.md), [Muse contract](muse-contract.md), package README, affected agents/openai.yaml and the app's src/static/js/agent_setup.js |
+| Agent Setup instructions, install/update/discovery or Muse implementation boundaries | [Setup](setup.md), [Maintenance](maintenance.md), [Muse onboarding](muse-onboarding.md), [Native behind Space](native-space.md), [Muse contract](muse-contract.md), package README, affected agents/openai.yaml and the app's src/static/js/agent_setup.js |
 | HDS workflow exposed to an operating agent | Relevant [HDS guide](../../hds-home-production/SKILL.md) and the installed app's product/feature guidance |
 
 Read only the changed behavior and its direct consumers. Distinguish HDS's Muse

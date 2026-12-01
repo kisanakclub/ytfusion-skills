@@ -1,4 +1,9 @@
-# Muse as a scheduled upload executor
+# Independent Muse upload executor
+
+This reference applies to an explicitly assigned independent `agent_executor`.
+For new instances using the native engine and a Space UI, use
+[Native behind Space](native-space.md). Its native service owns the queue and
+report caches; this reference's separate-ledger design does not apply there.
 
 Use this mode when the user assigns Muse to fetch final videos and upload them
 through available connectors/APIs, with YtFusion as the workflow reference.

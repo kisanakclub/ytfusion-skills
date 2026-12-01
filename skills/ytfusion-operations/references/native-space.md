@@ -1,0 +1,124 @@
+# Native YtFusion behind a Muse Space
+
+Use this for a new Muse operations instance or an assigned migration to native
+execution. YtFusion runs in the VM; Space is its task UI. Chat is another entry
+point to the same engine. Record `execution_mode: native_app` and the Space
+identity privately. An existing explicit independent `agent_executor` assignment
+is preserved until migration is assigned; see [Muse executor](muse-executor.md).
+
+## One engine, two entry points
+
+```text
+Space controls ─┐
+               ├─ supported private host bridge ─ native YtFusion ─ Drive/YouTube
+Muse chat ──────┘
+```
+
+Native owns connections, package inventory, cached reports, queue identities,
+timing, transfers, accepted video IDs, receipts, finishing and cleanup. Space
+owns rendering and UI preferences. It must not keep a competing operational
+queue, derive Ready/Uploaded from its own rules, or ask AI to transcribe results.
+Routine buttons call native operations directly. AI remains useful for setup
+and assigned tasks, without being required for each refresh or status read.
+
+## Establish the supported connection first
+
+1. Follow [setup](setup.md) or [maintenance](maintenance.md) for the existing
+   native installation. Inspect active jobs and startup effects before starting
+   or restarting it. Native lifespan includes sync, dispatch and cleanup; turning
+   off a separate scheduler does not disable those workers. Keep existing held
+   work held. Do not clear queues, forge auth or stub imports to obtain a proof.
+2. Inspect the current Space SDK's typed privileged host contract. An action
+   sandbox rejecting host imports is not proof that the host cannot run native.
+   A cloud browser being unable to open VM localhost is a separate UI boundary.
+   Use only host capabilities supported by that runtime.
+3. Prove one small real round trip: Space action → privileged bridge → native
+   `/ping`, then an authenticated local read such as
+   `/api/hds/yt_upload/parallel_settings`. Anonymous access to the protected route
+   must still fail. Read twice from the same native instance; a host-only curl,
+   exported fixture or build success does not establish the Space connection.
+4. Keep native authentication on the host. Use normal login/session handling,
+   owner-only secret files and bounded requests. Map operation names to fixed
+   endpoints/methods and validated inputs. Do not accept arbitrary commands,
+   URLs, paths, headers or cookies from a browser action.
+
+A December 2026 instance proved a private Unix domain socket connection:
+Uvicorn `--uds` and privileged Node `http.request({socketPath, path, ...})`, with
+an owner-only directory (0700), socket (0600) and normal native session auth.
+Its privileged HTTP calls inherited an egress proxy and failed before reaching
+loopback. This is evidence from one runtime, not a universal platform guarantee.
+Keep network/egress protections unchanged; never route prohibited network access
+through IPC. Where host policy explicitly disallows IPC, report that constraint
+instead of circumventing it. Do not expose a public endpoint or tunnel merely
+to display a Space.
+
+## Reuse the actual product
+
+- Call native APIs/controllers. Long transfers belong to native durable jobs;
+  actions submit/control briefly and read their persisted progress. Closing
+  Space or ending an AI turn must not own the transfer lifetime.
+- Reuse the assigned source's real templates, styles, renderers and pure helpers
+  through the host's supported build/mount mechanism. Keep a source revision and
+  deterministic asset provenance. Do not hand-port business rules to TypeScript
+  or store a second stylesheet in this skill package. If coupling requires a
+  small source extraction, identify it for the source maintainer before creating
+  an equivalent implementation. Do not claim unsupported embedding capability.
+- A native browser dialog can be blocked inside a Space iframe. Preserve the
+  decision through a supported async host modal and minimal native dialog hook;
+  never auto-accept or treat silent cancellation as a working action. Closing
+  or failing a confirmation keeps the action unsubmitted. Preserve prompts and
+  alerts too. Test the actual viewer's Cancel/Continue path with inert input.
+- Carry binary assets through a bounded authenticated bridge using the host's
+  supported byte/blob route. Keep paths constrained to native asset operations,
+  revoke temporary object URLs and keep session/Google credentials on the host.
+  A missing thumbnail is a visible limitation, not proof of complete UI reuse.
+- Upload follows the native VPS flow: Upload Queues → Drive Inbox → supported
+  Server Files → YouTube History. Follow [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md)
+  for behavior and visual references. Inventory, receipt and peer evidence use
+  the native projector for rows, counts, filters, selection and admission.
+- Analytics uses native Statistics/Insights/Content/Publishing caches and
+  handlers. Follow [Analytics](../../ytfusion-channel-analytics/SKILL.md) and the
+  source's product principles: basic overview stays light; optional groups have
+  their own Load/Refresh; browsing and filters do not collect every report.
+- Native handles upload defaults, review, receipt validation and cleanup through
+  [the workflow contract](upload-workflow.md). A pilot's private visibility is
+  instance data, not the default product mode. Account, channel, workspace and
+  project choices are dynamic private configuration, never skill constants.
+
+## Preserve existing state during a migration
+
+Reuse authorized connections through supported native imports without repeating
+GCP setup. Never copy another device's runtime identity. Preserve the old Space,
+held jobs, settings, history, snapshots and credentials privately until their
+native mapping is verified. Reconcile exact package/channel/job revisions;
+backup data is not a second live authority. Do not turn a saved draft into a
+submitted native job or infer permission to run it from a successful migration.
+
+Connecting native Drive may enable background native work. Inspect real pending
+queues, cleanup and workspace registration before activation. Do not initialize
+or migrate a shared workspace, change its marker or start pending work merely to
+make onboarding pass. Keep unsupported or unresolved work held and explain the
+specific remaining action.
+
+## Verify and record the deployed path
+
+Use one bounded brief per meaningful integration stage and review its result:
+
+| Outcome | Evidence |
+| --- | --- |
+| Bridge | Actual deployed action result, same native instance, protected auth |
+| Upload workspace | Live native reads; exact held identity/settings persist; real button commits and updates the open viewer |
+| Queue/execution | Native controller plus bridge tested with isolated I/O; native durable ownership/control preserved |
+| Analytics | Native cache/read and assigned scoped refresh return to the same Space; no shadow collector or eager optional queries |
+| Recovery | Existing native service restarts safely; Space reconnects to retained jobs/cache instead of creating a second engine |
+
+Keep live upload, Drive mutation and cleanup checks separately authorized.
+Read-only transport proof does not prove media transfer. A deployed action proof
+can pass while a broader artifact audit has an unrelated failure; record both
+precisely without hiding either or expanding into unrelated fixes.
+
+Record actual source/skill revisions, installed discovery, Space identity,
+bridge entry points, native process/service and unfinished checks privately.
+An instance-local adapter is not a reusable installer: before claiming first-run
+setup repeatable, identify the maintained adapter/build inputs available to a
+new instance and verify that route without pilot-specific paths or accounts.

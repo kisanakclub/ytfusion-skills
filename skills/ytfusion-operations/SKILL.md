@@ -7,9 +7,12 @@ description: Set up or maintain YtFusion on a local device, VPS or Muse; configu
 
 Respond in the user's language and follow the assigned execution mode. This skill
 covers installation and final-media operations on Muse, a VPS, or a local device.
-For a Muse `agent_executor`, YtFusion is the workflow reference; obtaining its
-source/dependencies does not require starting its native backend or onboarding
-native Drive. Use native queues/UI/API when native operation is assigned.
+For a new Muse instance, prefer the native engine with Space as its UI; read
+[Native behind Space](references/native-space.md) and prove the private bridge
+first. Native owns queues, connections and report caches. Preserve an explicitly
+assigned independent `agent_executor`; that route uses YtFusion as its workflow
+reference and does not require a native backend. Do not silently migrate an
+existing instance merely because a routine operation failed.
 Use `hds-home-production` for HDS generation. Reuse `ytfusion-domain-vps` in this
 repository for domain/HTTPS deployment and managed Google-client installation.
 For connected-channel reports or a reusable Muse Analytics dashboard, use

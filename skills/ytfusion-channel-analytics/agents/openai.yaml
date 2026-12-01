@@ -1,4 +1,4 @@
 interface:
   display_name: "YtFusion Channel Analytics"
   short_description: "Statistik, publishing dan dashboard privat di Muse"
-  default_prompt: "Pakai $ytfusion-channel-analytics untuk membuat atau memperbarui dashboard privat Statistics dan Publishing di Library, mengikuti source channel-stats dan kontrak implementasi Muse serta membuktikan refresh di viewer."
+  default_prompt: "Pakai $ytfusion-channel-analytics untuk membuat atau memperbarui dashboard privat Statistics dan Publishing di Library. Untuk Muse baru gunakan handler/cache native melalui penghubung host privat, reuse renderer/source channel-stats dan buktikan refresh di viewer; pertahankan mode instance lama sampai migrasi ditugaskan."
