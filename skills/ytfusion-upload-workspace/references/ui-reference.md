@@ -54,6 +54,11 @@ Use native component structure and styles together:
   useful; a saved agenda does not imply a live scheduler.
 - **Inbox:** queue-first workspace navigation, facets/search, source filters, page range,
   queue picker adjoining the table, then the selection footer's **Add N videos**.
+  **Delete packages** also accepts uploaded or missing-video packages, while
+  **Add N videos** still counts only upload-eligible selections. Reuse native
+  `yt_drive_package_delete.js` and its confirmation layout only when the executor
+  supports the preview/durable Trash action. Do not add a decorative deletion
+  button or a delete-by-name substitute to unsupported Muse instances.
   A compact source header shows the active saved Drive account email and folder
   without hover; keep it distinct from the queue's destination channel.
   Retain native Original/Extended information and readable worker/channel/timing
@@ -84,6 +89,8 @@ authorize a Drive scan, media transfer, draft mutation, scheduling or native-app
 startup merely to populate or test the design.
 
 ![Native Drive Inbox: compact tabs, facets, filters, selectable video rows](ui/drive-inbox-desktop.png)
+
+![Native package deletion confirmation with fictional source data](ui/drive-package-delete-desktop.png)
 
 Keep the native density: compact title/actions, workspace navigation, status
 filters, source facets and aligned rows. Keep the page range and previous/next

@@ -21,6 +21,7 @@ SOURCE_FILES = (
     'src/templates/base.html', 'src/templates/yt_upload.html',
     'src/static/js/hds_time.js', 'src/static/js/yt_drive_inbox.js',
     'src/static/js/yt_drive_jobs.js', 'src/static/js/yt_channel_queue.js',
+    'src/static/js/yt_drive_package_delete.js',
     'src/static/js/yt_queue_schedule.js', 'src/static/js/yt_upload_clock.js',
     'src/static/js/yt_queue_order.js', 'src/static/js/yt_upload_progress.js',
     'src/static/js/yt_completed_groups.js', 'src/static/js/hds_upload_sync.js',
@@ -117,6 +118,14 @@ async def capture(args):
             if parsed.hostname != 'reference.invalid':
                 await request.fulfill(status=204, body='')
             elif req.method != 'GET':
+                if path.endswith('/drive_package_delete/preview'):
+                    selection = {item['manifestPath'] for item in req.post_data_json['packages']}
+                    selected = [row for row in rows if row['manifestPath'] in selection]
+                    await request.fulfill(json=dict(success=True, plan=dict(
+                        id='synthetic-preview-only', packageCount=len(selected), fileCount=3*len(selected), sharedFiles=0,
+                        bytes=sum(row.get('video', {}).get('size', 0) for row in selected),
+                        packages=[dict(title=row['manifest']['youtube']['title'], context='Example Collection · Home Design · Batch 1') for row in selected])))
+                    return
                 # Native status-refresh is a read-like POST; fixtures never contact a backend.
                 if path.endswith(('/status_refresh', '/upload_sync')):
                     await request.fulfill(json=dict(success=True, state='done', parts={}, checkedAt=NOW.timestamp()))
@@ -193,6 +202,12 @@ async def capture(args):
         assert not await page.locator('#yuDriveMsg').inner_text()
         area = page.locator('.yu-page')
         await area.screenshot(path=str(output / 'drive-inbox-desktop.png'))
+        await page.locator('.yu-drive-select[data-selectable="true"]').first.check()
+        await page.locator('#yuDeleteSelectedPackages').click()
+        await page.wait_for_function("document.getElementById('yuPackageDeleteConfirm').textContent === 'Move 1 to Trash'")
+        await page.locator('#yuPackageDeleteDialog').screenshot(path=str(output / 'drive-package-delete-desktop.png'))
+        await page.get_by_role('dialog', name='Delete Drive packages').get_by_role('button', name='Cancel', exact=True).click()
+        await page.locator('#yuInboxClearSelection').click()
         await page.set_viewport_size(dict(width=430, height=1100))
         # Omit the native app-shell header, which is not reproduced inside Muse.
         await page.locator('.yu-workspace').screenshot(path=str(output / 'drive-inbox-mobile.png'))
@@ -234,7 +249,7 @@ async def capture(args):
         await page.evaluate("yuShowWorkspace('drive')")
         prepared_row = page.locator('#yuDriveRows .yu-library-row').filter(has_text=prepared['title'])
         assert await prepared_row.locator('.yu-inbox-badge').inner_text() == 'Prepared'
-        assert await prepared_row.locator('.yu-drive-select').is_disabled()
+        assert await prepared_row.locator('.yu-drive-select').get_attribute('data-selectable') == 'false'
         assert 'target 2:00:00 · 3 songs' in await prepared_row.locator('.yu-video-duration').inner_text()
         assert 'Aurora Studio' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
         assert not await prepared_row.locator('.yu-inbox-queue-destination').count()
@@ -250,6 +265,7 @@ async def capture(args):
                     scenarios=dict(
                         accepted='Two accepted private queued jobs with recorded upload starts.',
                         prepared='One scheduled draft with source Extended settings; Prepared badge, no worker destination.',
+                        package_deletion='Inert one-package Trash confirmation; fictional data and no deletion action.',
                         limitations='Offline UI fixtures only; no upload, scheduler or executor proof.'),
                     source_sha256={name: hashlib.sha256((source / name).read_bytes()).hexdigest() for name in SOURCE_FILES},
                     images=sorted(path.name for path in output.glob('*.png')))

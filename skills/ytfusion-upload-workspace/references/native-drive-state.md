@@ -107,6 +107,19 @@ report the specific gap; do not claim native coordination.
 
 ## Efficient refresh and acceptance
 
+For Muse file ingestion, test the installed SDK with a small non-sensitive file
+before declaring that a transport is unavailable. When action code rejects
+Node/Bun host imports, inspect its supported typed host functions in
+`server/src/privileged.ts` and the declared `ctx.executePrivileged` contract.
+Prove the route by matching the file's source length/digest with the actual action
+result; an absent helper in existing source is not a platform limitation.
+Read only allowlisted collector outputs bound to the request/workspace, with
+bounded size and path checks, then reuse the real schema/digest/import helper.
+Pass file references and hashes through the agent, not copied rows or base64.
+Wire the dispatched worker to this same entry point so the next **Update Inbox**
+click uses it too. Follow the installed SDK's access requirements; do not bypass
+its sandbox or write managed artifact storage directly.
+
 Render/filter/page from cached normalized data without Drive scans. Explicit
 scoped updates reuse unchanged manifest/report JSON by ID/version/hash and read
 only relevant metadata. No video/thumbnail download is needed for queue state.
@@ -147,3 +160,17 @@ bounded peer-metadata read for missing evidence, then check the affected exact
 package set in the actual viewer. Save source revision and separate evidence
 times. Do not hardcode pilot counts/IDs or start upload/cleanup/cron to prove UI
 parity. Report tested, deployed and actually verified portions separately.
+
+
+## Explicit Drive package deletion
+
+Use the assigned native `src/hds_drive_package_delete.py` preview/execute path
+and existing durable `trash_packages` worker when package removal is requested.
+The native confirmation pins the selection and exact files; source dependency
+claims serialize admission against `discard_source`/`discard_cancelled`. Preview
+is inert. It trashes video, manifest and owned thumbnail/music; references from
+unselected packages retain their assets. Cancel queued source use first. History,
+receipts, source projects and YouTube media stay; deletion is not status reset.
+Keep general package selection distinct from upload eligibility. Older readers
+stop on these new commands, so update the affected executors before using those
+chains there. A source/skill update alone does not implement this in a Muse Space.

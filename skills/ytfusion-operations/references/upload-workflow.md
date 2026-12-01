@@ -168,6 +168,17 @@ pending**. Retry the receipt operation, not the upload.
 
 ### Metadata projection and cleanup on the source device
 
+**Discarding a Drive package before re-export is a separate action.** In native
+Drive Inbox, select packages, use **Delete packages**, review titles/source and
+file count, then **Move N to Trash**. It removes video/manifest/thumbnail/packaged
+music; shared assets, source projects, YouTube videos and upload history stay.
+Cancel source-dependent queued work on its owning device first. This does not
+reset Uploaded or cancel a video already scheduled on YouTube. Do not infer
+deletion permission from an upload assignment or delete a profile/batch folder
+by name. Native implementation: `src/hds_drive_package_delete.py` and the durable
+`trash_packages` job. Connected executors need coordination readers supporting
+`discard_source`/`discard_cancelled` before using the affected package chains.
+
 The shared receipt is the upload fact. The original manifest's
 `sourceUploadHistory` snapshot may remain null or old after another device uploads;
 native readers combine it with shared receipts. Do not make rewriting every source
