@@ -103,6 +103,13 @@ mode or external backend is a user decision, not a silent fallback.
 
 ## Reuse the actual product
 
+Start with the maintained [reference adapters](../assets/native-space-reference/README.md)
+and their [readiness limits](../assets/native-space-reference/STATUS.md) instead
+of rewriting the transport/mount. They contain no generated native assets or
+account data. Configure their host paths and current SDK wiring on the assigned
+instance; this reference kit is not a turnkey installer or proof of cold-start
+Google access on every host.
+
 - Call native APIs/controllers. Long transfers belong to native durable jobs;
   actions submit/control briefly and read their persisted progress. Closing
   Space or ending an AI turn must not own the transfer lifetime.

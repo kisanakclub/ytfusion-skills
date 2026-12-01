@@ -127,7 +127,7 @@ eksekusi sebagai bagian pembuatan UI ini. Tampilkan kartu Space di chat ini.
 ```
 
 UI persisten, sambungan worker dan upload nyata adalah tiga bukti terpisah.
-Skill berisi panduan dan capture helper, bukan server/executor siap produksi.
+Skill berisi panduan, capture helper dan [adapter acuan native Space](skills/ytfusion-operations/assets/native-space-reference/README.md), bukan server/executor siap produksi.
 Tombol operasional mengikuti kemampuan yang benar-benar dipasang pada instance;
 draft dan pengaturan tanggal tidak otomatis mengizinkan upload.
 
