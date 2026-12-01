@@ -115,15 +115,14 @@ server's own Google call after an idle controlled restart. This proves that
 connection path, not an actual video upload or every other transport.
 
 For a Muse UI-access problem, inspect the current browser and artifact SDK
-contracts before declaring all private UI impossible. The inspected artifact
-runtime serves builder-created apps through declared JSON actions; it exposes no
-documented existing Python/ASGI-server mount or private route for native
-HTML/assets/API. Its contract forbids creating an artifact to work around a
-failing tool or host another integration. A working Analytics artifact therefore
-does not prove that native YtFusion UI can be attached to it. Do not invent a
-proxy, URL alias or browser shim to evade a loopback denial. Record the exact
-current capability boundary and any legitimate reachable-host alternative;
-deployment or broader access remains a separate scoped action.
+contracts and follow [Native behind Space](native-space.md). Establish a real
+supported privileged-host action to the native installation before delivering
+its UI. An older trial's browser/loopback failure does not establish the current
+host action capability; a working standalone Analytics artifact does not prove
+native integration either. Keep authentication and network protections intact,
+use fixed validated native operations, and do not expose a public tunnel or
+silently substitute a second executor. Record the deployed viewer's actual
+control/data path and any concrete unsupported boundary.
 
 After confirming no jobs are affected, a controlled restart of the trial service
 can verify process supervision. It does not prove restart after VM replacement,

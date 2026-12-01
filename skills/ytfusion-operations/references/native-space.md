@@ -42,6 +42,27 @@ and assigned tasks, without being required for each refresh or status read.
    endpoints/methods and validated inputs. Do not accept arbitrary commands,
    URLs, paths, headers or cookies from a browser action.
 
+The real viewer can run its document at a `blob:` URL while a builder preview
+uses HTTP. A relative native API URL cannot be resolved against that blob URL.
+Parse allowlisted native paths/queries against a fixed synthetic HTTP base,
+then invoke the private native operation; never send a request to that base.
+Preserve the SDK's own action transport and reject unmapped native requests
+instead of letting them fall through to Space routes. Verify this boundary in
+an actual fresh blob viewer, including thumbnail and event/status paths.
+
+A managed VM replacement can regenerate `/etc/machine-id` while preserving the
+application disk. Native then correctly invalidates its old physical-device
+registration. For an assigned persistent Linux installation, follow the app's
+`docs/setup/MANAGED_VM_IDENTITY.md`: provision its own private
+`secrets/managed_vm_identity.json` once, then opt its launcher into
+`YTFUSION_HOST_IDENTITY=managed-vm`. Never copy another instance's identity,
+forge `/etc/machine-id`, or re-join Drive automatically on each reboot. Missing
+identity fails closed. Activation changes execution ownership once; inspect
+held work and use native workspace verification, without importing another
+device's journal. Ordinary Mac/VPS identity remains physical. This option does
+not provide service uptime: verify supported startup/reconnection and persistent
+disk separately before promising unattended scheduling.
+
 A December 2026 instance proved a private Unix domain socket connection:
 Uvicorn `--uds` and privileged Node `http.request({socketPath, path, ...})`, with
 an owner-only directory (0700), socket (0600) and normal native session auth.
@@ -63,6 +84,16 @@ to display a Space.
   or store a second stylesheet in this skill package. If coupling requires a
   small source extraction, identify it for the source maintainer before creating
   an equivalent implementation. Do not claim unsupported embedding capability.
+- Verify controls in the actual deployed viewer, not only direct action calls
+  or a builder's HTTP preview. A Space can execute native scripts and direct
+  listeners while leaving HTML `onclick`/`onchange` handlers inert, including
+  handlers in dynamically rendered rows and dialogs appended outside the mount
+  subtree. Adapt event registration
+  through the supported mount/compiler, preserving the original native handler,
+  arguments, `this`, cancellation and exactly-once behavior. Do not enable unsafe
+  inline execution, relax CSP/sandbox policy or recreate controller logic to make
+  a tab appear functional. Check navigation, a local filter and an inert dialog's
+  open/Cancel path before accepting the integration.
 - A native browser dialog can be blocked inside a Space iframe. Preserve the
   decision through a supported async host modal and minimal native dialog hook;
   never auto-accept or treat silent cancellation as a working action. Closing
