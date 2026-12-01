@@ -14,6 +14,12 @@ essential rules together with the bundled data/dashboard/UI references:
   Refresh all details cascade, periodic Google polling or setup-time catalog scan.
   A dispatched refresh may poll its local stored task status while pending,
   reread the committed snapshot in the open viewer, then stop.
+- Visual/probe audits are not permission to collect every basic report. Opening
+  uncached Reach invokes Reporting under native on-demand semantics and can wait
+  for host network approval while holding the channel report lock. Use saved
+  data or disposable fixtures for unassigned visual checks; do not start a
+  Reporting job merely to inspect a tab. For a stalled live view, inspect the
+  existing operation and pending host approval before refreshing again.
 - Batch compatible metrics and video IDs. Catalog reads one page of at most 50
   uploads plus its metadata batch. Performance uses one multi-video Analytics
   query for that page/period. Earnings stays optional; combine it with Performance

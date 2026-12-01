@@ -37,6 +37,11 @@ and assigned tasks, without being required for each refresh or status read.
    `/api/hds/yt_upload/parallel_settings`. Anonymous access to the protected route
    must still fail. Read twice from the same native instance; a host-only curl,
    exported fixture or build success does not establish the Space connection.
+   Before building the full workspace, also prove an assigned, bounded Google
+   read through that deployed action and native engine once a connection exists.
+   A successful local/cache read alone cannot establish fresh Sync/Refresh.
+   Distinguish host proxy rejection, Google permissions and API-disabled errors;
+   preserve valid connections rather than repeating OAuth for a host failure.
 4. Keep native authentication on the host. Use normal login/session handling,
    owner-only secret files and bounded requests. Map operation names to fixed
    endpoints/methods and validated inputs. Do not accept arbitrary commands,
@@ -73,11 +78,39 @@ through IPC. Where host policy explicitly disallows IPC, report that constraint
 instead of circumventing it. Do not expose a public endpoint or tunnel merely
 to display a Space.
 
+Google OAuth grants and the host's outbound-network approvals are separate.
+A healthy native socket can still have a Google report waiting for a Muse
+HTTPS approval. Check the existing pending approval before issuing another
+refresh or treating a loading report as corrupt cache. Some hosts ask again
+for each connection when permission is single-use. During assigned first-run
+setup, explain that behavior and obtain the user's network-permission choice
+for the exact required API hosts together, subject to host confirmation rules.
+Persistent permission must be explicitly approved with its domain/subdomain
+and future-task scope; never silently select Always allow, disable network
+protections, or retry requests until a prompt disappears. Single-use access is
+still a supported choice and does not imply a broader OAuth grant.
+
+Verify Google access from the deployed Space action as well as the agent shell.
+Their host-issued proxy contexts can differ: a working shell request does not
+prove the service launched by a Space has working egress. Preserve the runtime's
+declared capabilities and supported proxy environment propagation; do not embed
+proxy credentials in an artifact/export, bypass the proxy or disable TLS checks.
+If the host cannot give the persistent native engine supported Google egress,
+stop at that concrete boundary. Do not cycle through daemon/spawn variants or
+describe cache-only revival as an operational upload/report service. Record the
+supported cached portion and unresolved fresh operations; a different execution
+mode or external backend is a user decision, not a silent fallback.
+
 ## Reuse the actual product
 
 - Call native APIs/controllers. Long transfers belong to native durable jobs;
   actions submit/control briefly and read their persisted progress. Closing
   Space or ending an AI turn must not own the transfer lifetime.
+  A synchronous report can also outlast a Space action's budget. Use the host's
+  supported submit/status transport, coalesce the same operation, and poll only
+  that local operation until terminal. A timed-out action does not prove native
+  failed or cancelled: check its final result/committed cache before resubmitting.
+  Show native source timestamps, not the time a cached response was displayed.
 - Reuse the assigned source's real templates, styles, renderers and pure helpers
   through the host's supported build/mount mechanism. Keep a source revision and
   deterministic asset provenance. Do not hand-port business rules to TypeScript
@@ -124,6 +157,14 @@ held jobs, settings, history, snapshots and credentials privately until their
 native mapping is verified. Reconcile exact package/channel/job revisions;
 backup data is not a second live authority. Do not turn a saved draft into a
 submitted native job or infer permission to run it from a successful migration.
+
+When replacing an independent executor, compare its actual grant with the native
+connection before prescribing reauthentication: verified channel/account, OAuth
+client/project, granted scopes and refresh capability. Follow
+[Accounts](accounts.md) for private backed-up atomic transfer through the native
+loader when an existing sufficient grant matches. Do not silently lose monetary
+access or copy old report figures as a substitute. Saved channel email comes
+from verified account metadata, not the GCP project owner's address.
 
 Connecting native Drive may enable background native work. Inspect real pending
 queues, cleanup and workspace registration before activation. Do not initialize

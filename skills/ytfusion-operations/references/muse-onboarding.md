@@ -12,6 +12,16 @@ connector is not permission to redesign the product.
 
 ## Discover once, save the decisions
 
+Resolve the assigned execution mode before implementing a workspace/worker.
+New instances default to native with Space as its UI. In that mode the upload
+workspace's review/admission contract is implemented by native queues; it does
+not call for a new Space queue database or a standalone generated worker.
+Prove an assigned bounded Google operation from the deployed Space through
+native once a connection exists, before building the complete UI. Local/cache
+access and agent-shell Google access do not prove the same host egress context.
+Follow [the native connection acceptance](native-space.md) if the host rejects it;
+do not keep trying daemon variants or silently switch execution mode.
+
 1. Obtain the skill package and the assigned YtFusion source following
    [setup](setup.md). Install/register the required skill folders using Muse's
    supported mechanism and verify discovery. Record the source and installed
@@ -79,6 +89,11 @@ Resolve runtime, branding host and login receiver independently using the
 [Google setup routes](google-project.md#resolve-runtime-branding-and-login-independently).
 Use the actual project/grants for upload, Publishing and Analytics readiness;
 saved setup checkboxes or client archives alone are not connection evidence.
+Resolve the host's outbound-network approvals separately from OAuth, following
+[Native behind Space](native-space.md). Inspect existing permissions and batch
+only the exact API hosts required by the assigned workflow, explaining single-use
+versus persistent access. Do not discover each approval by repeatedly opening
+uncached reports during visual tests.
 
 Full Muse setup includes earnings and RPM access by default. Plan
 `yt-analytics-monetary.readonly` together with the assigned YouTube/upload and

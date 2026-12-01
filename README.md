@@ -37,6 +37,10 @@ Native memiliki koneksi, cache, antrean/jadwal, upload/receipt/cleanup serta
 Analytics. Space menjadi UI pemberi tugas dan penampil hasil lewat penghubung
 host privat yang didukung; tombol rutin tidak wajib melalui chat AI. Buktikan
 sambungan native sebelum membangun UI, tanpa membuat sumber status kedua.
+Setelah koneksi tersedia, buktikan juga satu operasi Google terbatas dari aksi
+Space ke mesin native. Cache/terminal agen yang bekerja belum membuktikan
+Refresh dari Space; penolakan host menjadi blocker yang perlu diselesaikan
+sebelum membangun UI lengkap atau memilih mode lain.
 Mode lama yang secara eksplisit ditugaskan tetap dipertahankan sampai migrasi
 diizinkan. Untuk tugas independent executor, tersedia
 [panduan executor Muse](skills/ytfusion-operations/references/muse-executor.md):
@@ -149,6 +153,10 @@ antrean/jadwal, upload/receipt/cleanup dan Analytics; Space memakai renderer,
 CSS dan JS asli dengan adaptasi transport/mount seperlunya. Tombol rutin tidak
 memerlukan AI menyalin payload atau menulis ulang logic. Tidak perlu menyiapkan
 seluruh provider HDS untuk tugas upload final.
+Setelah koneksi tersedia, buktikan satu operasi Google terbatas melalui aksi
+Space dan mesin native sebelum membangun UI lengkap. Cache/terminal agen saja
+belum membuktikan Refresh. Jika host menolak akses keluar, catat blocker dan
+minta keputusan sebelum mengganti mode; jangan mengulang eksperimen daemon.
 Ikuti kontrak implementasi Muse: sesuaikan konektor/transport/binding host sambil
 mempertahankan alur, default, status, batas request dan UI native. Catat versi
 source dan adapter; verifikasi bagian yang berubah pada jalur terpasang hingga
