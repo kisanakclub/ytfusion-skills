@@ -65,3 +65,14 @@ prompts, README onboarding, Google project/accounts guides, and Muse onboarding.
 For Analytics cache/refresh changes also update its data contract, dashboard
 brief, screenshot/source manifest and the assigned executor/artifact. Keep
 recorded readiness distinct from activation, actual grants and available data.
+
+## First-run claims
+
+For Muse onboarding changes, inventory procedural knowledge already supplied to
+the test account before evaluating it. Reconcile extra chat instructions into
+muse-onboarding/setup or the maintained kit as appropriate. Keep user-specific
+choices and observed host facts in private assignment, not reusable instructions.
+Check the app-generated prompt and README entry against the same runbook. A
+resumed/coached instance proves only that assisted path; new chats do not erase
+account memory, installed files or grants. Report clean first-run validation as
+pending until an untouched instance completes it without technical coaching.

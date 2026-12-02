@@ -10,6 +10,57 @@ or a relevant update. It binds the native behavior, allowed host adaptations and
 completion evidence for both dashboards and the executor; free choice of a
 connector is not permission to redesign the product.
 
+## Start from the user-facing guide
+
+The user starts in YtFusion **Extra Features → Agent Setup → Muse**, chooses
+future-job preferences, copies the setup instructions and pastes them into Muse.
+That prompt plus this repository must be sufficient procedural input. Do not
+require a separate maintenance agent, a pilot chat, screenshots supplied by the
+user, or access to another Muse instance. The user supplies account choices,
+repository entitlement and required login/consent; Muse performs the preparation.
+If the app UI is unavailable, use the “Mulai di Muse” entry in the package README.
+
+Collect missing inputs once: GitHub account entitled to the assigned edition,
+GCP owner/browser profile, channel URL/account, Drive account/source folder, and
+branding contact. Reuse answered choices; ask only the unresolved subset later.
+Use the prompt's privacy/timezone/cleanup defaults for future jobs, not permission
+to execute them. Prepare any required approval with its actual scope at the point
+of action. Setup cannot remove the user's login/2FA or grant responsibilities.
+
+### Work in dependency order
+
+| Stage | Do | Completion evidence |
+| --- | --- | --- |
+| Source and skills | Follow [pre-clone access](setup.md#pre-clone-access-for-a-new-muse); install required skills and verify discovery | Assigned source readable, revision recorded, installed skills found; source-access blocker stops installation only |
+| Native foundation | Follow [native-space](native-space.md) and its maintained kit; use one installation, persistent identity, supported private session/bridge and required cold-start overlay | Authenticated native response from Space and safe restart/reconnect evidence; a login page or cached shell response is not acceptance |
+| Google and Spaces | Follow the Google/accounts sections below; new project unless assigned otherwise; extract both UIs from that source | Verified channel ID/Drive workspace, required API/grant evidence, two private Spaces connected to native; approved bounded live read via Space |
+| Operator acceptance | Use the native contract's checks for both dashboards; compare result, not just appearance | Native refresh changes the same viewer, cached navigation stays cached, peer queue/receipt states remain native, errors/progress are surfaced; upload/delete only on separately assigned test data |
+
+At a blocker, report the failed stage, evidence, what remains usable, and the
+smallest user action with a direct supported UI path. Continue independent setup
+work once, without retry loops or switching architecture. Resume this table from
+private checkpoints after the user's action; do not ask the user to write shell
+commands or assignment JSON when Muse can prepare them.
+
+### Keep setup evidence independent of chat coaching
+
+Before changing an existing/partly prepared instance, inventory its installed
+skills/revisions, assignment, relevant persistent memory/checkpoints and prior
+setup messages. Record provenance privately: **guide**, **user choice/consent**,
+**observed host fact**, or **extra procedural coaching**. Record paths/section
+names and outcomes, never secrets. Do not overwrite or delete working memory to
+simulate a fresh account. A new chat in the same account is not a clean test.
+
+An instance that already received procedural coaching is an **assisted resume**,
+not proof of unaided setup. Every necessary instruction known only from chat is
+a gap for the source/skill maintainer to reconcile into this runbook or its kit.
+Muse reports that gap; ordinary setup does not authorize it to edit/push either
+repository. A maintainer can review documents against the gap without claiming
+live commissioning. Only a genuinely untouched instance following the published
+UI prompt and guides, with user choices/consents but no extra technical coaching,
+proves first-run reproducibility. Keep pending live checks explicit; a successful
+old upload or fixture tests do not satisfy them.
+
 ## Discover once, save the decisions
 
 For a new instance the execution mode is fixed: `native_app`, with Space as its

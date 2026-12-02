@@ -133,87 +133,41 @@ Copas perintah berikut ke Muse baru. Ganti tugas awal bila instance ditujukan
 untuk Regular/Live. Akun, project, channel, sumber dan jadwal ditentukan dari
 penugasan instance itu; tidak ada data pilot yang perlu disalin.
 
+Di aplikasi: **Extra Features → Agent Setup → Muse**. Pilih preferensi lalu
+salin instruksi ke Muse. Pengguna menyiapkan akses repository dan akun Google;
+Muse menuntun login/persetujuan serta menjalankan langkah teknisnya. Tidak perlu
+agent pendamping atau screenshot manual. Bila belum membuka aplikasi, gunakan:
+
 ```text
-Siapkan instance Muse ini untuk workflow YtFusion.
+Siapkan instance Muse ini untuk YtFusion. Ambil atau gunakan checkout
+https://github.com/kisanakclub/ytfusion-skills dan baca
+skills/ytfusion-operations/SKILL.md lalu references/muse-onboarding.md sebagai
+runbook utama. Ikuti tahap dan bukti penyelesaiannya, termasuk pre-clone access
+di references/setup.md sebelum mengambil source privat
+https://github.com/kisanakclub/Yt_FusionX. Periksa transport sebelum membuat key
+atau memilih login; siapkan akses privat yang didukung dan jelaskan scope-nya.
+Jangan meminta token/password/kode OAuth di chat atau mengandalkan agent lain.
 
-Ambil atau gunakan checkout https://github.com/kisanakclub/ytfusion-skills.
-Baca skills/ytfusion-operations/SKILL.md, references/muse-onboarding.md,
-references/muse-contract.md dan references/setup.md. Pasang/daftarkan skill lewat mekanisme host yang
-tersedia, verifikasi ditemukan, dan simpan referensi versi terpasangnya.
-Ambil atau gunakan source https://github.com/kisanakclub/Yt_FusionX dan baca
-AGENTS.md dan references/native-space.md. Untuk Muse baru, jalankan mesin
-YtFusion asli di VM (execution_mode native_app), dengan Space sebagai UI.
-Ini wajib untuk setup baru; jangan memilih agent_executor atau membuat worker,
-collector, cache/antrean kedua sebagai jalan pintas. Ikuti kontrak arsitektur baru.
-Buktikan penghubung privat Space action → typed privileged host → native API
-beserta autentikasinya. Native menjadi satu sumber koneksi, cache, status,
-antrean/jadwal, upload/receipt/cleanup dan Analytics; Space memakai renderer,
-CSS dan JS asli dengan adaptasi transport/mount seperlunya. Tombol rutin tidak
-memerlukan AI menyalin payload atau menulis ulang logic. Tidak perlu menyiapkan
-seluruh provider HDS untuk tugas upload final.
-Setelah koneksi tersedia, buktikan satu operasi Google terbatas melalui aksi
-Space dan mesin native sebelum membangun UI lengkap. Cache/terminal agen saja
-belum membuktikan Refresh. Jika host menolak akses keluar, catat blocker dan
-minta keputusan sebelum mengganti mode; jangan mengulang eksperimen daemon.
-Ikuti kontrak implementasi Muse: sesuaikan konektor/transport/binding host sambil
-mempertahankan alur, default, status, batas request dan UI native. Catat versi
-source dan adapter; verifikasi bagian yang berubah pada jalur terpasang hingga
-viewer, lalu pisahkan bukti fixture, API asli dan pekerjaan yang masih tertunda.
-Pertahankan mode eksekusi yang sudah ditugaskan pada instance lama.
+Siapkan Drive, channel YouTube, upload video final dan Channel Analytics bersama,
+dengan execution_mode native_app dan dua Space privat memakai kit/aset native.
+Pasang skill terkait dan verifikasi discovery. Kumpulkan sekali data yang belum
+ada: akses GitHub, pemilik GCP/profil browser, channel, Drive/sumber dan branding.
+Akun boleh berbeda; jangan menebak akun atau memakai data pilot. Buat project
+baru kecuali ditugaskan yang sudah ada. Ikuti runbook API, Firebase branding,
+publication dan combined consent termasuk monetary, serta aturan login/izin host.
 
-Tugas awal: siapkan Drive, channel YouTube, upload video final dan dashboard
-Channel Analytics sekaligus, tanpa generate/render HDS. Selesaikan setup yang
-diizinkan; upload pertama menunggu
-penugasan video/channel dan izin upload. Buat project GCP baru untuk instance
-baru kecuali aku menunjuk project yang sudah ada. Pelihara profil privat agar
-akun/project/channel dan keputusan tidak perlu dijelaskan ulang.
-Pasang juga skills/ytfusion-upload-workspace dan verifikasi discovery. Bila UI
-upload ditugaskan, gunakan Space yang sama dan urutan Upload Queues → Drive Inbox
-→ History; Server Files hanya bila didukung dan berada sebelum History.
+Preferensi job nanti: satu upload bersamaan, private, Asia/Jakarta, tanpa jadwal.
+Setelah finishing/receipt Drive terverifikasi, hapus hanya staging milik job di
+VM; pertahankan video/metadata/thumbnail Drive. Jangan jalankan cleanup sekarang.
+Simpan assignment dan bukti secara privat. Periksa memory/checkpoint yang sudah
+ada; bedakan panduan, pilihan user, fakta host dan coaching dari chat. Instance
+berbantuan bukan bukti setup bersih. Jangan mengedit/push source atau repo skill.
 
-Riset dan kerjakan solusi yang didukung dengan sedikit langkah manual dan
-login tambahan. Tanyakan hanya data/persetujuan yang memang masih diperlukan.
-Bila perlu project sendiri, siapkan API Data/Analytics/Reporting/Drive sesuai tugas,
-branding publik (utamakan Firebase Hosting Spark untuk situs baru), status
-In production dan client sesuai jalur login yang valid.
-Setup lengkap ini mencakup earnings/RPM: sertakan yt-analytics-monetary.readonly
-bersama izin YouTube/Analytics pada consent channel pertama lewat metode yang
-benar-benar mendukungnya. Tidak perlu menanyakan pilihan earnings lagi. Pada
-koneksi lama, periksa grant dan lakukan sekali persetujuan tambahan hanya bila
-belum cukup, dengan client/channel yang sama. Verifikasi grant dan baca monetary
-secara terbatas; bedakan izin siap dari pendapatan yang tersedia. Persetujuan
-Google/host tetap dilakukan pada waktunya, dan koneksi Drive bisa terpisah.
-Simpan credential lewat jalur privat; jangan minta password/token/kode di chat.
-
-Sebelum upload, ikuti references/upload-workflow.md: metadata dan default
-aplikasi, AI/audience/category, thumbnail, playlist, lalu verifikasi hasil,
-receipt/penanda pernah upload di Drive dan cleanup. Setelan awal yang kuinginkan
-untuk job nanti: satu upload bersamaan, hapus hanya salinan staging milik job
-di VM setelah hasil serta riwayat Drive tercatat dan terverifikasi; simpan
-video asli, metadata dan thumbnail di Drive. Pertahankan pilihan eksplisit yang
-sudah ada dan minta penjelasan bila bertentangan. Jangan menghapus file sekarang.
-
-Pasang juga skills/ytfusion-channel-analytics dan verifikasi discovery. Baca
-referensi dashboard/data/Publishing dan buka screenshot UI bawaan skill; berikan
-gambar itu kepada pembuat artifact bersama acuan source channel-stats terbaru.
-Buat satu dashboard privat berbahasa Inggris di Library, dengan Statistics dan
-Publishing baca-saja, filter, grafik, earnings/RPM serta Privacy $$$$. Gunakan
-prinsip docs/CHANNEL_STATISTICS_PRODUCT_PRINCIPLES.md dan referensi development-principles
-di skill Analytics: kelompok tambahan manual, Content memakai Load/Refresh Catalog,
-Performance dan Earnings terpisah per halaman, serta Views/Engaged views tampil
-bersama. Jangan scan seluruh katalog atau ambil semua laporan saat setup. Gunakan
-koneksi yang ditugaskan, tampilkan cakupan/izin yang belum tersedia, dan verifikasi
-fetch, penyimpanan serta viewer. Tampilkan kartu di chat pilihanku dan arahkan
-update ke chat khusus Channel Analytics bila itu tujuanku. Simpan versi source
-dan skill; update repo tidak otomatis mengubah dashboard. Jangan mengedit jadwal
-YouTube atau membuat refresh berulang sebagai bagian setup ini.
-
-Lanjutkan langkah yang sudah diizinkan sampai selesai atau blocker nyata.
-Ikuti aturan host untuk terms, credential/grant baru dan tindakan sensitif.
-Jangan aktifkan billing, mulai publikasi/Live atau membuat jadwal berulang
-sebelum ditugaskan. Pilih integrasi host yang didukung sesuai kontrak, tanpa
-mengubah perilaku produk. Selesaikan persiapan yang diizinkan; laporkan hasil
-terpasang dan terverifikasi, perbedaan host serta bagian yang masih tertunda.
+Lanjutkan setup yang diizinkan; bila terblokir jelaskan tahap dan tindakan user
+terkecil. Uji kontrol kedua Space sampai hasil native dan viewer, tanpa backend
+atau status kedua. Laporkan tahap yang belum terbukti. Jangan upload, publish,
+Live, generate/render, hapus data, aktifkan billing atau jadwal berulang sebelum
+penugasan tersendiri.
 ```
 
 Repo aplikasi Private memerlukan akses GitHub yang sesuai; skill tidak memberikan

@@ -6,6 +6,47 @@ A new Muse must install/run native YtFusion and use Space as its UI, following
 [Native behind Space](native-space.md) and the [required architecture](muse-contract.md#required-architecture-for-a-new-muse).
 Do not replace the native engine with a generated uploader or separate queue.
 
+## Pre-clone access for a new Muse
+
+This procedure is available in the skill package before the private app can be
+cloned. Do not send the user to an inaccessible app document to resolve access.
+Inspect existing assigned credentials without printing them. Keep working access.
+Otherwise check host-supported HTTPS and SSH transport with bounded, credential-
+free probes before generating a deploy key or starting authorization. An HTTPS
+connection to port 443 does not prove SSH on port 443; transport success alone
+does not prove repository permission. Preserve host proxy and TLS protections.
+
+- **HTTPS available:** prepare the supported GitHub login/credential handoff.
+  For one read-only private repo, evaluate a fine-grained token limited to the
+  assigned repository and Contents read access; account/organization policy must
+  permit it. The user authorizes it through GitHub and a supported private secret
+  handoff, never chat or the clone URL. Do not make a token if no private handoff
+  is available. Use the host's secure credential mechanism and record expiry and
+  renewal instructions privately, not the secret. Never copy a management
+  device's token. Inspect actual scopes/storage before a GitHub CLI grant: its
+  normal OAuth login may be broader than repository-read access. Do not present
+  that flow as a repo-scoped read-only grant.
+- **SSH available and deploy key selected:** create a unique key in this VM;
+  private half stays there with owner-only permissions. Guide the repository
+  administrator to **Settings → Deploy keys → Add deploy key**, provide only the
+  public key/title, and leave **Allow write access** off. A separate agent is not
+  required. Verify GitHub's published host key and repository read access.
+- **Neither supported route works:** stop source installation with the actual
+  transport/access blocker. Do not ask the user to open host egress they cannot
+  control, build a tunnel/mirror, switch edition, or generate another key. A
+  transferred checkout/bundle is a separately authorized fallback, not the default
+  self-service route or proof of independent updates. Never repackage a rejected
+  export to bypass its approval boundary.
+
+Use official [GitHub credential guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens),
+[CLI login documentation](https://cli.github.com/manual/gh_auth_login), and
+[deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
+for the selected route only. After authorization, verify a bounded `git ls-remote`
+from a fresh application-user process without forwarded manager credentials,
+then clone the assigned repo. Read its `docs/setup/GITHUB_ACCESS.md` to persist
+canonical updater access and verify the updater while idle. Record source access
+and update readiness separately. Do not expose tokens in command output/logs.
+
 ## Find or install YtFusion
 
 Inspect the host, existing checkout, app service, and saved assignment before
