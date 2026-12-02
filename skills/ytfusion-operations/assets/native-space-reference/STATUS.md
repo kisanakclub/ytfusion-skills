@@ -10,12 +10,22 @@ socket → native YtFusion; actual UI Sync and Analytics refresh committed real
 Google results back to the open viewer. Navigation, saved filters, native
 confirmations, thumbnails, cached reports and Privacy were also exercised.
 Native owns operational data. Optional reports remain scoped to native controls.
-Live uploads/finishing/cleanup were not repeated during this integration test.
+That earlier integration test did not repeat live uploads. A separate authorized
+2 December 2026 run subsequently completed one real scheduled upload through the
+same native engine and Space: exact package admission, download, resumable upload,
+thumbnail/playlist and saved status settings, native recorded attempt, shared
+Drive receipt readback and physically verified staging-MP4 removal. Source Drive
+files were preserved. The actual Publishing UI showed the assigned future time.
+The last bounded YouTube read still reported uploaded/pending processing, not
+processed or published. This proves that one workflow, not every channel, mode,
+failure path or a new-VM commissioning.
 
 The Drive deletion preview and Cancel were separately verified in the actual
 Chrome viewer at desktop and narrow widths, after fixing theme inheritance and
-centering for body-appended native dialogs. Confirmed deletion is covered only
-by disposable connector fixtures; no live package was trashed for QC. The
+centering for body-appended native dialogs. A separate user-authorized live package deletion on 2 December completed all
+three files; readback confirmed Trash state and metadata-last order. Disposable
+fixtures cover additional failure paths; one live success does not prove all
+package layouts. The
 original intermittent generic action 500 could not be traced to its exception;
 structured connector errors improve diagnosis without proving that cause fixed.
 
@@ -50,3 +60,10 @@ lost responses without replay and cold-socket separation. Host upload-probe
 compatibility is explicit opt-in; see host/pyhooks/README.md. Its native SDK tests
 cover partial/final response loss in one session and actual empty-chunk framing.
 These fixtures do not prove recovery of an interrupted live Google upload.
+
+The host supervisor now forwards normal TERM/INT to its own engine and waits,
+so stopping it does not leave that engine holding the installation lock. A
+real-signal disposable-process regression covers child exit and pidfile cleanup;
+the existing healthy-engine refusal check remains. This does not establish safe
+forced termination during active work: inspect/stop native jobs and wait for idle
+before maintenance. A previously orphaned engine needs identity-checked recovery.

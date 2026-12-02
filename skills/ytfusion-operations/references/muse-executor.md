@@ -1,6 +1,12 @@
-# Independent Muse upload executor
+# Legacy independent Muse upload executor
 
-This reference applies to an explicitly assigned independent `agent_executor`.
+**Legacy maintenance only.** New Muse setup must use the native engine with
+Space UI under the [required architecture](muse-contract.md#required-architecture-for-a-new-muse).
+Do not select this document as an alternative, initial setup or failure fallback.
+Keep it only to interpret/preserve an existing legacy assignment until migration
+is assigned; its ledgers/workers must not be added to a native instance.
+
+This reference applies to an explicitly assigned existing independent `agent_executor`.
 For new instances using the native engine and a Space UI, use
 [Native behind Space](native-space.md). Its native service owns the queue and
 report caches; this reference's separate-ledger design does not apply there.
@@ -17,11 +23,11 @@ For implementation or updates, apply the shared
 [implementation and completion contract](muse-contract.md). Adapt transport and
 host bindings while preserving the assigned native workflow and settings.
 
-## Choose the execution mode from actual capabilities
+## Identify an existing legacy assignment
 
-Read the instance assignment and inspect the host's available tools. Record
-`execution_mode: native_app` or `execution_mode: agent_executor` in private agent
-context once chosen. This field is not a YtFusion application setting.
+Read the existing assignment and actual jobs; do not choose a new executor from
+this document. New Muse uses `execution_mode: native_app`. A saved legacy
+`agent_executor` note is private context, not an application setting or setup option.
 
 - **Native app:** use the installed YtFusion queues/UI/API and the other workflow
   references. Its native queue owns job state and scheduling.

@@ -5,6 +5,36 @@ Analytics dashboard. It defines the shared boundaries; read only the linked
 feature references needed by the assignment. Routine uploads and reports reuse
 the verified implementation and do not repeat full setup or UI acceptance.
 
+## Required architecture for a new Muse
+
+User decision, 2 December 2026: **native YtFusion in the VM + Muse Space UI** is
+required for new Muse instances. Record `execution_mode: native_app`. Chat and
+Space operate the same native installation. This is an architecture requirement,
+not a preference to reconsider when a setup step fails.
+
+- Native owns Google connections, Drive inventory/coordination, queues, schedules,
+  transfers, accepted video IDs, finishing, receipts, cleanup and Analytics caches.
+  Space calls the supported authenticated native APIs through the private bridge.
+- Extract current native renderers/CSS/JS using the maintained adapter kit. Adapt
+  host transport, mounting and dialogs only; do not build a second collector,
+  uploader, queue database, status projector or snapshot-refresh workflow.
+- Follow the [native setup and proof](native-space.md), including one engine,
+  private session/socket, per-installation identity and approved Google egress.
+  A cloud browser unable to open VM localhost is a UI boundary, not a reason to
+  replace the backend. A concrete host blocker stays a blocker; do not silently
+  switch to an independent executor or ask AI to perform routine button refreshes.
+- Keep accounts/project/channel/source, timezone and publication choices dynamic.
+  Readiness tests do not authorize uploads, publication or source deletion. For
+  assigned work follow [the upload workflow](upload-workflow.md) to receipt and
+  eligible staging cleanup. A future YouTube publish time is distinct from when
+  the VM starts uploading; save and verify the assigned time and timezone.
+
+Independent-executor documents are legacy maintenance references only. Do not
+follow them for new setup or as a fallback. Preserve data on an existing legacy
+instance until its migration is assigned; keeping old data is not creating a
+second execution route on a new instance. Routine Muse operation does not grant
+permission to edit/push application or skill source.
+
 ## Preserve the product; adapt the host integration
 
 1. Follow the user's current instruction and saved explicit choices. Accounts,
@@ -112,6 +142,6 @@ Sync and charts do not certify Delete, queue execution or all Analytics tabs.
 Preview/Cancel, an isolated confirmed worker and a real destructive operation
 are different evidence; never roll them into a blanket “100% verified” label. Keep the user-facing report short and free of credentials.
 
-Feature details: [onboarding](muse-onboarding.md), [executor](muse-executor.md),
+Feature details: [onboarding](muse-onboarding.md), [native bridge](native-space.md),
 [upload workflow](upload-workflow.md), [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md)
 and [Analytics](../../ytfusion-channel-analytics/SKILL.md).

@@ -8,7 +8,7 @@ they do not require editing repositories.
 
 | Source change | Guides to review |
 | --- | --- |
-| YT Upload queue/modes, timing, cancellation, retry | [YT Upload](yt-upload.md), [Muse executor](muse-executor.md); current docs/yt-upload-channel-queue-plan.md and dispatch/reschedule handlers |
+| YT Upload queue/modes, timing, cancellation, retry | [YT Upload](yt-upload.md), [Native behind Space](native-space.md); current docs/yt-upload-channel-queue-plan.md and dispatch/reschedule handlers |
 | Drive Inbox/Upload Queue/History UI or Space-to-executor contract | [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md), its [workspace contract](../../ytfusion-upload-workspace/references/workspace.md) and [native captures/source map](../../ytfusion-upload-workspace/references/ui-reference.md) |
 | Payload/defaults, Original/Extend, receipt, history or cleanup | [Upload workflow](upload-workflow.md); package, uploader, receipt and completion helpers |
 | Channel Statistics, Publishing, chart or metrics | [Analytics skill](../../ytfusion-channel-analytics/SKILL.md), its data/dashboard/Publishing references and [visual source map](../../ytfusion-channel-analytics/references/ui-reference.md) |
@@ -27,8 +27,9 @@ one does not require rewriting the other's instructions.
    helpers/partials and actual request/response fields. Reuse an existing skill
    checkout; a clone alone is not proof that its installed copy is current.
 2. Update instructions when an agent's decisions, defaults, fields, controls,
-   recovery or completion evidence change. Keep native_app and agent_executor
-   routes distinct. An internal refactor can leave guidance unchanged; state
+   recovery or completion evidence change. Keep new Muse setup on the required
+   native_app + Space route; legacy agent_executor documents are maintenance
+   context only, never new-setup alternatives or failure fallbacks. An internal refactor can leave guidance unchanged; state
    briefly why it remains valid. Do not turn a pilot account or one user's job
    into a default for every instance.
 3. For a UI change, update the source map and reviewed synthetic screenshots

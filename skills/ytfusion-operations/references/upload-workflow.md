@@ -242,6 +242,25 @@ Keep these cleanup scopes separate in the private assignment:
 | Original final video/thumbnail/metadata on Drive | Assigned Drive-source policy only; preserve by default, independent of VM disposal |
 | Source project footage and local final files | Owning device's saved cleanup plan and native result; a VM receipt is only input to this workflow |
 
+## Native completion evidence
+
+For assigned real work, verify each leg on the same native job/video:
+
+- YouTube readback: actual channel, privacy/publishAt with timezone, requested
+  metadata, audience/AI/category, thumbnail and playlist evidence. Accepted or
+  `upload_status: uploaded` is not `processed` or publicly published. Record
+  pending processing explicitly; one bounded check is sufficient, not an endless
+  Google polling loop. Processing failure remains a separate outcome to review.
+- Shared receipt: read back the native immutable fact in the workspace's actual
+  `_Upload Results` location and verify matching video/source identity. Do not
+  repeatedly reread it solely for screenshots once that evidence exists.
+- VM cleanup: verify the recorded job-owned MP4 is absent and report bytes
+  reclaimed when its size is known. State any retained thumbnail/metadata and
+  their policy. A `cleanup_result: cleaned` flag alone is not physical proof.
+- Separate receipt success, VM disposal and `storage_cleanup_result.drive`.
+  Drive coordination pending is not a missing receipt; a keep-source assignment
+  must preserve video/manifest/thumbnail. No broad directory cleanup is implied.
+
 ## Resume unfinished post-upload work
 
 Visible completion follows the current native cleanly_complete contract when

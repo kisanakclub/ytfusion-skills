@@ -33,7 +33,11 @@ be the same Gmail. Do not ask again for choices already saved in the assignment.
 1. Open **Channel Manager → Add Channel** (`/channel_manager` → `/add_channel`).
    Reuse an existing matching channel. The app's local channel key/name and the
    real YouTube channel identity are distinct; typing a name does not select the
-   corresponding Google or Brand Account.
+   corresponding Google or Brand Account. For operational API calls, take the
+   exact case-sensitive local `id` from the native connected-channel registry;
+   verify its associated `UC...` identity. A package's `uploadTarget.channelId` or
+   a display label is not a substitute. An ID mismatch can resemble missing
+   credentials: check that mapping before importing tokens or logging in again.
 2. Choose the supported connection method:
 
    | Current environment | Native method |

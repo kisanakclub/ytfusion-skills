@@ -20,10 +20,9 @@ the deployed native behavior below.
 
 With [native behind Space](../../ytfusion-operations/references/native-space.md),
 call the actual native APIs and reuse their frontend projector rather than
-porting these rules into the artifact. For an explicitly independent executor,
-reuse suitable pure helpers after inspecting imports, or adapt their contract
-to supported host transport; do not import `src/app.py` as a library. Map these functions to the deployed collector,
-store, projector and action/worker handlers. Correct contradictory local bridge
+porting these rules into the artifact. Keep these functions in the native
+service; adapt supported host I/O only. Do not import `src/app.py` as a library
+or create a Space collector/store/projector. Trace calls to deployed native handlers. Correct contradictory local bridge
 notes against current source; an old adapter's omission is not a host limitation.
 
 ## Independent evidence and identity

@@ -1,10 +1,12 @@
 # Native YtFusion behind a Muse Space
 
-Use this for a new Muse operations instance or an assigned migration to native
-execution. YtFusion runs in the VM; Space is its task UI. Chat is another entry
+This is the required route for a new Muse operations instance, and the route for
+an assigned legacy migration. Read the [architecture requirement](muse-contract.md#required-architecture-for-a-new-muse).
+YtFusion runs in the VM; Space is its task UI. Chat is another entry
 point to the same engine. Record `execution_mode: native_app` and the Space
 identity privately. An existing explicit independent `agent_executor` assignment
-is preserved until migration is assigned; see [Muse executor](muse-executor.md).
+is preserved until migration is assigned. Legacy executor documents are not
+new-setup options or fallback implementations.
 
 ## One engine, two entry points
 
@@ -182,14 +184,37 @@ Google access on every host.
   instance data, not the default product mode. Account, channel, workspace and
   project choices are dynamic private configuration, never skill constants.
 
+## Safely restart the same installation
+
+Inspect native queues, active work and unresolved attempts first; use authorized
+native Stop/Resume and wait for idle. Identify the actual supervisor and engine
+owning this installation's socket, not just a pidfile or every process named
+uvicorn. The maintained supervisor forwards TERM to its own child and waits.
+Stop that supervisor normally, then verify both processes/socket are down before
+starting a replacement from the supported agent execution context. If an older
+supervisor was killed and left an orphan engine, verify ownership and idle again
+before stopping only that engine. Never delete a lock to start a second one.
+
+Verify one supervisor/engine, normal session auth, the instance's managed identity
+and host trust/framing configuration on the engine. After VM replacement or an
+unknown process lineage, ping/auth alone does not establish Google egress: prove
+one assigned bounded Google read through native before execution, or restore the
+known supervisor from the approved agent context while idle. Preserve TLS/proxy
+protections; do not try detached daemon variants to bypass a host boundary.
+
 ## Preserve existing state during a migration
 
 Reuse authorized connections through supported native imports without repeating
 GCP setup. Never copy another device's runtime identity. Preserve the old Space,
 held jobs, settings, history, snapshots and credentials privately until their
 native mapping is verified. Reconcile exact package/channel/job revisions;
-backup data is not a second live authority. Do not turn a saved draft into a
-submitted native job or infer permission to run it from a successful migration.
+backup data is not a second live authority. Migration alone does not authorize
+submission or execution. When a later upload assignment selects a legacy held
+intent, verify its exact package/revision and reconcile native jobs, receipts
+and YouTube acceptance. If none exists, submit once through native, initially
+paused when review is needed, and bind the old annotation to the returned job ID.
+Read back settings before authorized Resume. A Space annotation is not another
+queue; timeout recovery follows [native admission](yt-upload.md#native-api-operation-and-ambiguous-submission).
 
 When replacing an independent executor, compare its actual grant with the native
 connection before prescribing reauthentication: verified channel/account, OAuth
@@ -216,6 +241,7 @@ Use one bounded brief per meaningful integration stage and review its result:
 | Queue/execution | Native controller plus bridge tested with isolated I/O; native durable ownership/control preserved |
 | Analytics | Native cache/read and assigned scoped refresh return to the same Space; no shadow collector or eager optional queries |
 | Recovery | Existing native service restarts safely; Space reconnects to retained jobs/cache instead of creating a second engine |
+| Separately assigned first upload | Native attempt recorded, same video settings/publishAt verified, shared Drive receipt read back, and selected VM cleanup physically verified; processing/publication reported separately |
 
 Keep live upload, Drive mutation and cleanup checks separately authorized.
 Read-only transport proof does not prove media transfer. A deployed action proof

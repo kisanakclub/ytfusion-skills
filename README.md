@@ -32,7 +32,7 @@ Spark**, mengikuti pilot. Website yang sudah ditugaskan tetap dipakai; hosting
 lain menjadi cadangan bila Firebase tidak memenuhi kebutuhan nyata. Hasil
 publikasi Audience, branding dan verifikasi dicatat terpisah dari hosting.
 
-Untuk Muse baru, utamakan [mesin YtFusion native dengan UI Space](skills/ytfusion-operations/references/native-space.md).
+Untuk Muse baru, wajib gunakan [mesin YtFusion native dengan UI Space](skills/ytfusion-operations/references/native-space.md).
 Native memiliki koneksi, cache, antrean/jadwal, upload/receipt/cleanup serta
 Analytics. Space menjadi UI pemberi tugas dan penampil hasil lewat penghubung
 host privat yang didukung; tombol rutin tidak wajib melalui chat AI. Buktikan
@@ -41,15 +41,11 @@ Setelah koneksi tersedia, buktikan juga satu operasi Google terbatas dari aksi
 Space ke mesin native. Cache/terminal agen yang bekerja belum membuktikan
 Refresh dari Space; penolakan host menjadi blocker yang perlu diselesaikan
 sebelum membangun UI lengkap atau memilih mode lain.
-Mode lama yang secara eksplisit ditugaskan tetap dipertahankan sampai migrasi
-diizinkan. Untuk tugas independent executor, tersedia
-[panduan executor Muse](skills/ytfusion-operations/references/muse-executor.md):
-konektor Drive atau API, uploader YouTube resumable, catatan job privat, dan
-scheduler bawaan. Pilot 20 November 2026 membuktikan unduh Drive tervalidasi,
-upload private dari VM, baca Analytics, serta perbaikan pengaturan, thumbnail
-dan playlist. Sinkronisasi riwayat Drive, cleanup pasca-upload, penjadwalan
-berulang dan sustained Live belum terbukti dalam pilot itu. Ini paket instruksi,
-bukan uploader/scheduler siap jalan. Baca
+Ikuti [kontrak arsitektur Muse baru](skills/ytfusion-operations/references/muse-contract.md#required-architecture-for-a-new-muse).
+Agen tidak boleh membuat uploader, collector, store antrean atau status kedua.
+Kendala host ditangani pada bridge/transport yang didukung; bila belum teratasi,
+laporkan blocker tanpa mengganti arsitektur. Dokumen executor lama hanya untuk
+menjaga instance lama sampai migrasi ditugaskan, bukan pilihan setup baru. Baca
 [onboarding Muse](skills/ytfusion-operations/references/muse-onboarding.md) dan
 [kontrak upload lengkap](skills/ytfusion-operations/references/upload-workflow.md).
 Untuk setup atau perubahan executor/dashboard Muse, ikuti
@@ -147,6 +143,8 @@ tersedia, verifikasi ditemukan, dan simpan referensi versi terpasangnya.
 Ambil atau gunakan source https://github.com/kisanakclub/Yt_FusionX dan baca
 AGENTS.md dan references/native-space.md. Untuk Muse baru, jalankan mesin
 YtFusion asli di VM (execution_mode native_app), dengan Space sebagai UI.
+Ini wajib untuk setup baru; jangan memilih agent_executor atau membuat worker,
+collector, cache/antrean kedua sebagai jalan pintas. Ikuti kontrak arsitektur baru.
 Buktikan penghubung privat Space action → typed privileged host → native API
 beserta autentikasinya. Native menjadi satu sumber koneksi, cache, status,
 antrean/jadwal, upload/receipt/cleanup dan Analytics; Space memakai renderer,

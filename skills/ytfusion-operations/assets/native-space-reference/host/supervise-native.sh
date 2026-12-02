@@ -8,9 +8,9 @@
 # hosts. Proven 2026-12-02 (systemd + agent creds -> 407; agent lineage +
 # agent creds -> Google OK). This supervisor must therefore be started from
 # an agent context so the engine inherits working egress credentials; it then
-# restarts the engine on crash within the boot. After a VM replacement the
-# supervisor is gone and the Space launcher revives the engine in cached mode
-# until the next agent turn re-establishes this supervisor.
+# restarts the engine on crash within the boot. After a VM replacement, the
+# required cold-bootstrap overlay starts one supervisor from a supported fixed
+# agent task. The legacy health hook never starts a cached/daemon engine.
 set -u
 STATE="<STATE_DIR>"
 APP="<APP_DIR>"
@@ -36,7 +36,19 @@ if curl -s -m 3 --unix-socket "$STATE/native.sock" http://127.0.0.1/ping 2>/dev/
 fi
 echo $$ > "$PIDFILE"
 flock -u 8
-trap 'rm -f "$PIDFILE"' EXIT
+engine_pid=''
+cleanup_supervisor() {
+  trap - EXIT TERM INT
+  # Stop only this supervisor's child; do not orphan an engine holding the lock.
+  if [ -n "$engine_pid" ]; then
+    kill -TERM "$engine_pid" 2>/dev/null || true
+    wait "$engine_pid" 2>/dev/null || true
+  fi
+  rm -f "$PIDFILE"
+}
+trap cleanup_supervisor EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 
 cd "$APP" || exit 1
 export HOME="<HOME>"
@@ -50,8 +62,11 @@ export PATH="$HOME/.local/bin:$PATH"
 backoff=3
 while true; do
   "$APP/venv/bin/python" -m uvicorn src.hds_startup:create_app \
-    --factory --uds "$STATE/native.sock" >>"$STATE/server-uds.log" 2>&1
+    --factory --uds "$STATE/native.sock" >>"$STATE/server-uds.log" 2>&1 &
+  engine_pid=$!
+  wait "$engine_pid"
   code=$?
+  engine_pid=''
   echo "supervisor: engine exited code=$code, restarting in ${backoff}s" >>"$STATE/server-uds.log"
   sleep "$backoff"
   [ "$backoff" -lt 30 ] && backoff=$((backoff * 2))

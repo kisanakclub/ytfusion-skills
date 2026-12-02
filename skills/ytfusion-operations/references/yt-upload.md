@@ -1,10 +1,9 @@
 # YT Upload: final videos and Drive packages
 
-This reference operates native YtFusion queues. For a user-assigned Muse executor
-using connectors/APIs without the dashboard, read [Muse executor](muse-executor.md).
-Do not force its connector to use the app's rclone connection or package format.
-
-Both modes must preserve the [upload workflow contract](upload-workflow.md).
+This reference operates native YtFusion queues, including the required Muse
+native engine + Space UI. Legacy independent-executor documents are maintenance
+context only, not setup alternatives. Preserve the
+[upload workflow contract](upload-workflow.md).
 Read it before the first upload: AI/audience/category defaults, thumbnail and
 playlist finishing, recognized Drive history and selected cleanup are part of
 the workflow, not just title/description/tags plus an MP4 transfer.
@@ -75,8 +74,8 @@ authorized migration. `_Workspace.json` and `_Upload Results` are operational da
 Native queues belong to one channel and one publication mode. Reuse that queue
 by default; create a separate named queue when assigned. New queue creation or
 browser drafts do not start a transfer. Admission commits reviewed dates and jobs
-together. Server queues persist; unsent drafts remain browser-local. Independent
-Muse jobs use their private ledger, not invented native queue rows.
+together. Server queues persist; unsent drafts remain browser-local. Muse uses
+that native queue, never another ledger or invented native queue rows.
 
 | Mode | Meaning |
 | --- | --- |
@@ -101,8 +100,8 @@ stale previews instead of overwriting an updated queue.
 The standard native host shares one download/upload/cleanup worker across queues;
 Pause/Resume belongs to the chosen queue and Pause lets the current video finish.
 Capacity reservations are advisory, not guaranteed completion times or a lock
-across independent hosts. Read [Muse scheduling](muse-executor.md#recurring-tasks-and-durable-upload-state)
-for implementing equivalent assignment behavior in a standalone executor.
+across independent hosts. Muse uses this same native controller with
+[private bridge recovery](native-space.md).
 
 After a delay, use the current recovery path and preserve the chosen mode.
 Automatic native public patterns can move missed calendar-day slots together
@@ -130,6 +129,46 @@ Keep manual overrides and uncertain prior attempts under their existing guards.
    and upload status. Editing queued schedules should use the app's preview/Save
    transaction; do not rewrite active/completed jobs or regenerate a random
    schedule on each poll. If state changed during editing, reload before retrying.
+
+## Native API operation and ambiguous submission
+
+Prefer the mounted native controls. A chat operator uses the same authenticated,
+allowlisted operations after reading the current handler/payload contract; do
+not construct a second uploader. The source of the worked sequence is
+`hds_channel_queue_submit` in `src/app.py`, `UploadDispatch.submit` in
+`src/hds_upload_dispatch.py` and the current frontend payload builder.
+
+1. Resolve the exact native connected-channel key (case-sensitive) and verify
+   its YouTube `UC...` ID; do not use the package's display/target string as a key.
+2. Read the exact validated Inbox manifest and bound workspace root. Derive
+   `_drive_source` from native results: `root`, `manifestPath`, and `videoPath`
+   relative to root (remove the root prefix from manifest `drive.videoDropPath`,
+   then append `videoFile`). Retain file
+   revision, manifest identity, reviewed metadata/defaults and existing playlist.
+3. Reuse/create the native channel queue with the selected publication mode.
+   For scheduled mode, submit `privacy: scheduled`, the assigned future
+   `publish_at` in RFC3339 UTC, and the native transfer-start plan. The handler
+   stores private + publishAt. Upload now and publish later are separate choices.
+   Use `channel_queue_post` with `jobs` and `start_paused: true` when preparation
+   must be reviewed; read back the returned IDs/settings and resume that queue
+   only within the upload assignment. Keep local staging and Drive cleanup
+   choices explicit and separate. These are field names, not a static payload:
+   resolve all values from this instance and current native validation.
+4. If admission/control times out, keep the original identities/payload. Read
+   native queue/job state, events/journal and receipts before another write.
+   Native access logs can help locate the boundary; an absent log alone does
+   not prove that a request was never accepted. If admitted, use that job. A lost
+   response is not permission to create another queue or call `videos.insert`.
+5. Only when a native read confirms no conflicting accepted/pending work and the
+   installed admission guard is verified, retry the *same* submission once.
+   Current `UploadDispatch.submit` deduplicates the root/manifest pair in a
+   transaction and returns the existing non-cancelled job ID. Do not alter paths
+   or recreate cancelled/uncertain work to bypass this guard. If reconciliation
+   remains uncertain, preserve the task as pending instead of retrying upload.
+
+Metadata synchronization during admission can outlast a host action's wall-clock
+budget. The native job/state readback decides the outcome, not the action timer.
+Long transfers run in native workers; UI polling reads local job state.
 
 ## Continue without duplicate uploads
 

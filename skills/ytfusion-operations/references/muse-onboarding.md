@@ -12,8 +12,9 @@ connector is not permission to redesign the product.
 
 ## Discover once, save the decisions
 
-Resolve the assigned execution mode before implementing a workspace/worker.
-New instances default to native with Space as its UI. In that mode the upload
+For a new instance the execution mode is fixed: `native_app`, with Space as its
+UI, following the [required architecture](muse-contract.md#required-architecture-for-a-new-muse).
+Do not offer an independent-executor choice or use it as a fallback. In that mode the upload
 workspace's review/admission contract is implemented by native queues; it does
 not call for a new Space queue database or a standalone generated worker.
 Prove an assigned bounded Google operation from the deployed Space through
@@ -34,8 +35,9 @@ do not keep trying daemon variants or silently switch execution mode.
    Include [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md) in
    discovery during setup. When visual Upload Queues, Drive Inbox or History are
    assigned, open its bundled captures and reuse the existing private Space for
-   that assignment when possible. Verify the Space-to-worker connection with a
-   held job before enabling execution controls.
+   that assignment when possible. Verify the Space-to-native bridge and native
+   queue readback; use isolated transport for admission/control tests before
+   enabling assigned execution.
    The workspace must also support a complete upload-settings review and an
    honest next action. Follow its operator-flow contract for dynamic connected
    targets, schedule validation, saved settings and distinct state/validation
@@ -43,25 +45,22 @@ do not keep trying daemon variants or silently switch execution mode.
    Follow the native channel-queue and batch-plan workflow for routine uploads.
    Existing private pilot data is not the default task; per-video metadata forms
    are optional overrides to the resolved package/assignment settings.
-   A prepared UI is an intermediate milestone when an operational queue is
-   assigned. Follow the workspace's readiness/admission checks and the executor's
-   one-store adapter contract; Prepared is not worker-accepted Queued. Prove the
-   connection and control semantics with isolated jobs before enabling real work.
-   Install a maintained compatible adapter when one is available; new accounts,
-   source folders and channels belong in private instance configuration, not in a
-   newly generated worker. Record the actual adapter location and revision.
-   A worker existing only in another instance's private state is not a bundled
-   installer. If no reusable implementation is available, identify that concrete
-   implementation gap once instead of presenting every new instance as routine
-   configuration or repeatedly rebuilding an approximate native workflow.
+   A prepared UI is an intermediate milestone. Prepared becomes Queued only
+   after admission by the native controller. Use the maintained native Space
+   adapter kit and current source extraction, including its required cold-start
+   overlay. Verify the deployed bridge, controls and persisted native state with
+   isolated transport before assigned real work. Accounts, source folders and
+   channels belong in private configuration, never a newly generated worker.
+   Record adapter/source revisions; a previous instance's private worker or a
+   screenshot is not the installation input.
 2. Inspect actual connectors, cloud browser, local computer control, execution,
    persistent storage, networking and job facilities. Follow an existing mode
-   choice. For a new Muse instance, prefer native YtFusion with Space as its UI
+   choice on an existing legacy instance. For a new Muse, use native YtFusion with Space as its UI
    and follow [Native behind Space](native-space.md). Prove the supported private
    bridge before building a shadow queue or collector. Native owns both Upload
    and Analytics; chat is another entry point to that same engine. Keep an
-   explicitly assigned independent executor on [its existing route](muse-executor.md)
-   until migration is assigned. A full HDS generation setup is not needed for
+   explicitly assigned legacy executor intact until migration is assigned;
+   its separate-store procedures do not apply to a new Muse. A full HDS generation setup is not needed for
    final-video operations.
 3. Resolve only missing choices: instance role, GCP owner/browser profile,
    channel and account, Drive account/source, branding/contact, and task scope.
@@ -140,8 +139,13 @@ External Testing token condition, not all possible token expiration/revocation.
 
 ## Connect Drive and YouTube with the available route
 
-Use a working built-in Drive connector if it can deliver binary bytes to this
-VM. For upload assignments, also inspect its supported JSON receipt create/read
+Connect Drive through the native supported account/import route in
+[Accounts](accounts.md), then verify the assigned workspace through the native
+engine and deployed Space. Native owns transfers, coordination and receipt
+writes. Use a host connector only as a supported native transport adapter after
+proving byte-exact binary and semantic JSON I/O; do not add an independent
+Space collector or uploader. A working built-in connector alone does not prove
+that the native engine is connected. For upload assignments, also inspect its supported JSON receipt create/read
 operations and access to the existing workspace's history folder; download alone
 does not establish post-upload recording capability. For native coordination,
 check semantic JSON readback plus pre-generated-ID/create-only support from
@@ -228,9 +232,10 @@ When the assigned first-run setup includes Channel Analytics, install/register
 the sibling ytfusion-channel-analytics skill and verify discovery. Read its
 SKILL.md, dashboard/data references, bundled UI screenshots and Publishing
 reference, plus its development-principles reference and the source's
-`docs/CHANNEL_STATISTICS_PRODUCT_PRINCIPLES.md`. Supply the images to the artifact builder; the user should not need
-to capture the native app. Compare with the assigned current source and its
-included assets before building the same private Library artifact.
+`docs/CHANNEL_STATISTICS_PRODUCT_PRINCIPLES.md`. Build using the maintained kit
+extractor at the assigned source revision and verify its manifest. Mount the
+extracted native template/renderers/CSS/JS; screenshots verify parity rather
+than defining a similar-looking replacement. Reuse the same private Library Space.
 
 For both Channel Analytics and YT Upload Workspace, follow each UI reference's
 source CSS procedure: use the assigned app's current styles/inline theme as
@@ -279,7 +284,7 @@ its settings, thumbnail, playlist, recognized Drive history and selected cleanup
 Report each stage separately. A missing history receipt or retained cleanup is
 pending work, not an excuse to upload again. Before recurring operation, resolve
 cadence/timezone, publication intent, overlap control and durable recovery using
-[Muse executor](muse-executor.md). Do not infer these from a successful private
+native queues and [Native behind Space](native-space.md). Do not infer these from a successful private
 upload. Regular Studio, render and sustained Live need their own assigned proof.
 
 Maintain private operational evidence and assignment state. Skill authorship and
@@ -290,8 +295,9 @@ Upload Workspace setup also proves the
 [native Drive state contract](../../ytfusion-upload-workspace/references/native-drive-state.md):
 manifest identity survives import, peer assignments exclude the same package
 from Ready/selection, and cleaned-up uploaded packages remain represented.
-Check the deployed collector/store/viewer and action boundary with bounded
-fixtures plus assigned real metadata; a local draft test alone is insufficient.
+Check the deployed bridge/native projector/viewer and native admission boundary
+with bounded fixtures plus assigned real metadata; a local draft test alone is
+insufficient. No Space-side operational store is required.
 
 For full Analytics onboarding, also follow the current Channel Analytics data
 contract for Reporting activation, a reused Reach Combined job, pending/history

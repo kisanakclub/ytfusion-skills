@@ -2,14 +2,14 @@
 
 ## Authority and first useful proof
 
-For a new Muse instance, prefer native YtFusion behind the Space and follow
+For a new Muse instance, native YtFusion behind the Space is required; follow
 [the private bridge guide](../../ytfusion-operations/references/native-space.md).
 Its authenticated `/api/hds/yt_upload` routes operate the real native queue,
 inventory and durable jobs. Space renders results and sends controls; it has no
 competing job store or ported status rules, and routine clicks do not need AI.
 Preserve an existing explicit `agent_executor` choice until migration is assigned.
-For that independent route, source remains the workflow reference and the
-following worker/store bridge instructions apply. Do not import `src/app.py` as
+Legacy worker/store instructions apply only to that existing legacy assignment,
+never to a new native instance. Do not import `src/app.py` as
 a helper, copy Private engines into a skill or fabricate native project state.
 
 Use the actual supported Space storage/actions and worker invocation facilities.
@@ -116,8 +116,8 @@ as cross-device exclusion.
 Distinguish four deliverables: **prepared UI**, **implemented adapter**,
 **connected worker round trip**, and **live upload verified**. When an operational
 queue is assigned, a draft-only store and export/dry-run/ack are intermediate
-results. Connect the selected agent executor to the same durable store using
-the [executor contract](../../ytfusion-operations/references/muse-executor.md#space-and-executor-share-one-operational-state).
+results. Connect the Space to the existing native queue/journal using
+[the maintained bridge](../../ytfusion-operations/references/native-space.md).
 Verify its controls and result reports with an isolated transport; preserve real
 authorization/jobs until an actual run is assigned. Do not call a missing adapter
 a Muse limitation without evidence from the host's supported APIs.
@@ -306,7 +306,7 @@ the [upload workflow](../../ytfusion-operations/references/upload-workflow.md).
 
 For full controls, follow
 [native queue semantics](../../ytfusion-operations/references/yt-upload.md#queue-and-schedule-contract)
-and [executor recovery](../../ytfusion-operations/references/muse-executor.md#recurring-tasks-and-durable-upload-state).
+and [native bridge recovery](../../ytfusion-operations/references/native-space.md).
 Separate transfer start from scheduled YouTube publication. Random dates are
 drawn once and persist across refresh/retry. Pause stops future claims while the
 active video finishes; removing a draft/cancelling a waiting job does not delete

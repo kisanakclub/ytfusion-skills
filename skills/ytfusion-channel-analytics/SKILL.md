@@ -17,7 +17,7 @@ Read the shared [Muse implementation and completion contract](../ytfusion-operat
 for a Muse build/update: adapt host integration while preserving native behavior
 and prove the changed deployed path, including the viewer.
 Adding metrics must preserve manual collection boundaries and cached navigation.
-For a new Muse, prefer [native YtFusion behind Space](../ytfusion-operations/references/native-space.md):
+For a new Muse, use the required [native YtFusion behind Space](../ytfusion-operations/references/native-space.md):
 the native Statistics/Insights/Content/Publishing handlers and caches own data
 collection. Space renders and calls scoped controls, without a second collector
 or AI-mediated routine refresh. Preserve an existing explicitly independent
@@ -47,11 +47,11 @@ executor until migration is assigned.
    channels assigned to this instance or explicitly selected by the user. Resolve
    duplicate display names by ID privately. A new connected channel must appear
    after refreshing discovery without rewriting the skill or hardcoding accounts.
-2. If the native app is running, use its authenticated statistics/cache endpoints
-   after inspecting their current contract. For a Muse API executor, use existing
-   channel credentials in the VM backend and read Data/Analytics APIs directly.
-   A running YtFusion server, public domain, or connected Mac is not required for
-   an executor that already has valid credentials and network access.
+2. In Muse use the native statistics/cache endpoints through the private bridge
+   after inspecting their current contract. Keep collection/storage/windows
+   native-owned; do not add a direct API collector to Space or replace a failed
+   native call with one. Legacy collectors are maintenance context only. A
+   public domain or continuously connected Mac is not required by this bridge.
 3. Refresh within the task scope, keep the last successful snapshot per channel,
    and isolate channel failures. A connected account is not proof that Analytics
    or revenue permissions are available. Distinguish absent data from zero.

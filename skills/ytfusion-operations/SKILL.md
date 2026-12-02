@@ -7,7 +7,7 @@ description: Set up or maintain YtFusion on a local device, VPS or Muse; configu
 
 Respond in the user's language and follow the assigned execution mode. This skill
 covers installation and final-media operations on Muse, a VPS, or a local device.
-For a new Muse instance, prefer the native engine with Space as its UI; read
+For a new Muse instance, use the required native engine with Space as its UI; read
 [Native behind Space](references/native-space.md) and prove the private bridge
 first. Native owns queues, connections and report caches. Preserve an explicitly
 assigned independent `agent_executor`; that route uses YtFusion as its workflow
@@ -34,9 +34,10 @@ existing guides; they do not authorize editing or publishing either repository.
 1. Find the existing installation and the agent's saved instance assignment.
    For first-run Muse setup read [Muse onboarding](references/muse-onboarding.md)
    and carry out authorized preparation, not just a list of user instructions.
-   Establish whether the assigned mode is the native app or a Muse connector/API
-   executor. For the latter, read [Muse executor](references/muse-executor.md)
-   before installing a server or prescribing native account-import flows.
+   For a new Muse, follow the required architecture in [Muse contract](references/muse-contract.md#required-architecture-for-a-new-muse)
+   and [Native behind Space](references/native-space.md). Do not choose an
+   independent executor. Inspect a legacy instance's existing mode without
+   migrating or recreating its jobs automatically.
    Read its `AGENTS.md` and inspect the relevant native connection, channel, queue,
    and worker status. Do not start a second installation or worker to find status.
 2. For a new host or installation request, read [setup](references/setup.md).
@@ -53,12 +54,12 @@ existing guides; they do not authorize editing or publishing either repository.
    | Install a local device/VPS and prove independent update access | [Setup](references/setup.md) | Installed platform setup and GitHub access guide |
    | Update Mac/Ubuntu/Debian, repair GitHub access, or restart safely | [Maintenance](references/maintenance.md) | Installed platform updater and service |
    | New Muse instance or incomplete setup | [Muse onboarding](references/muse-onboarding.md) | Host skills, accounts and chosen executor |
-   | Muse connector/API execution, capability proof, recurring upload tasks | [Muse executor](references/muse-executor.md) | Available host connectors, uploader, and scheduler |
-   | Muse Drive Inbox, persistent visual queue and upload History | [Upload Workspace](../ytfusion-upload-workspace/SKILL.md) | Private Space actions/store and the assigned executor |
+   | Muse native service, private bridge, Space controls and recovery | [Native behind Space](references/native-space.md) | Existing native engine and maintained host adapter |
+   | Muse Drive Inbox, persistent visual queue and upload History | [Upload Workspace](../ytfusion-upload-workspace/SKILL.md) | Private Space actions and the native engine |
    | Own GCP project, APIs, public branding pages, publishing, or clients | [Google project](references/google-project.md) | Google Cloud / site hosting / native client import |
    | First channel/Drive connection, additional account, or re-login | [Channels and Drive](references/accounts.md) | `/channel_manager`, `/add_channel`, `/gdrive-downloader` |
    | Upload final video packages from Drive or local output | [YT Upload](references/yt-upload.md) | `/fitur_tambahan/yt_upload` |
-   | Upload defaults, thumbnail/playlist, Drive history and cleanup | [Upload workflow contract](references/upload-workflow.md) | Native workflow or independent executor |
+   | Upload defaults, thumbnail/playlist, Drive history and cleanup | [Upload workflow contract](references/upload-workflow.md) | Native YT Upload and its Muse Space bridge |
    | Operate a channel's Regular pipeline | [Regular Studio](references/regular-studio.md) | `/studio_dashboard` |
    | Live with YouTube API or encoder-only Live | [Live](references/live.md) | `/live_dashboard` or `/live_without_api` |
    | Channel Analytics, comparisons and a private Muse dashboard | [Channel Analytics](../ytfusion-channel-analytics/SKILL.md) | `/channel-stats` or private artifact |
@@ -76,7 +77,7 @@ existing guides; they do not authorize editing or publishing either repository.
 
 The assignment is agent context, not a configuration format that YtFusion loads.
 In native mode, app settings, grants, queues, and receipts remain owned by the app.
-An authorized independent executor has separate jobs and private durable state. Reconcile
+A preserved legacy independent executor has separate jobs and private durable state. Reconcile
 the assignment against actual installed state before acting; a saved note cannot
 establish that a channel is connected or a video was uploaded.
 
@@ -105,7 +106,9 @@ establish that a channel is connected or a video was uploaded.
   review actions; native-app controls apply to native jobs. Re-read state
   after timeouts. Recover transient failures of already authorized work within
   a bounded retry policy; do not ask permission again for each ordinary retry.
-  For Muse downloads, follow [automatic recovery](references/muse-executor.md#automatic-download-recovery).
+  In Muse native mode, let the native job own download/retry/Stop. Inspect that
+  same durable job after a host timeout; never launch a separate downloader or
+  uploader to bypass it.
   Reconcile an uncertain YouTube result before retrying upload;
   do not create a second video or broadcast just because a response was lost.
 - Keep Google downloads, refresh tokens, stream keys, app passwords, and GitHub

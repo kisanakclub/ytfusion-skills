@@ -2,9 +2,9 @@
 
 For first-run Muse onboarding, begin with [Muse onboarding](muse-onboarding.md).
 
-For a Muse connector/API executor assignment, read [Muse executor](muse-executor.md)
-first. Obtain the app source as a workflow reference and reuse needed dependencies;
-the native server installation below is conditional on choosing native-app mode.
+A new Muse must install/run native YtFusion and use Space as its UI, following
+[Native behind Space](native-space.md) and the [required architecture](muse-contract.md#required-architecture-for-a-new-muse).
+Do not replace the native engine with a generated uploader or separate queue.
 
 ## Find or install YtFusion
 
@@ -211,9 +211,9 @@ Example shape for a newly prepared, not yet assigned instance:
 }
 ```
 
-For a chosen Muse connector/API executor, set `execution_mode` to
-`agent_executor` and follow its reference instead of treating this profile as an
-application queue. Resolve IDs and timezone from confirmed app/user choices. When an ongoing task is
+For a new Muse keep `execution_mode: native_app`; this profile is private agent
+context, not another application queue. Resolve IDs and timezone from confirmed
+app/user choices. When an ongoing task is
 authorized, record its actual scope and boundaries, then reuse them. Keep credential
 references here, never secret values. The app does not read this example format:
 native configuration must still be changed through native controls, and an agent's

@@ -15,7 +15,7 @@ Before building or updating, read the shared
 Host bindings may change; native operator flow, settings, states, request
 boundaries and visual structure remain requirements.
 
-For a new Muse, prefer [native YtFusion behind Space](../ytfusion-operations/references/native-space.md).
+For a new Muse, use the required [native YtFusion behind Space](../ytfusion-operations/references/native-space.md).
 Native owns the actual queue, inventory, reports and transfers; Space reuses its
 renderers and sends controls through the supported private bridge. The separate
 worker/store procedures below apply only to an explicitly independent executor.
@@ -76,19 +76,19 @@ Preserve existing data and mode until migration is assigned.
 
 ## Keep operation and evidence consistent
 
-Use one authoritative durable job store or an explicitly versioned bridge with
-acknowledgements. Space cards, worker output and chat notes must not become three
-independent queues. Show saved, held, eligible, running, accepted and complete as
+The native queue and journal are the operational authority. Space persists UI
+preferences only and sends controls through the typed private bridge. Space cards
+and chat notes never become another queue. Show saved, held, eligible, running, accepted and complete as
 their actual states. Saving a draft or date does not authorize execution.
 
 Expose Start, schedule, Pause, Cancel, Retry or cleanup only when the assigned
 executor implements their semantics and the action's authorization is resolved.
 A held queue and implemented read-only worker contract are useful completion
-milestones, not completion of an assigned operational queue. Implement its
-supported store/worker adapter when that work is assigned; verify it with an
-isolated transport before changing production authorization. Report missing execution legs honestly instead of adding decorative
-controls or switching to native YtFusion. Retain existing native installations
-and queues without starting them for an `agent_executor` assignment.
+milestones, not completion of an assigned operational queue. Use the maintained
+native adapter and current source extraction; verify the installed action against
+that same native queue. A host failure remains a concrete blocker, not permission
+to build a separate worker/store or switch execution mode. Preserve existing
+legacy data until migration is assigned.
 
 Deliver the stable Space link/card in the chosen chat, record its identity and
 source/skill revisions privately, and distinguish viewer storage, worker access,

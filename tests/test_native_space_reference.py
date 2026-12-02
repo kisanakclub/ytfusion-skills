@@ -122,6 +122,58 @@ class NativeSpaceReferenceTests(unittest.TestCase):
             self.assertFalse(marker.exists(), "Another native engine was launched.")
             self.assertFalse((state / "supervisor.pid").exists())
 
+    def test_supervisor_term_stops_its_engine_and_removes_ownership_file(self):
+        # Real subprocess signals, disposable engine only; no account/network I/O.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            state, app, commands = (root / name for name in ("state", "app", "bin"))
+            state.mkdir()
+            commands.mkdir()
+            (app / "venv/bin").mkdir(parents=True)
+            for name, body in {"flock": "exit 0", "curl": "exit 1"}.items():
+                path = commands / name
+                path.write_text("#!/bin/sh\n" + body + "\n")
+                path.chmod(0o700)
+            marker = root / "engine-pid"
+            engine = app / "venv/bin/python"
+            engine.write_text(
+                "#!/usr/bin/env python3\nimport os,signal\nfrom pathlib import Path\n"
+                + f"Path({str(marker)!r}).write_text(str(os.getpid()))\n"
+                + "signal.signal(signal.SIGTERM, lambda *_: exit(0))\nsignal.pause()\n"
+            )
+            engine.chmod(0o700)
+            script = (KIT / "host/supervise-native.sh").read_text()
+            for key, value in {"<STATE_DIR>": state, "<APP_DIR>": app, "<HOME>": root}.items():
+                script = script.replace(key, str(value))
+            path = root / "supervise.sh"
+            path.write_text(script)
+            process = subprocess.Popen(
+                ["bash", str(path)], env={**os.environ, "PATH": str(commands) + os.pathsep + os.environ["PATH"]},
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
+            )
+            try:
+                import time
+                deadline = time.monotonic() + 3
+                while not marker.exists() and time.monotonic() < deadline:
+                    time.sleep(.02)
+                self.assertTrue(marker.exists(), "Disposable engine did not start.")
+                pid = int(marker.read_text())
+                process.send_signal(signal.SIGTERM)
+                try:
+                    process.communicate(timeout=3)
+                except subprocess.TimeoutExpired:
+                    self.fail("Supervisor did not forward TERM to its engine.")
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(pid, 0)
+                self.assertEqual(process.returncode, 143)
+                self.assertFalse((state / "supervisor.pid").exists())
+            finally:
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                process.communicate(timeout=3)
+
     def test_invalid_source_cannot_emit_either_native_bundle(self):
         for feature in ("yt-upload", "channel-analytics"):
             with self.subTest(feature=feature), tempfile.TemporaryDirectory() as temporary:

@@ -1,3 +1,6 @@
+// REQUIRED: install the cold-bootstrap overlay before deploying this base file.
+// Legacy launcher/revive code below is superseded by the fixed agent-task path;
+// ensure-native.sh is read-only. See ../../cold-bootstrap/README.md.
 // Generic package — fixed UDS connector for the native YT Upload backend.
 //
 // Excerpted from the reference Space's privileged host handlers

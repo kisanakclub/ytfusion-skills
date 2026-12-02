@@ -44,8 +44,10 @@ enum mapped to fixed `(method, path)` pairs, per-operation arg
 validation before any call, per-operation timeouts and response
 caps, the native session cookie read host-side from the fixed jar
 and never exposed, host-set request headers, and the
-service-on-request revive (fixed launcher via `execFile`, one
-retry, concrete 503 `engine_starting` while the engine starts).
+required cold-bootstrap overlay: a definite cold socket claims one shared
+fixed agent task and waits for verified readiness. Only safe reads replay once;
+mutations and uncertain responses are not automatically replayed. Base connector
+legacy-launcher code is superseded by that overlay; never deploy it alone.
 
 ## Readiness on the reference host
 
@@ -69,8 +71,11 @@ Keep the deployed SDK interfaces; configure the named placeholders host-side.
 Do not copy a pilot's secrets/session/identity or generated native assets.
 Check permissions (state directory 0700, credentials/session/socket 0600), source
 revision and existing native work before installation. Launch exactly one engine;
-when taking over a cold cached process, inspect idle/Stop/Resume and replace only
-that installation's known process safely before starting its supervisor.
+when taking over an older cached process, inspect idle/Stop/Resume and replace
+only that installation's identified supervisor/engine. Follow the
+[native shutdown/restart procedure](../../references/native-space.md#safely-restart-the-same-installation).
+Normal TERM is forwarded by the supervisor; verify its child/socket are down
+before replacement. No delete-lock or second-engine workaround is allowed.
 
 The Upload template extractor deliberately rejects template drift because it
 contains reviewed offsets. Update it when that template changes. Run extraction

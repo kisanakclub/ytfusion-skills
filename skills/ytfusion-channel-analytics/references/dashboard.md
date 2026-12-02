@@ -12,7 +12,9 @@ For native YtFusion behind Space, use [the private native bridge](../../ytfusion
 The artifact's database is not a second Analytics cache or collector. Reuse the
 actual native renderers/styles and connect their scoped requests to native
 handlers; routine Refresh is a real UI action without an AI handoff. The
-independent API-executor route applies only when explicitly assigned.
+independent API-executor route is legacy maintenance only, never new setup or
+fallback. Extract the native source with the maintained kit and manifest;
+screenshots verify parity rather than defining a regenerated frontend.
 
 Name the persistent artifact for the instance's channel Analytics and keep it in
 **Library**. Present its artifact card in the user's chosen chat; use the main
@@ -370,7 +372,7 @@ Requested through if the API does not disclose an actual last day. API/project,
 recorded project manager, request estimates and last usage belong in a clickable
 info panel, not a confirmation dialog or a wall of text. Disable duplicate
 refresh while running, retain last good data on failure, and keep per-component
-coverage honest. Apply the same behavior in an independent Muse executor and
-its existing artifact. For an artifact that cannot call its backend directly,
-state how its refresh action dispatches to the assigned Analytics chat; never
-make a snapshot reload look like a new API fetch.
+coverage honest. New Muse calls native through its supported private bridge. A
+broken bridge is a setup blocker, not permission to substitute chat-mediated
+refresh or a snapshot collector. Preserving a legacy artifact does not make its
+design a new-setup option.
