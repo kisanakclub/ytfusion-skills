@@ -268,6 +268,22 @@ permitted account chooser, select the exact assigned email yourself. Verify
 the channel handle and Drive workspace independently when their turn comes.
 Ask about identity only if the target is absent or ambiguous.
 
+For Firebase CLI, keep the permitted Computer Control session open from the
+fresh official login link through the account chooser. In a pilot, reopening
+an old consent tab returned HTTP 400; the host had also reported
+`app_blocked` when attempting to activate that window. These are distinct
+observations. If Google rejects a stale request, check the CLI's logged-in
+identity first. If login is still needed, start one fresh official flow and
+match its session ID before completing the exchange privately. The pilot
+reported selecting the assigned account and completing authorized consent
+in the fresh session without a user click. Follow the permissions actually
+shown and the host's approval rules for this instance.
+
+When the user pauses the whole setup to choose a different channel, checkpoint
+completed work and suspend all onboarding tasks, including queued retries and
+independent Drive checks. Resume only on explicit instruction, using the new
+channel assignment and reusing verified project, Hosting and client setup.
+
 If the host blocks interaction on a Google sign-in page, respect that boundary.
 Bring the user to the exact tab and group the remaining personal steps on that
 page in one handoff (account selection if blocked, 2FA if prompted, consent).
