@@ -262,6 +262,20 @@ Explain available reusable host permission modes and their actual scope if the
 user wants fewer prompts, but never change approval settings or blocked apps
 as a side effect of onboarding. Reusable permission does not add tool abilities.
 
+For a Mac assignment with named Chrome profiles, use Muse Computer Control
+first. An available desktop session needs no browser-extension setup. On a
+permitted account chooser, select the exact assigned email yourself. Verify
+the channel handle and Drive workspace independently when their turn comes.
+Ask about identity only if the target is absent or ambiguous.
+
+If the host blocks interaction on a Google sign-in page, respect that boundary.
+Bring the user to the exact tab and group the remaining personal steps on that
+page in one handoff (account selection if blocked, 2FA if prompted, consent).
+Resume at the first permitted screen once completion is observable. Ask for
+one completion signal only if the host cannot observe the transition. For a
+full setup assignment, carry the same task through public branding URL checks,
+OAuth and both Spaces’ native read/refresh checks before the final report.
+
 Before asking the user to focus a window, copy a file or repeat login, inspect
 supported computer/file-transfer controls and use them when allowed. Confirm
 the right browser profile/window is visible; repeatedly waiting on an occluded
