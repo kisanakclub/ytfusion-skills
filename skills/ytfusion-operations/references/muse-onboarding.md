@@ -212,6 +212,26 @@ as a probe. Rclone, a Mac connector and the native Drive UI are alternatives, no
 universal requirements. Verify access to the exact assigned file/folder.
 Enabling an API, installing client JSON and granting account access are separate.
 
+### Join an existing Drive workspace on a fresh VM
+
+Check for pending jobs before import. For an authorized Mac connection backup,
+match the Mac account and workspace first. Use the native connection export
+and import. When using an attachment to cross devices, encrypt the export for
+a one-time recipient key created on the destination VM. Verify the selected
+attachment and ciphertext checksum, decrypt privately on the VM, and remove
+temporary key and transfer files after successful import. Keep secrets out of
+messages and logs. Verify the imported account through native Drive status.
+
+When native Drive uses rclone, ensure the service can find a verified binary
+after runtime replacement. On Muse hosts with ephemeral system packages and
+persistent home, install it in a persistent executable location visible to the
+service. If the binary disappears, restore it and check the saved connection
+before requesting another login. Join the assigned existing workspace through
+native registration. Confirm account, root and registration, then click Sync
+status in the deployed Server Space and wait for completion. Compare package
+and queue counts and a representative row with the same synced workspace.
+Inspect differing review counts separately before changing any package status.
+
 ### YouTube channel on a new native Muse instance
 
 1. Check the VM's native channel registry for the assigned channel. Reuse a
