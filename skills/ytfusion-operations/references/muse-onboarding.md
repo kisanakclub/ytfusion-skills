@@ -247,8 +247,13 @@ identified two instance-local scripts, `channel_begin.py` and
 handled consent. The Mac had no loopback receiver. The experiment consumed
 four authorization attempts, including an exchange timeout and a certificate
 validation failure during identity lookup. On the fourth attempt the native
-`commit_channel` function registered the grant. This account of the scripts
-comes from the operator's audit; their source was not reviewed for this guide.
+`commit_channel` function registered the grant. Muse later inspected both files on the VM.
+The begin script recorded the expected account. The completion script checked
+scopes, refresh-token presence and email before registration. It queried the
+channel identity but only printed its UC ID for operator comparison. Email
+alone cannot distinguish multiple channels managed by one account. The scripts
+also duplicated folder setup and depended on VM-specific paths and proxy CA
+configuration. Use the native workflow above and explicitly match the UC ID.
 
 For a resumed installation with a callback error in its history, check the
 native registry before starting another login. In this experiment the VM
