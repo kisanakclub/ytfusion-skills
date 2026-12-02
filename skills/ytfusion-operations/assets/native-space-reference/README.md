@@ -24,8 +24,9 @@ installation path. Instance specifics are replaced by placeholders
 |---|---|
 | `yt-upload/` | Part A — the YT Upload Space's extraction script + manifest format, fixed UDS connector (JSON surface + binary thumbnail path), action wrappers, and mount adapter. See `yt-upload/README.md`. |
 | `channel-analytics/` | Part B — the Channel Analytics Space's extraction script + manifest format, fixed UDS connector (`nativeChannelStats`: statistics/insights/content/activity/publishing surface, start-and-poll refresh) plus the fixed `googleEgressProbe` capability-probe contract, action wrappers, and mount adapter (+ engine-starting retry). See `channel-analytics/README.md`. |
-| `host/` | The engine lifecycle files both connectors depend on: `ensure-native.sh` (flock-guarded, idempotent service-on-request launcher the connectors call on a connection-level failure), `supervise-native.sh` (within-boot supervisor), `systemd-unit-template.md` (the standard unit shape, with the evidence note for hosts where it does not apply). |
+| `host/` | The engine lifecycle references (apply the required cold-start overlay): `ensure-native.sh` (flock-guarded, idempotent service-on-request launcher the connectors call on a connection-level failure), `supervise-native.sh` (within-boot supervisor), `systemd-unit-template.md` (the standard unit shape, with the evidence note for hosts where it does not apply). |
 | `STATUS.md` | Verified scope, lifecycle constraints and untested first-run boundaries. |
+| `cold-bootstrap/` | Required claim/dispatch/status overlay and UI fragments for both Spaces. |
 | `DEPENDENCIES.md` | Observed SDK/toolchain versions and external build inputs. |
 
 ## The two Spaces at a glance
@@ -48,23 +49,17 @@ retry, concrete 503 `engine_starting` while the engine starts).
 
 ## Readiness on the reference host
 
-On the reference host, systemd is rejected as the engine's
-service manager (evidence: `host/systemd-unit-template.md`) —
-systemd does **not** give a working engine there. The egress
-capability check is closed (`STATUS.md`): a supported HTTPS path
-exists at the Space's privileged-action layer (proven by the
-deployed `probeGoogleEgress` action), but it cannot serve
-native's I/O and does not lift the 407 lineage constraint for
-the engine process. Both engine layers are resolved in the
-supported configuration — agent-lineage supervision (proxy
-layer) plus the host CA bundle at the I/O boundary (TLS layer,
-fixed without disabling TLS) — and a real refresh + detail load
-through the Space proved it end-to-end on 2026-12-02. The one
-remaining constraint is the daemon-spawn revive lineage (407 on
-Google hosts until a supervisor owns the engine). The single
-source for this status is `STATUS.md`; nothing else in this
-package restates it differently, and no broader readiness is
-claimed beyond the proven configuration.
+Healthy controls use native directly. Cold recovery uses the supported fixed
+agent task from the required [cold-bootstrap overlay](cold-bootstrap/README.md).
+That task starts the supervisor in an approved agent execution context with
+the host TLS trust bundle. No new Google grant or proxy bypass is involved.
+
+Controlled idle-stop recovery from the deployed Space and a subsequent native
+Google read passed on one runtime. Whole-VM replacement, 24/7 uptime and setup
+of a new account have not been proved. The [readiness record](STATUS.md) states
+that boundary. The old detached-launcher path is superseded; install the overlay
+before deploying either Space. host/ensure-native.sh is now a read-only legacy
+compatibility hook, never an engine launcher.
 
 ## Scope and configuration
 
@@ -87,10 +82,10 @@ The assets are verified against the assigned source, not a second skill CSS copy
 
 1. **Host first.** Stand up the native YtFusion backend on the
    host with its session established in `<COOKIE_JAR>`, and
-   install the `host/` lifecycle files (`<LAUNCHER_PATH>` =
-   `ensure-native.sh`; a supervisor or service manager for normal
-   lifecycle). Nothing in either Space logs in or creates a
-   session.
+   install the `host/` lifecycle files and required `cold-bootstrap/` overlay.
+   `<LAUNCHER_PATH>` refers only to the read-only compatibility health hook;
+   cold startup comes from the fixed agent task. Neither Space logs in or
+   creates a session.
 2. **Extract.** Run the part's `extraction/extract_native.py`
    against the YtFusion repo at the pinned `<GIT_REV>` to generate
    the native bundle + `manifest.json` + `assets.ts`. Never

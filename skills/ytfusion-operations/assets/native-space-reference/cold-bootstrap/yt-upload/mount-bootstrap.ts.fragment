@@ -1,0 +1,192 @@
+// FRAGMENT — client/src/native/mount.ts (bootstrap sections only)
+// Fase 4 cold-bootstrap patch (3-bug fix), YT Upload Space adapter.
+// The mount is UNCHANGED by this patch: it already keeps the local
+// Starting/Ready/Blocked behavior, surfaces blocked reasons, retries
+// a READ exactly once on ready, and never replays a mutation. These
+// excerpts are included so the polling contract that consumes
+// getbootstrapstate is reviewable alongside the server changes.
+
+// ---- Fase 4 bootstrap status + polling ------------------------------
+//
+// Mount-level local status for the cold-bootstrap window only. The
+// native UI is untouched: this is one adapter-owned status line,
+// shown only after a call actually answered engine_starting /
+// engine_blocked, and the poller exists only while that window is
+// open — healthy or idle mounts never poll.
+
+const BOOTSTRAP_POLL_MS = 3000;
+const BOOTSTRAP_TIMEOUT_MS = 5 * 60 * 1000;
+
+function parseEngineFlag(
+  res: NativeCallResult,
+  flag: "engine_starting" | "engine_blocked",
+): boolean {
+  if (res.status !== 503) return false;
+  try {
+    const parsed: unknown = JSON.parse(res.body);
+    return (
+      parsed !== null &&
+      typeof parsed === "object" &&
+      (parsed as Record<string, unknown>)[flag] === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isEngineStarting(res: NativeCallResult): boolean {
+  return parseEngineFlag(res, "engine_starting");
+}
+
+function engineBlockedReason(res: NativeCallResult): string | null {
+  if (!parseEngineFlag(res, "engine_blocked")) return null;
+  try {
+    const parsed: unknown = JSON.parse(res.body);
+    const reason =
+      parsed !== null && typeof parsed === "object"
+        ? (parsed as { reason?: unknown }).reason
+        : null;
+    return typeof reason === "string" && reason
+      ? reason
+      : "native engine blocked";
+  } catch {
+    return "native engine blocked";
+  }
+}
+
+let bootstrapStatusEl: HTMLDivElement | null = null;
+let bootstrapTextEl: HTMLSpanElement | null = null;
+
+function ensureBootstrapStatus(): HTMLDivElement | null {
+  if (bootstrapStatusEl) return bootstrapStatusEl;
+  const host = document.querySelector<HTMLElement>(".yu-native-root");
+  if (!host) return null;
+  const el = document.createElement("div");
+  el.id = "yuBootstrapStatus";
+  el.setAttribute("role", "status");
+  el.style.cssText =
+    "position:fixed;left:12px;bottom:64px;z-index:9999;max-width:min(520px,calc(100vw - 24px));" +
+    "display:none;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;" +
+    "border:1px solid var(--border-color,#3f3f46);background:var(--card-bg,#27272a);" +
+    "color:var(--text-primary,#f0fdfa);font-size:12px;line-height:1.45;" +
+    "box-shadow:0 10px 30px rgba(0,0,0,.45)";
+  const text = document.createElement("span");
+  text.style.cssText = "flex:1;word-break:break-word";
+  el.appendChild(text);
+  host.appendChild(el);
+  bootstrapStatusEl = el;
+  bootstrapTextEl = text;
+  return el;
+}
+
+function showBootstrapStatus(text: string) {
+  const el = ensureBootstrapStatus();
+  if (!el || !bootstrapTextEl) return;
+  bootstrapTextEl.textContent = text;
+  el.style.display = "flex";
+}
+
+function hideBootstrapStatus() {
+  if (bootstrapStatusEl) bootstrapStatusEl.style.display = "none";
+}
+
+type BootstrapOutcome = "ready" | "blocked" | "timeout";
+let bootstrapPollPromise: Promise<BootstrapOutcome> | null = null;
+
+// One shared poller: every in-flight bridge call that hit
+// engine_starting awaits the same outcome. Polls getbootstrapstate
+// every ~3 s for up to 5 minutes; ready clears the status, blocked
+// and timeout leave a terminal "Blocked: …" status and stop.
+function pollBootstrapState(): Promise<BootstrapOutcome> {
+  if (bootstrapPollPromise) return bootstrapPollPromise;
+  const run = (async (): Promise<BootstrapOutcome> => {
+    showBootstrapStatus("Starting native engine…");
+    const deadline = Date.now() + BOOTSTRAP_TIMEOUT_MS;
+    for (;;) {
+      let state: string | null = null;
+      let reason: string | null = null;
+      try {
+        const res = await api.getbootstrapstate({});
+        state = res.state;
+        reason = res.reason;
+      } catch {
+        state = null;
+      }
+      if (state === "ready") {
+        hideBootstrapStatus();
+        return "ready";
+      }
+      if (state === "blocked") {
+        showBootstrapStatus(`Blocked: ${reason ?? "native engine blocked"}`);
+        return "blocked";
+      }
+      if (Date.now() >= deadline) {
+        showBootstrapStatus(
+          "Blocked: the native engine did not become ready within 5 minutes.",
+        );
+        return "timeout";
+      }
+      await sleep(BOOTSTRAP_POLL_MS);
+    }
+  })();
+  bootstrapPollPromise = run;
+  const clear = () => {
+    if (bootstrapPollPromise === run) bootstrapPollPromise = null;
+  };
+  void run.then(clear, clear);
+  return run;
+}
+
+// ---- bridge cold branch (inside the bridge function) ----
+
+    for (;;) {
+      try {
+        const res = await api.nativeYtUploadCall({ operation, args });
+        const result: NativeCallResult = { status: res.status, body: res.body };
+        const blockedReason = engineBlockedReason(result);
+        if (blockedReason !== null) {
+          // Terminal cold-bootstrap failure (this call claimed the
+          // slot and its agent-task dispatch failed): show it and
+          // hand the answer back — no polling, no retry.
+          showBootstrapStatus(`Blocked: ${blockedReason}`);
+          return result;
+        }
+        if (isEngineStarting(result)) {
+          // Cold engine, bootstrap in flight: keep this bridge call
+          // pending (the native loading state stays up) and poll
+          // the bootstrap state until ready / blocked / timeout.
+          const outcome = await pollBootstrapState();
+          if (outcome === "ready" && isRead) {
+            // Retry the original READ exactly once; whatever it
+            // answers now is final for this call.
+            const retryRes = await api.nativeYtUploadCall({ operation, args });
+            const retryResult: NativeCallResult = {
+              status: retryRes.status,
+              body: retryRes.body,
+            };
+            const retryBlocked = engineBlockedReason(retryResult);
+            if (retryBlocked !== null) {
+              showBootstrapStatus(`Blocked: ${retryBlocked}`);
+            }
+            hideConnectorError();
+            return retryResult;
+          }
+          if (outcome === "ready") {
+            // A mutation is never replayed automatically: the user
+            // retries it now that the engine is up.
+            showBootstrapStatus("Engine ready — please retry");
+          }
+          // blocked / timeout: the poller already left the terminal
+          // Blocked status on screen. Either way the original 503
+          // goes back so the native UI shows its own state too.
+          return result;
+        }
+        hideConnectorError();
+        return result;
+      } catch (err) {
+        lastError = err;
+        const delay = RETRY_DELAYS_MS[throwRetries];
+        throwRetries += 1;
+        if (isRead && delay !== undefined) {
+          await sleep(delay);
+          continue;

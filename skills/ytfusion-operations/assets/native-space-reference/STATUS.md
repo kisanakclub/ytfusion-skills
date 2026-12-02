@@ -12,20 +12,24 @@ confirmations, thumbnails, cached reports and Privacy were also exercised.
 Native owns operational data. Optional reports remain scoped to native controls.
 Live uploads/finishing/cleanup were not repeated during this integration test.
 
-The tested host requires a supervisor launched from an active agent execution
-context and the host-provided TLS bundle for httplib2. TLS verification stays
-enabled. Direct HTTPS from a supported privileged action was proven, but a
-separately launched daemon did not inherit equivalent Google egress. A systemd
-service or cold Space-spawned process therefore cannot be assumed to refresh
-Google just because its native local endpoints answer successfully.
+The tested host requires a supervisor launched from an approved agent execution
+context and the host-provided TLS bundle for httplib2; verification remains on.
+The required cold-bootstrap overlay uses the runtime's documented agent-task
+API: a cold Space read claims one shared bootstrap, dispatches the fixed task,
+then waits for verified native readiness. Normal healthy actions do not use AI.
 
-After VM replacement, service-on-request may restore cached/local UI while
-Google operations still fail until the agent safely restores the supervisor.
-Inspect active native work before changing process ownership. Never launch a
-second engine alongside an existing one, auto-rejoin Drive, copy installation
-identity or replace Google grants for a host network failure. Do not promise
-24/7 availability while the VM sleeps. Revalidate the supported host lifecycle
-on the target runtime; do not experiment with alternate lineages to evade policy.
+Controlled idle stop of the supervisor/engine, recovery triggered from deployed
+Space actions and a subsequent native Google read passed. Identity, grants,
+Inbox contents and held work were preserved. Cross-process claim serialization,
+stale-task/result protection, fail-closed job inspection and Ready resolution
+have separate fixture coverage. Recovery is triggered by a Space interaction;
+nothing runs while the VM sleeps. No full VM replacement or 24/7 claim is made.
+
+Cold recovery blocks if the configured native stores cannot be inspected or
+contain queued/interrupted/unresolved receipt work. It never starts another
+engine alongside an existing one, auto-rejoins Drive, copies installation
+identity, substitutes Google grants or automatically replays a mutation.
+Native recovery/Stop/Resume remains the proper route for unresolved jobs.
 
 A new account/VM has not been commissioned using this exported kit. The SDK
 project wiring, private session provisioning, host paths, capability approvals

@@ -30,7 +30,7 @@ if ! flock -w 120 8; then
   echo "native startup is owned by another process"
   exit 1
 fi
-if curl -s -m 3 --unix-socket "$STATE/native.sock" http://127.0.0.1/api/ping 2>/dev/null | grep -q pong; then
+if curl -s -m 3 --unix-socket "$STATE/native.sock" http://127.0.0.1/ping 2>/dev/null | grep -q pong; then
   echo "native already running; inspect ownership before starting a supervisor"
   exit 2
 fi

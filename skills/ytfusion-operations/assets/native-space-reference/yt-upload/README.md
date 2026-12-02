@@ -1,5 +1,11 @@
 # YT Upload — generic integration package (Fase 4, part A)
 
+**Current recovery contract:** apply [the required cold-bootstrap overlay](../cold-bootstrap/README.md)
+before deployment. It supersedes this base extraction/transport reference's
+older detached-launcher revival sections. The legacy launcher is read-only;
+healthy native operation maps/assets stay in this base. See ../STATUS.md for
+verified scope and limits.
+
 The reusable supporting code behind a Muse Space that embeds the
 original YtFusion **YT Upload** workspace: the native frontend bundled
 byte-for-byte from the YtFusion repo, driven through a fixed

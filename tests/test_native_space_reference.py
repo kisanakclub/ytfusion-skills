@@ -1,7 +1,10 @@
 """Reference-kit boundaries; no native server, credentials or Google calls."""
 import os
+import json
 from pathlib import Path
 import signal
+import shutil
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -11,6 +14,78 @@ KIT = Path(__file__).resolve().parents[1] / "skills/ytfusion-operations/assets/n
 
 
 class NativeSpaceReferenceTests(unittest.TestCase):
+    def helper(self, state, *args, collection=None):
+        env = {**os.environ, "BOOTSTRAP_STATE_DIR": str(state)}
+        if collection is not None:
+            env["BOOTSTRAP_COLLECTION_ROOT"] = str(collection)
+        result = subprocess.run(
+            ["python3", str(KIT / "host/bootstrap-claim.py"), *args],
+            env=env, capture_output=True, text=True, check=True,
+        )
+        return json.loads(result.stdout)
+
+    def test_cross_space_claim_and_stale_result(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            env = {**os.environ, "BOOTSTRAP_STATE_DIR": str(root)}
+            children = [subprocess.Popen(
+                ["python3", str(KIT / "host/bootstrap-claim.py"), "claim", source],
+                env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            ) for source in ("yt-upload", "channel-analytics", "yt-upload", "channel-analytics")]
+            reports = []
+            for child in children:
+                stdout, stderr = child.communicate(timeout=5)
+                self.assertEqual(child.returncode, 0, stderr)
+                reports.append(json.loads(stdout))
+            self.assertEqual(sum(row["result"] == "claimed" for row in reports), 1)
+            self.assertEqual(len({row["claim_id"] for row in reports}), 1)
+            before = (root / "bootstrap-state.json").read_bytes()
+            result = self.helper(root, "publish", "old-claim", "ready", "old-result", "0")
+            self.assertEqual(result["result"], "stale_claim")
+            self.assertEqual(before, (root / "bootstrap-state.json").read_bytes())
+
+    def test_inspection_uses_real_terminal_attempt_states_and_blocks_unknown(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            collection = root / "collection"
+            stores = [
+                ("drive_jobs/jobs.sqlite3", "jobs", True),
+                ("upload_dispatch/queue.sqlite3", "jobs", True),
+                ("youtube_attempts.sqlite3", "attempts", False),
+            ]
+            for relative, table, progress in stores:
+                path = collection / "runtime" / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with sqlite3.connect(path) as db:
+                    db.execute(f"CREATE TABLE {table}(state TEXT" + (", progress TEXT" if progress else "") + ")")
+            attempts = collection / "runtime/youtube_attempts.sqlite3"
+            with sqlite3.connect(attempts) as db:
+                db.executemany("INSERT INTO attempts VALUES(?)", [("recorded",), ("confirmed_absent",)])
+            self.assertEqual(self.helper(root, "inspect", collection=collection)["result"], "clear")
+            with sqlite3.connect(attempts) as db:
+                db.execute("INSERT INTO attempts VALUES('succeeded')")
+            self.assertEqual(self.helper(root, "inspect", collection=collection)["reason"], "active_work_present")
+            with sqlite3.connect(attempts) as db:
+                db.execute("UPDATE attempts SET state='future_unknown' WHERE state='succeeded'")
+            self.assertEqual(self.helper(root, "inspect", collection=collection)["reason"], "inspection_unavailable")
+            attempts.unlink()
+            self.assertEqual(self.helper(root, "inspect", collection=collection)["reason"], "inspection_unavailable")
+
+    def test_delayed_bootstrap_task_does_not_replace_or_start_another_claim(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state = Path(temporary)
+            shutil.copyfile(KIT / "host/bootstrap-claim.py", state / "bootstrap-claim.py")
+            current = self.helper(state, "claim", "yt-upload")
+            self.helper(state, "publish", current["claim_id"], "ready", "already_running", "0")
+            before = (state / "bootstrap-state.json").read_bytes()
+            result = subprocess.run(
+                ["bash", str(KIT / "host/bootstrap-native.sh"), "yt-upload", "stale-task"],
+                env={**os.environ, "BOOTSTRAP_STATE_DIR": str(state)},
+                capture_output=True, text=True, timeout=5, check=True,
+            )
+            self.assertEqual(json.loads(result.stdout)["reason"], "superseded_claim")
+            self.assertEqual(before, (state / "bootstrap-state.json").read_bytes())
+
     def test_supervisor_does_not_start_a_second_healthy_engine(self):
         # Stub only the platform I/O: this tests the startup decision, not Linux
         # flock contention, egress or production recovery.

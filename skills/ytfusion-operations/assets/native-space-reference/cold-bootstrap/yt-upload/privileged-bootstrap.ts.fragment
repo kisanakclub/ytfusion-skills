@@ -1,0 +1,380 @@
+// FRAGMENT — server/src/privileged.ts (bootstrap-related sections only)
+// Fase 4 cold-bootstrap patch (3-bug fix), YT Upload Space adapter.
+// Instance paths scrubbed to <STATE_DIR>. Excerpted sections, in file
+// order: (1) the privileged-surface doc comment for the bootstrap ops,
+// (2) the host-contract helpers (helper runner + identification
+// checks), (3) the three bootstrap contracts, (4) the three handlers.
+// The adapter NEVER writes bootstrap-state.json itself: the single
+// host helper bootstrap-claim.py owns all state read-check-writes
+// under one OS flock, with claim_id-scoped terminal writes.
+
+//   - bootstrapStateGet / bootstrapStateClaim /
+//     bootstrapStateMarkBlocked: the fixed host-side halves of the
+//     Fase 4 cold-bootstrap claim protocol. ALL bootstrap-state
+//     read-check-writes are owned by the single host helper
+//     bootstrap-claim.py (fixed path alongside the socket config):
+//     it serializes claim / mark_blocked / publish / read across
+//     processes and Spaces under one OS flock, mints a unique
+//     claim_id (UUID) per claim, and applies terminal writes only
+//     to the matching claim, so exactly one bootstrap runs across
+//     both Spaces and a stale claim can never overwrite a newer
+//     recovery. This adapter NEVER writes bootstrap-state.json
+//     itself — it invokes the helper via execFile "python3" with
+//     fixed argv only. No free paths or caller-chosen values cross
+//     this boundary: the claim op takes no arguments (source is
+//     fixed host-side), the mark-blocked op accepts only the
+//     claim_id (the reason dispatch_failed is fixed host-side),
+//     and the get op runs the helper read PLUS the host
+//     identification checks (supervisor pid/cmdline, socket ping,
+//     authenticated + anonymous /api/status probes).
+
+// ---- (2) host-contract helpers ----
+
+// ---- Fase 4 cold-bootstrap shared state (host contract) ----
+//
+// Fixed host-config location alongside the socket config: the same
+// directory holds native.sock, the cookie jar, supervisor.pid,
+// bootstrap-native.sh, bootstrap-claim.py and bootstrap-state.json.
+// The state file is shared by both native Spaces (this one claims
+// with source "yt-upload"). Its document is {state:
+// starting|ready|blocked|idle, reason, source, claim_id, claimed_at,
+// started_at, finished_at, interrupted_jobs}.
+//
+// The single host helper bootstrap-claim.py owns ALL of that file's
+// read-check-writes under one OS flock (.bootstrap-state.lock): a
+// claim mints a unique claim_id (UUID); terminal writes (publish,
+// mark_blocked) apply only when the claim_id matches the current
+// claim; a starting doc older than 600 s reads back as
+// blocked/bootstrap_timeout (stale:true). The adapter NEVER reads or
+// writes the state file directly — it runs the helper with fixed
+// argv only (execFile "python3"; no free paths, no caller-chosen
+// values) and parses the one JSON object it prints.
+const BOOTSTRAP_STATE_DIR =
+  "<STATE_DIR>";
+const BOOTSTRAP_HELPER = `${BOOTSTRAP_STATE_DIR}/bootstrap-claim.py`;
+const BOOTSTRAP_SOCKET_PATH = `${BOOTSTRAP_STATE_DIR}/native.sock`;
+const BOOTSTRAP_COOKIE_FILE = `${BOOTSTRAP_STATE_DIR}/cookies.txt`;
+const BOOTSTRAP_SUPERVISOR_PID_FILE = `${BOOTSTRAP_STATE_DIR}/supervisor.pid`;
+const BOOTSTRAP_SOURCE = "yt-upload";
+
+function bootstrapStr(
+  doc: Record<string, unknown> | null,
+  key: string,
+): string | null {
+  const v = doc?.[key];
+  return typeof v === "string" && v ? v : null;
+}
+
+// The state-document fields of a helper result, verbatim (null when
+// the helper could not produce a document at all).
+function bootstrapDocFields(doc: Record<string, unknown> | null): {
+  state: string | null;
+  reason: string | null;
+  source: string | null;
+  claim_id: string | null;
+  claimed_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  interrupted_jobs: number | null;
+  stale: boolean;
+} {
+  const interrupted = doc?.["interrupted_jobs"];
+  return {
+    state: bootstrapStr(doc, "state"),
+    reason: bootstrapStr(doc, "reason"),
+    source: bootstrapStr(doc, "source"),
+    claim_id: bootstrapStr(doc, "claim_id"),
+    claimed_at: bootstrapStr(doc, "claimed_at"),
+    started_at: bootstrapStr(doc, "started_at"),
+    finished_at: bootstrapStr(doc, "finished_at"),
+    interrupted_jobs:
+      typeof interrupted === "number" ? interrupted : null,
+    stale: doc?.["stale"] === true,
+  };
+}
+
+// Run the fixed host helper with fixed argv and parse the single
+// JSON object it prints. Any failure — spawn error, non-zero exit,
+// unparseable output — throws; callers fail closed.
+async function runBootstrapHelper(
+  args: string[],
+): Promise<Record<string, unknown>> {
+  const { stdout } = await execFileAsync(
+    "python3",
+    [BOOTSTRAP_HELPER, ...args],
+    { timeout: 8000, maxBuffer: 64 * 1024 },
+  );
+  const line =
+    stdout
+      .trim()
+      .split("\n")
+      .filter((l) => l.trim())
+      .pop() ?? "";
+  const parsed: unknown = JSON.parse(line);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("bootstrap helper returned a non-object result");
+  }
+  return parsed as Record<string, unknown>;
+}
+
+// Supervisor identification: the pid recorded in supervisor.pid is
+// alive AND its /proc cmdline is the fixed supervisor script. A dead
+// pid, a reused pid running anything else, or a missing/unreadable
+// pid file all read as NOT valid — an engine answering without this
+// supervisor is never "ready" (Bug 3).
+async function checkSupervisorValid(): Promise<boolean> {
+  try {
+    const raw = await readFile(BOOTSTRAP_SUPERVISOR_PID_FILE, "utf8");
+    const pid = Number(raw.trim());
+    if (!Number.isInteger(pid) || pid <= 0) return false;
+    const cmdline = await readFile(`/proc/${pid}/cmdline`, "utf8");
+    return cmdline.includes("supervise-native.sh");
+  } catch {
+    return false;
+  }
+}
+
+// One GET over the fixed engine socket; resolves {status, body} or
+// null on any failure (missing socket, refusal, timeout). 3 s cap.
+function socketGet(
+  path: string,
+  cookie: string | null,
+): Promise<{ status: number; body: string } | null> {
+  return new Promise<{ status: number; body: string } | null>((resolve) => {
+    let settled = false;
+    const done = (v: { status: number; body: string } | null) => {
+      if (!settled) {
+        settled = true;
+        resolve(v);
+      }
+    };
+    try {
+      const headers: Record<string, string> = { Host: "127.0.0.1" };
+      if (cookie) headers["Cookie"] = cookie;
+      const req = httpRequest(
+        {
+          socketPath: BOOTSTRAP_SOCKET_PATH,
+          path,
+          method: "GET",
+          headers,
+          timeout: 3000,
+        },
+        (res) => {
+          const chunks: Buffer[] = [];
+          let total = 0;
+          res.on("data", (chunk: Buffer) => {
+            total += chunk.length;
+            if (total <= 64 * 1024) chunks.push(chunk);
+          });
+          res.on("end", () =>
+            done({
+              status: res.statusCode ?? 0,
+              body: Buffer.concat(chunks).toString("utf8"),
+            }),
+          );
+          res.on("error", () => done(null));
+        },
+      );
+      req.on("timeout", () => {
+        req.destroy();
+        done(null);
+      });
+      req.on("error", () => done(null));
+      req.end();
+    } catch {
+      done(null);
+    }
+  });
+}
+
+// The native session cookie from the fixed host cookie jar (Netscape
+// format), as a Cookie header value. Used ONLY as the header on the
+// identification probe below — never returned or logged. Null when
+// the jar or the session cookie is absent.
+async function readNativeSessionCookie(): Promise<string | null> {
+  let jar: string;
+  try {
+    jar = await readFile(BOOTSTRAP_COOKIE_FILE, "utf8");
+  } catch {
+    return null;
+  }
+  for (const rawLine of jar.split("\n")) {
+    const line = rawLine.startsWith("#HttpOnly_")
+      ? rawLine.slice("#HttpOnly_".length)
+      : rawLine;
+    if (!line || line.startsWith("#")) continue;
+    const fields = line.split("\t");
+    if (fields.length < 7) continue;
+    const [domain, , , , , name, ...valueParts] = fields;
+    if (
+      (domain === "127.0.0.1" || domain === ".127.0.0.1") &&
+      name === "session"
+    ) {
+      const value = valueParts.join("\t").trim();
+      return value ? `session=${value}` : null;
+    }
+  }
+  return null;
+}
+
+// Engine identification (Bug 3): the thing answering the socket is
+// THE native engine only when ALL of these hold — GET /ping returns
+// 200 with "pong" in the body, GET /api/status WITH the host cookie
+// jar returns 200, and the same request WITHOUT cookies returns 401.
+// Any HTTP 200 alone (an anonymous 200, a login page, another
+// service on the socket) is NOT identification.
+async function checkEngineIdentified(): Promise<{
+  engineUp: boolean;
+  identified: boolean;
+}> {
+  const cookie = await readNativeSessionCookie();
+  const [ping, authed, anon] = await Promise.all([
+    socketGet("/ping", null),
+    cookie
+      ? socketGet("/api/status", cookie)
+      : Promise.resolve<{ status: number; body: string } | null>(null),
+    socketGet("/api/status", null),
+  ]);
+  const engineUp =
+    ping !== null && ping.status === 200 && ping.body.includes("pong");
+  const identified =
+    engineUp && authed?.status === 200 && anon?.status === 401;
+  return { engineUp, identified };
+}
+
+// ---- (3) contracts (inside PrivilegedContracts) ----
+  // Fase 4 cold-bootstrap read op: runs the fixed host helper's
+  // `read` (the flock-serialized state document; a starting doc
+  // older than 600 s reads back as blocked/bootstrap_timeout with
+  // stale:true) PLUS the host identification checks — supervisor
+  // pid alive with the supervisor script in its /proc cmdline, and
+  // the engine identification probes (socket ping "pong", /api/status
+  // 200 with the host cookie jar, 401 without). No arguments, no
+  // free paths. The document fields come from the helper verbatim
+  // (null when it produced no document).
+  bootstrapStateGet: {
+    timeoutMs: 15000,
+    request: z.object({}),
+    response: z.object({
+      state: z.string().nullable(),
+      reason: z.string().nullable(),
+      source: z.string().nullable(),
+      claim_id: z.string().nullable(),
+      claimed_at: z.string().nullable(),
+      started_at: z.string().nullable(),
+      finished_at: z.string().nullable(),
+      interrupted_jobs: z.number().nullable(),
+      stale: z.boolean(),
+      supervisor_valid: z.boolean(),
+      engine_identified: z.boolean(),
+      engine_up: z.boolean(),
+    }),
+  },
+  // Fase 4 cold-bootstrap claim op: runs the fixed host helper's
+  // `claim` with the source fixed to this Space host-side — no
+  // arguments cross the boundary. The helper performs the whole
+  // read-check-write under its one OS flock: a fresh starting claim
+  // from EITHER Space coalesces (result "coalesced", the existing
+  // claim_id); otherwise a new claim is minted with a unique
+  // claim_id UUID (result "claimed"). There is no tmp+rename +
+  // re-read race in this adapter anymore: the flock IS the
+  // single-flight.
+  bootstrapStateClaim: {
+    timeoutMs: 10000,
+    request: z.object({}),
+    response: z.object({
+      result: z.enum(["claimed", "coalesced", "error"]),
+      claim_id: z.string().nullable(),
+      state: z.string(),
+      source: z.string().nullable(),
+      reason: z.string().nullable(),
+    }),
+  },
+  // Fase 4 cold-bootstrap mark-blocked op: after a failed agent-task
+  // dispatch, the claim owner records the terminal blocked state via
+  // the helper's `mark_blocked`. The only argument is the claim_id;
+  // the reason dispatch_failed is fixed host-side. The helper
+  // applies the write ONLY when the claim_id still matches the
+  // current claim (result "marked_blocked"); a stale claim_id — a
+  // newer recovery owns the slot — is rejected ("stale_claim") and
+  // never overwritten.
+  bootstrapStateMarkBlocked: {
+    timeoutMs: 10000,
+    request: z.object({
+      claim_id: z.string().uuid(),
+    }),
+    response: z.object({
+      result: z.enum(["marked_blocked", "stale_claim", "error"]),
+    }),
+  },
+});
+
+// ---- (4) handlers (inside PrivilegedHandlers) ----
+  async bootstrapStateGet() {
+    // Helper read (flock-serialized; stale starting already mapped
+    // to blocked/bootstrap_timeout host-side) + the identification
+    // checks, in parallel. A helper failure yields a null document:
+    // the caller's semantics then fail closed on the live checks.
+    let doc: Record<string, unknown> | null = null;
+    try {
+      doc = await runBootstrapHelper(["read"]);
+    } catch {
+      doc = null;
+    }
+    const [supervisorValid, engine] = await Promise.all([
+      checkSupervisorValid(),
+      checkEngineIdentified(),
+    ]);
+    return {
+      ...bootstrapDocFields(doc),
+      supervisor_valid: supervisorValid,
+      engine_identified: engine.identified,
+      engine_up: engine.engineUp,
+    };
+  },
+  async bootstrapStateClaim() {
+    // The helper's flock-serialized claim: exactly one claimant
+    // across both Spaces and any number of processes; everyone else
+    // coalesces onto the same claim_id. No state file is touched
+    // from this adapter directly.
+    try {
+      const out = await runBootstrapHelper(["claim", BOOTSTRAP_SOURCE]);
+      const raw = bootstrapStr(out, "result");
+      let result: "claimed" | "coalesced" | "error" = "error";
+      if (raw === "claimed" || raw === "coalesced") result = raw;
+      return {
+        result,
+        claim_id: bootstrapStr(out, "claim_id"),
+        state: bootstrapStr(out, "state") ?? "starting",
+        source: bootstrapStr(out, "source"),
+        reason: bootstrapStr(out, "reason"),
+      };
+    } catch {
+      return {
+        result: "error" as const,
+        claim_id: null,
+        state: "starting",
+        source: null,
+        reason: "claim_helper_failed",
+      };
+    }
+  },
+  async bootstrapStateMarkBlocked({ claim_id }) {
+    // Reason fixed host-side: the only mark this adapter ever makes
+    // is a failed agent-task dispatch. The helper applies it only
+    // to the matching claim; a stale claim_id changes nothing.
+    try {
+      const out = await runBootstrapHelper([
+        "mark_blocked",
+        claim_id,
+        "dispatch_failed",
+      ]);
+      const raw = bootstrapStr(out, "result");
+      let result: "marked_blocked" | "stale_claim" | "error" = "error";
+      if (raw === "marked_blocked" || raw === "stale_claim") result = raw;
+      return { result };
+    } catch {
+      return { result: "error" as const };
+    }
+  },
+});

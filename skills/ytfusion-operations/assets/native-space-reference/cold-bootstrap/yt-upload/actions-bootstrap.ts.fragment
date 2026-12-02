@@ -1,0 +1,263 @@
+// FRAGMENT — server/src/actions.ts (bootstrap-related sections only)
+// Fase 4 cold-bootstrap patch (3-bug fix), YT Upload Space adapter.
+// Instance paths scrubbed to <STATE_DIR>. Excerpted sections, in file
+// order: (1) the cold-bootstrap orchestration (fixed message template
+// whose ONLY substituted value is the server-generated claim_id,
+// audit-only agent report, runColdBootstrap), (2) the cold branch of
+// the nativeYtUploadCall handler, (3) getbootstrapstate (Bug-3
+// semantics) and reportbootstrapstate (audit only).
+
+// ---------- Fase 4 cold bootstrap (agent-task recovery) ----------
+//
+// When the native engine is cold (supervisor absent), the connector
+// answers 503 engine_starting and nativeYtUploadCall orchestrates
+// recovery from here — the action layer is the only layer with
+// ctx.agent.spawnTask (the SDK's official background Space task; it
+// is part of the base Ctx and needs no capability declaration —
+// requesthandoff already dispatches through it in production).
+// The claim on the shared bootstrap state happens host-side through
+// the fixed bootstrapStateClaim privileged op, which runs the host
+// helper bootstrap-claim.py: its one OS flock serializes the claim
+// across processes and Spaces, and the claim carries a unique
+// claim_id UUID minted host-side. A coalesced claim dispatches
+// nothing; the claim winner dispatches exactly one task with the
+// FIXED message template below — the ONLY substituted value is the
+// server-generated claim_id; no request-derived data ever enters
+// it, and it names no command, path, or grant beyond the one fixed
+// bootstrap script + this Space's report action.
+
+const BOOTSTRAP_SCRIPT_PATH =
+  "<STATE_DIR>/bootstrap-native.sh";
+
+function bootstrapFixedMessage(claimId: string): string {
+  return [
+    "Cold-bootstrap the native YtFusion engine for the YT Upload Space (slug \"yt-upload\"). The engine's supervisor is absent and the Space connector reported the engine cold; this task is the recovery path, run from your agent execution context.",
+    `Run ONLY this one fixed command, exactly once: ${BOOTSTRAP_SCRIPT_PATH} yt-upload ${claimId}`,
+    `The script is fixed and idempotent: it refuses a second engine, inspects active native jobs read-only before handover, and publishes its outcome to the shared bootstrap state file under this claim. Take the script's FINAL JSON line: it carries {state, reason}. Then call the YT Upload Space's reportbootstrapstate action with {claim_id: "${claimId}", state, reason} taken from that line (state is "ready" or "blocked"; keep reason to 200 characters). If the script fails to run or prints no JSON line, call reportbootstrapstate with {claim_id: "${claimId}", state: "blocked", reason: "bootstrap_script_failed"}.`,
+    "Do nothing else. Explicitly forbidden: any other command; any Google call; Drive join or rejoin; identity initialization; OAuth or re-authentication; creating, changing, or deleting any job or queue entry; uploads; cleanup. Do not inspect or repair anything beyond the one script run and the one reportbootstrapstate call.",
+  ].join("\n");
+}
+
+const ENGINE_BLOCKED_BODY = JSON.stringify({
+  success: false,
+  error: "native engine blocked",
+  engine_blocked: true,
+  reason: "dispatch_failed",
+});
+
+function isEngineStartingBody(body: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    return (
+      parsed !== null &&
+      typeof parsed === "object" &&
+      (parsed as { engine_starting?: unknown }).engine_starting === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+// The agent's terminal report is AUDIT ONLY: it is stored with its
+// claim_id and surfaced by getbootstrapstate as a separate field; it
+// never overrides the live host state (a live blocked stays blocked
+// even when a stored report says ready).
+type BootstrapReport = {
+  claim_id: string;
+  state: "ready" | "blocked";
+  reason: string;
+  reported_at: string;
+};
+
+async function storedBootstrapReport(ctx: Ctx): Promise<BootstrapReport | null> {
+  const rec = asRecord(parseJson(await getMeta(ctx, "bootstrap_last_report")));
+  if (!rec) return null;
+  if (rec.state !== "ready" && rec.state !== "blocked") return null;
+  if (
+    typeof rec.claim_id !== "string" ||
+    typeof rec.reason !== "string" ||
+    typeof rec.reported_at !== "string"
+  ) {
+    return null;
+  }
+  return {
+    claim_id: rec.claim_id,
+    state: rec.state,
+    reason: rec.reason,
+    reported_at: rec.reported_at,
+  };
+}
+
+// The cold-bootstrap orchestration for one connector call that came
+// back engine_starting. Returns "starting" when a bootstrap is in
+// flight (the claim coalesced onto either Space's in-flight claim,
+// or this call just dispatched) and "blocked" only when THIS call
+// won the claim and its dispatch failed (the claim is then
+// terminally marked blocked host-side, scoped to its claim_id).
+// Any infrastructure failure inside the orchestration itself fails
+// soft to "starting": the caller keeps the engine_starting answer
+// and getbootstrapstate fails closed on the live checks.
+async function runColdBootstrap(ctx: Ctx): Promise<"starting" | "blocked"> {
+  let claimId: string | null = null;
+  try {
+    const claim = await ctx.executePrivileged(
+      PrivilegedContracts.bootstrapStateClaim,
+      {},
+    );
+    // Coalesced: a bootstrap is already claimed (either Space) —
+    // no dispatch from this call. Error: fail soft the same way.
+    if (claim.result !== "claimed" || !claim.claim_id) return "starting";
+    claimId = claim.claim_id;
+  } catch {
+    return "starting";
+  }
+  let dispatched = false;
+  try {
+    const res = await ctx.agent.spawnTask(bootstrapFixedMessage(claimId), {
+      dedupeKey: "native-cold-bootstrap",
+      expectsAction: "reportbootstrapstate",
+    });
+    dispatched = res.ok;
+  } catch {
+    dispatched = false;
+  }
+  if (dispatched) return "starting";
+  try {
+    await ctx.executePrivileged(PrivilegedContracts.bootstrapStateMarkBlocked, {
+      claim_id: claimId,
+    });
+  } catch {
+    // The blocked write is best-effort: the response below is still
+    // engine_blocked, and the stale claim expires on its own.
+  }
+  return "blocked";
+}
+
+// ---- (2) nativeYtUploadCall handler, cold branch ----
+
+      // Fase 4 cold path: only a connection-level cold answer takes
+      // it. A healthy/native answer returns untouched — zero state
+      // reads, zero dispatch.
+      if (result.status === 503 && isEngineStartingBody(result.body)) {
+        const outcome = await runColdBootstrap(ctx);
+        if (outcome === "blocked") {
+          return {
+            operation: args.operation,
+            status: 503,
+            body: ENGINE_BLOCKED_BODY,
+          };
+        }
+      }
+      return {
+        operation: args.operation,
+        status: result.status,
+        body: result.body,
+      };
+    },
+  }),
+
+// ---- (3) getbootstrapstate + reportbootstrapstate ----
+
+  getbootstrapstate: defineAction({
+    description:
+      "Fase 4 cold-bootstrap status read: wraps the fixed privileged bootstrapStateGet op (the host helper's flock-serialized read of the shared bootstrap state PLUS the host identification checks: supervisor pid/cmdline valid, engine identified by socket ping \"pong\" + /api/status 200 with the host cookie jar and 401 without) and merges the last agent report stored by reportbootstrapstate as a separate AUDIT field. Semantics: a state document that says blocked wins outright (\"blocked\", its reason) EVEN IF the engine answers; otherwise \"ready\" requires supervisor_valid AND engine_identified (reason is the document's own when it says ready, else \"already_running\"); otherwise a starting document reads \"starting\"; anything else is terminally \"blocked\" with reason \"engine_not_identified\" — never starting forever. The stored agent report never overrides a live blocked. Read-only; never dispatches anything.",
+    privileged: [PrivilegedContracts.bootstrapStateGet],
+    request: z.object({}),
+    response: z.object({
+      state: z.enum(["ready", "starting", "blocked", "idle"]),
+      reason: z.string().nullable(),
+      updated_at: z.string().nullable(),
+      engine_up: z.boolean(),
+      supervisor_valid: z.boolean(),
+      engine_identified: z.boolean(),
+      report: z
+        .object({
+          claim_id: z.string(),
+          state: z.enum(["ready", "blocked"]),
+          reason: z.string(),
+          reported_at: z.string(),
+        })
+        .nullable(),
+    }),
+    async handler(ctx): Promise<{
+      state: "ready" | "starting" | "blocked" | "idle";
+      reason: string | null;
+      updated_at: string | null;
+      engine_up: boolean;
+      supervisor_valid: boolean;
+      engine_identified: boolean;
+      report: BootstrapReport | null;
+    }> {
+      const report = await storedBootstrapReport(ctx);
+      let result: PrivilegedResponse<
+        typeof PrivilegedContracts.bootstrapStateGet
+      >;
+      try {
+        result = await ctx.executePrivileged(
+          PrivilegedContracts.bootstrapStateGet,
+          {},
+        );
+      } catch (err) {
+        throw new Error(
+          `getbootstrapstate: the bootstrap state connector is not available in this runtime: ${
+            err instanceof Error
+              ? (err.message.split("\n")[0] ?? "unknown error")
+              : "unknown error"
+          }`,
+        );
+      }
+      // Bug-3 semantics: a live blocked document wins even over an
+      // answering engine; "ready" is earned only by an IDENTIFIED
+      // native process under a VALID supervisor; a starting document
+      // is the only non-terminal waiting state; everything else
+      // fails closed as blocked/engine_not_identified.
+      let state: "ready" | "starting" | "blocked" | "idle";
+      let reason: string | null;
+      if (result.state === "blocked") {
+        state = "blocked";
+        reason = result.reason;
+      } else if (result.supervisor_valid && result.engine_identified) {
+        state = "ready";
+        reason =
+          result.state === "ready" ? result.reason : "already_running";
+      } else if (result.state === "starting") {
+        state = "starting";
+        reason = result.reason;
+      } else {
+        state = "blocked";
+        reason = "engine_not_identified";
+      }
+      return {
+        state,
+        reason,
+        updated_at:
+          result.finished_at ?? result.claimed_at ?? result.started_at,
+        engine_up: result.engine_up,
+        supervisor_valid: result.supervisor_valid,
+        engine_identified: result.engine_identified,
+        report,
+      };
+    },
+  }),
+
+  reportbootstrapstate: defineAction({
+    description:
+      "Agent-facing terminal report for the Fase 4 cold bootstrap: the dispatched bootstrap agent calls this once with the {claim_id, state, reason} from the fixed bootstrap script's final JSON line (claim_id is the claim's UUID; state ready or blocked; reason capped at 200 characters). Stored with its timestamp as the Space's bootstrap_last_report meta (UI-preferences-style key/value only — no other store changes). AUDIT ONLY: the report is surfaced by getbootstrapstate as a separate field and never overrides the live host state — recording a report changes no job, queue, or engine state by itself.",
+    request: z.object({
+      claim_id: z.string().uuid(),
+      state: z.enum(["ready", "blocked"]),
+      reason: z.string().max(200),
+    }),
+    response: z.object({ stored: z.literal(true) }),
+    async handler(ctx, args): Promise<{ stored: true }> {
+      const report: BootstrapReport = {
+        claim_id: args.claim_id,
+        state: args.state,
+        reason: args.reason,
+        reported_at: new Date().toISOString(),
+      };
+      await setMeta(ctx, "bootstrap_last_report", JSON.stringify(report));
+      ctx.invalidateQueries();
+      return { stored: true };
+    },
+  }),

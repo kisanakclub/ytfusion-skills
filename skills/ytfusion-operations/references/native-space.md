@@ -68,6 +68,18 @@ device's journal. Ordinary Mac/VPS identity remains physical. This option does
 not provide service uptime: verify supported startup/reconnection and persistent
 disk separately before promising unattended scheduling.
 
+If this runtime needs an agent execution context to start its native service,
+use its documented agent-task API for cold recovery only. The deployed Muse
+runtime supports `ctx.agent.spawnTask` for this purpose: one fixed bootstrap
+task per installation, coalesced across Spaces using shared host state. Normal
+healthy controls still call native directly without AI. Keep command, paths,
+message and allowed startup scope in reviewed host code, never browser input.
+An accepted task is not Ready: require the identified engine, valid supervisor
+and authenticated native read. Inspect native jobs read-only before startup;
+missing/unknown inspection blocks instead of assuming idle. Never replay an
+upload or other mutation automatically after recovery. A Space interaction can
+wake this path; it does not run while the VM sleeps or promise 24/7 uptime.
+
 A December 2026 instance proved a private Unix domain socket connection:
 Uvicorn `--uds` and privileged Node `http.request({socketPath, path, ...})`, with
 an owner-only directory (0700), socket (0600) and normal native session auth.
