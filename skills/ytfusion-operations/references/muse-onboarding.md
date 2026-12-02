@@ -241,6 +241,21 @@ scopes, not just whether an API accepts a request. The pilot did not establish a
 supported device-flow deployment; do not install a TV client as the default for
 every server or promise full Analytics/revenue access through it.
 
+**Field reference — VM OAuth experiment, December 2026.** Muse's run log
+identified two instance-local scripts, `channel_begin.py` and
+`channel_complete.py`. The VM initiated Desktop OAuth and Chrome on the Mac
+handled consent. The Mac had no loopback receiver. The experiment consumed
+four authorization attempts, including an exchange timeout and a certificate
+validation failure during identity lookup. On the fourth attempt the native
+`commit_channel` function registered the grant. This account of the scripts
+comes from the operator's audit; their source was not reviewed for this guide.
+
+For a resumed installation with a callback error in its history, check the
+native registry before starting another login. In this experiment the VM
+subsequently returned the assigned UC ID from `channels.list(mine=true)` and
+the deployed Analytics Space completed a native Refresh. Those checks establish
+that the saved connection works. For a fresh installation use steps 1–3 above.
+
 Keep original client downloads when creating them: a later download may not
 recover the same secret. Use supported private file/credential transfer with
 owner-only permissions. Match client/project/channel before and after transfer;
