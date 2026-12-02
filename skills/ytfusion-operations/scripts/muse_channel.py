@@ -11,16 +11,20 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 
+class ConnectionCheckError(ValueError):
+    """Contains only safe, locally defined diagnostic messages."""
+
+
 def callback_code(url, redirect, state):
     received = urlsplit(url)
     expected = urlsplit(redirect)
     if (received.scheme, received.netloc, received.path) != (expected.scheme, expected.netloc, expected.path):
-        raise ValueError("Callback address mismatch")
+        raise ConnectionCheckError("Callback address mismatch")
     params = parse_qs(received.query)
     if ('error' in params or len(params.get('state', [])) != 1
             or not hmac.compare_digest(params['state'][0], state)
             or len(params.get('code', [])) != 1):
-        raise ValueError("Consent declined or callback mismatch")
+        raise ConnectionCheckError("Consent declined or callback mismatch")
     return params['code'][0]
 
 
@@ -64,25 +68,25 @@ def connect(args):
     parts = urlsplit(args.redirect)
     if (parts.scheme != 'http' or parts.hostname != '127.0.0.1' or not parts.port
             or args.redirect != f'http://127.0.0.1:{parts.port}/callback'):
-        raise ValueError("Use the receiver's loopback address")
+        raise ConnectionCheckError("Use the receiver's loopback address")
     if (native.sanitize_channel_name(args.channel) != args.channel
             or (Path(native.CHANNELS_DIR) / args.channel).exists()):
-        raise ValueError("Use a new valid channel key")
+        raise ConnectionCheckError("Use a new valid channel key")
     config = native.GoogleClientStore(native.PROJECT_ROOT).resolve('localhost', args.project_key)
     if config.get('installed', {}).get('project_id') != args.project:
-        raise ValueError("Desktop client project mismatch")
+        raise ConnectionCheckError("Desktop client project mismatch")
     scopes = native.channel_auth_scopes(native.SCOPES, None, args.earnings)
     flow = Flow.from_client_config(config, scopes=scopes, redirect_uri=args.redirect,
                                    autogenerate_code_verifier=True)
     url, state = flow.authorization_url(access_type='offline', prompt='consent')
     print(url, flush=True)
     if not sys.stdin.isatty():
-        raise ValueError("Private interactive terminal required")
+        raise ConnectionCheckError("Private interactive terminal required")
     response = getpass.getpass('Callback URL from private receiver file: ')
     flow.fetch_token(code=callback_code(response, args.redirect, state), timeout=45)
     creds = flow.credentials
     if not creds.refresh_token or not set(scopes) <= set(native.granted_scopes(creds) or ()):
-        raise ValueError("Incomplete grant")
+        raise ConnectionCheckError("Incomplete grant")
     with AuthorizedSession(creds) as session:
         def get(url, params=None):
             result = session.get(url, params=params, timeout=30)
@@ -91,9 +95,13 @@ def connect(args):
         email = get('https://www.googleapis.com/oauth2/v2/userinfo')['email']
         channels = get('https://www.googleapis.com/youtube/v3/channels',
                        {'part': 'snippet', 'mine': 'true'})['items']
-    if (email.casefold() != args.email.casefold() or len(channels) != 1
-            or channels[0]['id'] != args.channel_id):
-        raise ValueError("Assigned Google identity or YouTube channel mismatch")
+    if len(channels) != 1:
+        raise ConnectionCheckError("Expected exactly one authenticated channel")
+    if channels[0]['id'] != args.channel_id:
+        raise ConnectionCheckError("Authenticated channel ID differs from assigned channel")
+    brand_alias = email.casefold().endswith('@pages.plusgoogle.com')
+    if email.casefold() != args.email.casefold() and not (args.allow_brand_alias and brand_alias):
+        raise ConnectionCheckError("Google email differs from assignment; verify Brand Account selection")
     native.commit_channel(native.CHANNELS_DIR, args.channel, config, creds,
                           dict(gcp_email=email, youtube_channel=channels[0]['snippet']['title'],
                                project_id=args.project), native.initialize_channel_folders,
@@ -114,9 +122,13 @@ if __name__ == '__main__':
     for name in ('project', 'channel', 'channel-id', 'email', 'redirect'):
         vm.add_argument('--' + name, required=True)
     vm.add_argument('--project-key', default='')
+    vm.add_argument('--allow-brand-alias', action='store_true',
+                    help='Accept a Brand Account alias after exact assigned channel ID verification')
     vm.add_argument('--earnings', action='store_true')
     args = parser.parse_args()
     try:
         receive(args.path) if args.action == 'receive' else connect(args)
+    except ConnectionCheckError as exc:
+        sys.exit(str(exc))
     except Exception as exc:
         sys.exit(f'Connection stopped ({type(exc).__name__}). Check registry before retry.')
