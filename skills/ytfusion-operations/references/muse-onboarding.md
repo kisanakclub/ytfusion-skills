@@ -355,6 +355,16 @@ expandable channel summaries, draft/accepted/completed sections, Inbox selection
 footer and Original/Extended source settings must not be replaced by a new card
 system. Review expiry and technical IDs belong in detail, not the main upload stage.
 
+Reopen each deployed Space from the Library for visual acceptance. Compare the
+viewer canvas, heading, tabs and table against the matching native theme and
+viewport. Check the background outside cards too. For Analytics, observe initial
+snapshot loading and the settled channel/timestamp before pressing Refresh.
+Reserve the first-refresh prompt for a confirmed empty snapshot. For a server
+upload assignment, verify Server (VPS) on first open and reopen. A disconnected
+Drive should show an unavailable Inbox; show zero totals only after a successful
+read of an empty workspace. Record the observed result for each Space separately.
+These checks can run before any credential transfer.
+
 Full channel-stats-style setup includes Statistics and the read-only Publishing
 overview, English labels by default, filters, charts, available earnings/RPM,
 Privacy, separate refresh timestamps and the user's chosen Analytics chat.
