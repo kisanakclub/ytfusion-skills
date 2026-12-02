@@ -215,7 +215,10 @@ Enabling an API, installing client JSON and granting account access are separate
 ### Join an existing Drive workspace on a fresh VM
 
 Check for pending jobs before import. For an authorized Mac connection backup,
-match the Mac account and workspace first. Use the native connection export
+match the Mac account and workspace first. If device control cannot open the Mac
+app, ask the owner once for the displayed Drive email and workspace. Never infer
+either from the Chrome profile. Verify the identity again after import.
+Use the native connection export
 and import. When using an attachment to cross devices, encrypt the export for
 a one-time recipient key created on the destination VM. Verify the selected
 attachment and ciphertext checksum, decrypt privately on the VM, and remove
@@ -226,7 +229,10 @@ When native Drive uses rclone, ensure the service can find a verified binary
 after runtime replacement. On Muse hosts with ephemeral system packages and
 persistent home, install it in a persistent executable location visible to the
 service. If the binary disappears, restore it and check the saved connection
-before requesting another login. Join the assigned existing workspace through
+before requesting another login. After an observed runtime replacement, check
+the native supervisor through the deployed Space, recover using the existing
+cold-bootstrap procedure and repeat the bounded read. Preserve the active job
+guards during recovery. Join the assigned existing workspace through
 native registration. Confirm account, root and registration, then click Sync
 status in the deployed Server Space and wait for completion. Compare package
 and queue counts and a representative row with the same synced workspace.
