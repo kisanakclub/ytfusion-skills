@@ -244,6 +244,9 @@ Inspect differing review counts separately before changing any package status.
    working grant for the intended project, channel and scopes. An authorized
    private import of an existing matching client/token pair can also skip login.
 2. For a new Muse channel use the maintained [Muse channel helper](../scripts/muse_channel.py).
+   Resolve the assigned public handle to its UC ID before consent. Use a fresh
+   local channel key, the assigned browser profile and the installed Desktop client
+   for this assignment. Read these values per instance.
    It follows Ajo's VM-side authorization and native registration with a real
    loopback receiver. On the device running the assigned browser, run
    `python3 muse_channel.py receive PRIVATE_NEW_FILE` inside a private directory.
@@ -252,13 +255,24 @@ Inspect differing review counts separately before changing any package status.
    `PYTHONPATH=src venv/bin/python /path/to/muse_channel.py connect --redirect REDIRECT --project PROJECT_ID --channel LOCAL_KEY --channel-id UC_ID --email AUTH_EMAIL`.
    Supply the installed client key with `--project-key` if required and
    `--earnings` for monetary access. Open the authorization link in the assigned
-   browser profile. When the receiver succeeds, deliver the file contents directly
+   browser profile and select the assigned channel in the Google channel chooser,
+   including when one Gmail manages several channels. For an assigned Brand
+   Account, use --allow-brand-alias with helper revision b94a111 or later. This
+   accepts a Google Brand alias only after exactly one authenticated channel
+   matches the expected UC ID. Keep exact email matching for ordinary accounts.
+   When the receiver succeeds, deliver the file contents directly
    into the requesting terminal's hidden input through an authorized private
    handoff. Never put the callback in chat or command arguments. Remove the
    receiver file when consumed or expired. The VM verifies state, project,
    scopes, email and UC ID before native registration. Reopen the channel in
-   the deployed Space and verify its identity. This maintained implementation
-   still needs a fresh-grant acceptance run.
+   native registry using its saved grant and verify channels.list(mine=true)
+   returns the expected ID. When adding a second channel, verify the original
+   channel separately. Check the backup result and report Space visibility
+   separately if tested. The Cleo second-channel run verified this native flow
+   on 3 December 2026, including monetary access and the existing channel.
+   For app_blocked on a previous callback tab, bring an ordinary tab in the
+   assigned profile forward before resuming. If the receiver expired, start a
+   fresh session. Diagnose the reported validation failure before another login.
 4. If the browser-side receiver or private handoff is unavailable, use the pilot
    fallback: native Mac Channel Manager → Add Channel → Google login → Local
    device, then privately transfer the matching connection to the VM.
