@@ -21,7 +21,7 @@ the matching portions of these files when available:
 Follow the form fields, selected method, project selector, status checks, and
 callback handling actually offered by this installation. Read only the relevant
 handlers, not the entire application. Use native UI or inspected authenticated
-APIs; do not invent a shell OAuth utility or manually construct credential files.
+APIs or the maintained Muse channel helper linked from onboarding; do not invent a shell OAuth utility or manually construct credential files.
 
 Inspect existing channels and Drive status first. Ask together for unresolved
 account/channel choices and Drive source, then prepare every step that does not

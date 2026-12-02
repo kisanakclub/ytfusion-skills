@@ -11,7 +11,13 @@ Do not replace the native engine with a generated uploader or separate queue.
 This procedure is available in the skill package before the private app can be
 cloned. Do not send the user to an inaccessible app document to resolve access.
 Inspect existing assigned credentials without printing them. Keep working access.
-Otherwise check host-supported HTTPS and SSH transport with bounded, credential-
+On a fresh Muse where the owner selects the Ajo-tested GitHub CLI route, run
+`gh auth login --hostname github.com --git-protocol https --web` on the VM;
+the owner completes GitHub authorization. Inspect requested scopes and storage
+first. Ajo approved repo, read:org and gist plus storage without a keyring.
+Obtain the new owner’s decision for that scope/storage. Run `gh auth setup-git`
+and verify repository reads below. This route needs no Mac-to-VM SSH key.
+For other route selections check host-supported HTTPS and SSH transport with bounded, credential-
 free probes before generating a deploy key or starting authorization. An HTTPS
 connection to port 443 does not prove SSH on port 443; transport success alone
 does not prove repository permission. Preserve host proxy and TLS protections.

@@ -1,0 +1,122 @@
+"""Desktop OAuth on the assigned VM with a loopback receiver on the browser device."""
+import argparse
+import asyncio
+import getpass
+import hmac
+import os
+from pathlib import Path
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+
+def callback_code(url, redirect, state):
+    received = urlsplit(url)
+    expected = urlsplit(redirect)
+    if (received.scheme, received.netloc, received.path) != (expected.scheme, expected.netloc, expected.path):
+        raise ValueError("Callback address mismatch")
+    params = parse_qs(received.query)
+    if ('error' in params or len(params.get('state', [])) != 1
+            or not hmac.compare_digest(params['state'][0], state)
+            or len(params.get('code', [])) != 1):
+        raise ValueError("Consent declined or callback mismatch")
+    return params['code'][0]
+
+
+def receive(path):
+    # Exclusive creation protects an earlier handoff. No HTTP request logging.
+    with path.open('x') as output:
+        class Receiver(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                parts = urlsplit(self.path)
+                if (parts.path != '/callback' or parts.netloc or parts.scheme
+                        or not {'code', 'state'} <= parse_qs(parts.query).keys()):
+                    self.send_error(400)
+                    return
+                output.write(redirect + '?' + parts.query)
+                output.flush()
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'Callback received. You may close this tab.')
+                self.server.done = True
+
+        with HTTPServer(('127.0.0.1', 0), Receiver) as server:
+            redirect = f'http://127.0.0.1:{server.server_port}/callback'
+            print(redirect, flush=True)
+            server.done = False
+            server.timeout = 1
+            deadline = time.monotonic() + 600
+            while not server.done and time.monotonic() < deadline:
+                server.handle_request()
+            if not server.done:
+                raise TimeoutError("Consent session expired")
+
+
+def connect(args):
+    from google_auth_oauthlib.flow import Flow
+    from google.auth.transport.requests import AuthorizedSession
+    import app as native
+
+    parts = urlsplit(args.redirect)
+    if (parts.scheme != 'http' or parts.hostname != '127.0.0.1' or not parts.port
+            or args.redirect != f'http://127.0.0.1:{parts.port}/callback'):
+        raise ValueError("Use the receiver's loopback address")
+    if (native.sanitize_channel_name(args.channel) != args.channel
+            or (Path(native.CHANNELS_DIR) / args.channel).exists()):
+        raise ValueError("Use a new valid channel key")
+    config = native.GoogleClientStore(native.PROJECT_ROOT).resolve('localhost', args.project_key)
+    if config.get('installed', {}).get('project_id') != args.project:
+        raise ValueError("Desktop client project mismatch")
+    scopes = native.channel_auth_scopes(native.SCOPES, None, args.earnings)
+    flow = Flow.from_client_config(config, scopes=scopes, redirect_uri=args.redirect,
+                                   autogenerate_code_verifier=True)
+    url, state = flow.authorization_url(access_type='offline', prompt='consent')
+    print(url, flush=True)
+    if not sys.stdin.isatty():
+        raise ValueError("Private interactive terminal required")
+    response = getpass.getpass('Callback URL from private receiver file: ')
+    flow.fetch_token(code=callback_code(response, args.redirect, state), timeout=45)
+    creds = flow.credentials
+    if not creds.refresh_token or not set(scopes) <= set(native.granted_scopes(creds) or ()):
+        raise ValueError("Incomplete grant")
+    with AuthorizedSession(creds) as session:
+        def get(url, params=None):
+            result = session.get(url, params=params, timeout=30)
+            result.raise_for_status()
+            return result.json()
+        email = get('https://www.googleapis.com/oauth2/v2/userinfo')['email']
+        channels = get('https://www.googleapis.com/youtube/v3/channels',
+                       {'part': 'snippet', 'mine': 'true'})['items']
+    if (email.casefold() != args.email.casefold() or len(channels) != 1
+            or channels[0]['id'] != args.channel_id):
+        raise ValueError("Assigned Google identity or YouTube channel mismatch")
+    native.commit_channel(native.CHANNELS_DIR, args.channel, config, creds,
+                          dict(gcp_email=email, youtube_channel=channels[0]['snippet']['title'],
+                               project_id=args.project), native.initialize_channel_folders,
+                          Path(native.USER_DATA_DIR) / 'channel_template')
+    print('Connected', args.channel_id, flush=True)
+    try:
+        asyncio.run(native.backup_channel_auth(args.channel, trigger='add_channel'))
+    except Exception:
+        print('Channel saved; native backup pending', file=sys.stderr)
+
+
+if __name__ == '__main__':
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='action', required=True)
+    sub.add_parser('receive').add_argument('path', type=Path)
+    vm = sub.add_parser('connect')
+    for name in ('project', 'channel', 'channel-id', 'email', 'redirect'):
+        vm.add_argument('--' + name, required=True)
+    vm.add_argument('--project-key', default='')
+    vm.add_argument('--earnings', action='store_true')
+    args = parser.parse_args()
+    try:
+        receive(args.path) if args.action == 'receive' else connect(args)
+    except Exception as exc:
+        sys.exit(f'Connection stopped ({type(exc).__name__}). Check registry before retry.')

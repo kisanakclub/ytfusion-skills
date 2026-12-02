@@ -243,22 +243,26 @@ Inspect differing review counts separately before changing any package status.
 1. Check the VM's native channel registry for the assigned channel. Reuse a
    working grant for the intended project, channel and scopes. An authorized
    private import of an existing matching client/token pair can also skip login.
-2. For a new grant, follow the pilot. On the Mac running YtFusion, open
-   **Channel Manager → Add Channel → Google login → Local device**. Select the
-   assigned project's Desktop client (import its Desktop JSON if needed). Use
-   the assigned Chrome profile and choose the intended YouTube/Brand channel.
-   Start and finish this flow in the native app so its Mac receiver handles the
-   callback. Request the native scopes for the assignment, including monetary
-   analytics when assigned. Preserve other channels and their grants.
-3. Use the supported private channel transfer/import in [accounts](accounts.md)
-   to install the matching connection on this VM. From the native VM connection,
-   call `channels.list(mine=true)`, match the returned UC ID and channel name,
-   and record its mapping to the native channel key.
-4. If the Mac app or private transfer is unavailable, report that specific
-   dependency. Only use native Web login when the assignment already provides
-   an HTTPS dashboard, matching Web client and registered callback. A Firebase
-   branding site alone does not provide that backend. Do not build a custom
-   OAuth script or start a parallel login to finish standard onboarding.
+2. For a new Muse channel use the maintained [Muse channel helper](../scripts/muse_channel.py).
+   It follows Ajo's VM-side authorization and native registration with a real
+   loopback receiver. On the device running the assigned browser, run
+   `python3 muse_channel.py receive PRIVATE_NEW_FILE` inside a private directory.
+   It prints a temporary loopback redirect. Only Python is needed on the Mac.
+3. In a private interactive terminal on the VM, from the YtFusion checkout run
+   `PYTHONPATH=src venv/bin/python /path/to/muse_channel.py connect --redirect REDIRECT --project PROJECT_ID --channel LOCAL_KEY --channel-id UC_ID --email AUTH_EMAIL`.
+   Supply the installed client key with `--project-key` if required and
+   `--earnings` for monetary access. Open the authorization link in the assigned
+   browser profile. When the receiver succeeds, deliver the file contents directly
+   into the requesting terminal's hidden input through an authorized private
+   handoff. Never put the callback in chat or command arguments. Remove the
+   receiver file when consumed or expired. The VM verifies state, project,
+   scopes, email and UC ID before native registration. Reopen the channel in
+   the deployed Space and verify its identity. This maintained implementation
+   still needs a fresh-grant acceptance run.
+4. If the browser-side receiver or private handoff is unavailable, use the pilot
+   fallback: native Mac Channel Manager → Add Channel → Google login → Local
+   device, then privately transfer the matching connection to the VM.
+   A configured HTTPS Web client is also supported for an assigned dashboard.
 
 Desktop loopback requires a real receiver reachable by the authorizing browser.
 Do not copy a code from a failed loopback URL or revive deprecated OOB login.
