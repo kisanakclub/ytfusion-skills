@@ -212,22 +212,27 @@ as a probe. Rclone, a Mac connector and the native Drive UI are alternatives, no
 universal requirements. Verify access to the exact assigned file/folder.
 Enabling an API, installing client JSON and granting account access are separate.
 
-For YouTube, establish a supported complete route, then use the matching client:
+### YouTube channel on a new native Muse instance
 
-| Available capability | Route to evaluate |
-| --- | --- |
-| Existing valid channel grant assigned to this executor | Preserve and use its matching token/client pair; verify from this VM |
-| Reachable configured HTTPS application/backend | Web flow with its exact registered callback |
-| Local browser and supported receiver on the same machine | Desktop flow, including native YtFusion Add Channel when available, followed by private transfer to the VM |
-| Other host capability | Research and demonstrate a supported route; do not assume it is absent or force the options above |
-
-The pilot's proven route was local YtFusion Add Channel followed by private
-transfer and a successful `channels.list(mine=true)` from the VM. It is a usable
-fallback, not a requirement to install the same Mac/profile for every instance.
-Native connection details are in [accounts](accounts.md). Inspect its actual
-scope request: native YtFusion can request broader access than an independent
-upload-only client. Do not silently change scopes or assume the consent-screen
-declaration limits what the application requests.
+1. Check the VM's native channel registry for the assigned channel. Reuse a
+   working grant for the intended project, channel and scopes. An authorized
+   private import of an existing matching client/token pair can also skip login.
+2. For a new grant, follow the pilot. On the Mac running YtFusion, open
+   **Channel Manager → Add Channel → Google login → Local device**. Select the
+   assigned project's Desktop client (import its Desktop JSON if needed). Use
+   the assigned Chrome profile and choose the intended YouTube/Brand channel.
+   Start and finish this flow in the native app so its Mac receiver handles the
+   callback. Request the native scopes for the assignment, including monetary
+   analytics when assigned. Preserve other channels and their grants.
+3. Use the supported private channel transfer/import in [accounts](accounts.md)
+   to install the matching connection on this VM. From the native VM connection,
+   call `channels.list(mine=true)`, match the returned UC ID and channel name,
+   and record its mapping to the native channel key.
+4. If the Mac app or private transfer is unavailable, report that specific
+   dependency. Only use native Web login when the assignment already provides
+   an HTTPS dashboard, matching Web client and registered callback. A Firebase
+   branding site alone does not provide that backend. Do not build a custom
+   OAuth script or start a parallel login to finish standard onboarding.
 
 Desktop loopback requires a real receiver reachable by the authorizing browser.
 Do not copy a code from a failed loopback URL or revive deprecated OOB login.
