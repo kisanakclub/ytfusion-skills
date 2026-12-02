@@ -182,8 +182,29 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     const READ_TIMEOUT_MS = 30000;
     const WRITE_TIMEOUT_MS = 120000;
 
+    // Connector-boundary errors are TAGGED, not surfaced as bare
+    // handler throws: the dispatch at the bottom of this handler
+    // converts a tagged validation/transport error into a structured
+    // { status, body } result ({success:false, error}) in the native
+    // response shape, which the native UI displays verbatim. A bare
+    // throw reaches the browser only as the action framework's
+    // generic 500 ("Something went wrong. Please try again."), which
+    // hides the concrete cause. The guards themselves are unchanged:
+    // a validation error still means native is never called, and a
+    // transport error still means the call failed — only the error
+    // SURFACE changes.
+    type ConnectorError = Error & {
+      connectorKind?: "validation" | "transport";
+    };
     const bad = (msg: string): never => {
-      throw new Error(`nativeYtUpload: ${msg}`);
+      const err: ConnectorError = new Error(`nativeYtUpload: ${msg}`);
+      err.connectorKind = "validation";
+      throw err;
+    };
+    const transportError = (msg: string): ConnectorError => {
+      const err: ConnectorError = new Error(`nativeYtUpload: ${msg}`);
+      err.connectorKind = "transport";
+      return err;
     };
 
     // ---- args hygiene: plain JSON only, bounded ----
@@ -213,6 +234,7 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         "args must be plain JSON (objects, arrays, strings, numbers, booleans, null only).",
       );
     };
+    try {
     checkPlainJson(rawArgs, 0);
     if (
       new TextEncoder().encode(JSON.stringify(rawArgs)).length > MAX_ARGS_BYTES
@@ -907,8 +929,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     try {
       jar = await readFile(COOKIE_FILE, "utf8");
     } catch {
-      throw new Error(
-        "nativeYtUpload: the native session cookie file is missing or unreadable on the host — no native session is available.",
+      throw transportError(
+        "the native session cookie file is missing or unreadable on the host — no native session is available.",
       );
     }
     let sessionValue: string | null = null;
@@ -929,8 +951,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       }
     }
     if (!sessionValue) {
-      throw new Error(
-        "nativeYtUpload: no \"session\" cookie for 127.0.0.1 was found in the native session cookie file — no native session is available.",
+      throw transportError(
+        "no \"session\" cookie for 127.0.0.1 was found in the native session cookie file — no native session is available.",
       );
     }
 
@@ -1008,8 +1030,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       new Promise<{ status: number; body: string }>((resolve, reject) => {
         const fail = (detail: string) =>
           reject(
-            new Error(
-              `nativeYtUpload: request to the native backend failed: ${detail}`,
+            transportError(
+              `request to the native backend failed: ${detail}`,
             ),
           );
         const failConnection = (detail: string) => {
@@ -1096,6 +1118,26 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         }
         throw retryErr;
       }
+    }
+    } catch (err) {
+      // Connector error boundary: a tagged validation error (400 —
+      // native was never called) or transport error (502 — timeout,
+      // response cap, or a socket failure after connect) returns as
+      // a structured native-shaped error body the native UI displays
+      // verbatim, instead of a handler throw the action framework
+      // masks as a generic 500. Untagged errors are programming
+      // errors and still throw.
+      const kind = (err as ConnectorError | null)?.connectorKind;
+      if (kind === "validation" || kind === "transport") {
+        return {
+          status: kind === "validation" ? 400 : 502,
+          body: JSON.stringify({
+            success: false,
+            error: err instanceof Error ? err.message : String(err),
+          }),
+        };
+      }
+      throw err;
     }
   },
   async nativeYtUploadThumbnail({ job_id, manifest_path, v }) {

@@ -12,6 +12,13 @@ confirmations, thumbnails, cached reports and Privacy were also exercised.
 Native owns operational data. Optional reports remain scoped to native controls.
 Live uploads/finishing/cleanup were not repeated during this integration test.
 
+The Drive deletion preview and Cancel were separately verified in the actual
+Chrome viewer at desktop and narrow widths, after fixing theme inheritance and
+centering for body-appended native dialogs. Confirmed deletion is covered only
+by disposable connector fixtures; no live package was trashed for QC. The
+original intermittent generic action 500 could not be traced to its exception;
+structured connector errors improve diagnosis without proving that cause fixed.
+
 The tested host requires a supervisor launched from an approved agent execution
 context and the host-provided TLS bundle for httplib2; verification remains on.
 The required cold-bootstrap overlay uses the runtime's documented agent-task

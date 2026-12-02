@@ -2455,6 +2455,61 @@ const BASE_THEME_CSS = `
   min-height: 100%;
 }
 .yu-native-root [hidden] { display: none !important; }
+/* Body-appended native dialogs: the delete-package dialog
+   (.yu-package-delete-dialog, yt_drive_package_delete.js) and the
+   new-queue dialog (#yuQueueSetup, yt_channel_queue.js) are created
+   by the native JS and appended to document.body — OUTSIDE
+   .yu-native-root — so the theme tokens above never reached them.
+   Their native rules consume var(--card-bg) / var(--border-color) /
+   var(--text-primary) / var(--text-muted) with no fallback, which
+   resolved to nothing there: transparent background, invisible
+   borders, unstyled header/footer. The same token set is therefore
+   declared on exactly those two native dialog selectors here, in
+   the mount's base theme (appended before the native CSS, whose own
+   dialog rules then win for every property they set).
+   Centering: a modal <dialog> centers through the UA stylesheet's
+   margin:auto, and the native dialog CSS declares no margin because
+   the native page has no global reset. This page DOES have one —
+   the Tailwind preflight's author-origin * { margin: 0 } overrides
+   the UA default and parked the dialogs in the top-left corner.
+   The mount restores margin:auto on exactly these two selectors;
+   no other dialog property is touched. */
+.yu-package-delete-dialog, #yuQueueSetup {
+  --primary: #2dd4bf;
+  --light-bg: #18181b;
+  --card-bg: #27272a;
+  --card-bg-odd: #2e2e32;
+  --border-color: #3f3f46;
+  --text-primary: #f0fdfa;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --link-color: #2dd4bf;
+  --font-sans: "Roboto", sans-serif;
+  --border-radius: 0.5rem;
+  --border-radius-lg: 0.75rem;
+  --input-bg: var(--card-bg-odd);
+  --yu-line: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  --yu-soft: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  --yu-green: #80d5b2;
+  --yu-blue: #95baff;
+  --yu-amber: #e7bd75;
+  --yu-role: #df9ac5;
+  --yu-role-solid: #a44780;
+  --yu-role-on: #ffffff;
+  --yu-tint: #777984;
+  --yu-surface: color-mix(in srgb, var(--yu-tint) 9%, var(--card-bg));
+  --yu-surface-raised: color-mix(in srgb, var(--yu-tint) 6%, var(--card-bg));
+  --yu-surface-inset: color-mix(in srgb, var(--yu-tint) 5%, #17181a);
+  --yu-surface-hover: color-mix(in srgb, var(--yu-role) 13%, var(--card-bg));
+  --yu-surface-line: color-mix(in srgb, var(--yu-tint) 22%, var(--border-color));
+  --yu-inbox-ready: var(--yu-green);
+  --yu-inbox-queued: var(--yu-blue);
+  --yu-inbox-published: #e58bb1;
+  --yu-inbox-attention: var(--yu-amber);
+  --yu-inbox-error: #ff9d97;
+  --yu-inbox-unavailable: var(--text-muted);
+  margin: auto;
+}
 @media (max-width: 720px) {
   /* The native header "more" menu is absolutely positioned with
      right:0 against its <details>; at phone width the audit's

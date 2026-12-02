@@ -107,7 +107,10 @@ still be fresh when its real retrieval/commit is verified; a new clock alone is
 not proof. Repo push, Publish Shared, installed discovery and migrated Muse
 artifacts/workers are distinct outcomes. Mark an assigned portion complete only
 when its relevant evidence passes; retain partial progress without claiming the
-whole task is done. Keep the user-facing report short and free of credentials.
+whole task is done. Name the tested operations and boundaries: cached Inbox,
+Sync and charts do not certify Delete, queue execution or all Analytics tabs.
+Preview/Cancel, an isolated confirmed worker and a real destructive operation
+are different evidence; never roll them into a blanket “100% verified” label. Keep the user-facing report short and free of credentials.
 
 Feature details: [onboarding](muse-onboarding.md), [executor](muse-executor.md),
 [upload workflow](upload-workflow.md), [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md)

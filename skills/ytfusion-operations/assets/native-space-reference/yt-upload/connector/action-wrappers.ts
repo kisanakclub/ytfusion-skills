@@ -16,7 +16,7 @@
 export const NativeYtUploadActions = {
   nativeYtUploadCall: defineAction({
     description:
-      "Phase-2 native-first connector: one thin call to the native YtFusion YT Upload backend over its private Unix socket, through the typed privileged nativeYtUpload contract only. The caller names one operation from the contract's fixed enum plus a plain-JSON args object; the contract maps it to one fixed native endpoint, validates the args, and attaches the host-side native session. Returns the operation name plus the native HTTP status and body text. No spawnTask, no host file reads outside the declared contract, and no session cookie or secret is ever part of the result.",
+      "Phase-2 native-first connector: one thin call to the native YtFusion YT Upload backend over its private Unix socket, through the typed privileged nativeYtUpload contract only. The caller names one operation from the contract's fixed enum plus a plain-JSON args object; the contract maps it to one fixed native endpoint, validates the args, and attaches the host-side native session. Returns the operation name plus the native HTTP status and body text. Validation/transport errors return structured 400/502 failures without weakening guards or replaying work. No spawnTask, no host file reads outside the declared contract, and no session cookie or secret is ever part of the result.",
     privileged: [PrivilegedContracts.nativeYtUpload],
     request: z.object({
       operation: z.enum([
@@ -107,13 +107,27 @@ export const NativeYtUploadActions = {
           { operation: args.operation, args: args.args },
         );
       } catch (err) {
-        throw new Error(
-          `nativeYtUploadCall: the native YT Upload connector is not available in this runtime: ${
-            err instanceof Error
-              ? (err.message.split("\n")[0] ?? "unknown error")
-              : "unknown error"
-          }`,
-        );
+        // Dispatch-level connector failure (privileged worker
+        // unavailable, contract mismatch, worker timeout): return it
+        // as a structured native-shaped error body naming the
+        // concrete failure, never as a handler throw — a throw
+        // reaches the browser only as the framework's generic 500
+        // ("Something went wrong. Please try again."), which the
+        // native UI cannot display or act on. Dispatch failure does
+        // NOT prove the backend did not run: keep the result uncertain
+        // and never automatically replay a mutation.
+        const detail =
+          err instanceof Error
+            ? (err.message.split("\n")[0] ?? "unknown error")
+            : "unknown error";
+        return {
+          operation: args.operation,
+          status: 502,
+          body: JSON.stringify({
+            success: false,
+            error: `Native connector call ${args.operation} failed: ${detail}`,
+          }),
+        };
       }
       return {
         operation: args.operation,

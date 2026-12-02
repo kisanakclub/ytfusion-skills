@@ -151,6 +151,17 @@ Google access on every host.
   never auto-accept or treat silent cancellation as a working action. Closing
   or failing a confirmation keeps the action unsubmitted. Preserve prompts and
   alerts too. Test the actual viewer's Cancel/Continue path with inert input.
+  Check the native dialogs appended to `document.body`, not only elements under
+  the mount root: root-scoped theme variables do not inherit into those dialogs,
+  and the host CSS reset can change dialog placement. Preserve native stylesheet
+  rules, readable opaque surfaces, bounded scrolling and backdrop in both plan
+  and error states. Verify Preview → Cancel in the real viewer; a working Inbox
+  does not establish deletion/confirmation parity. Test the confirmed worker
+  path with disposable isolated I/O unless a real deletion was assigned.
+  Use the maintained native-call action and connector error boundaries: argument
+  failures return a concrete 400, transport/dispatch failures a concrete 502,
+  while native response bodies pass through unchanged. A lost dispatch response
+  does not establish that a mutation never ran; do not automatically replay it.
 - Carry binary assets through a bounded authenticated bridge using the host's
   supported byte/blob route. Keep paths constrained to native asset operations,
   revoke temporary object URLs and keep session/Google credentials on the host.

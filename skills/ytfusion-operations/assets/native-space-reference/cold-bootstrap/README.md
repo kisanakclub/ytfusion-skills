@@ -19,8 +19,12 @@ old revival path by itself. No native backend, CSS or business logic is copied.
    existing fixed native operation map. Replace the old execFile launcher and
    retry branch with a plain 503 engine_starting result on connection failure
    before a response. A timeout or mid-response failure must not trigger replay.
+   Preserve the base connector's tagged 400/502 error boundary when replacing
+   that branch; errors must still reach the native UI as structured failures.
 3. Merge its actions-bootstrap fragment in place of the old native call action;
-   register getbootstrapstate and reportbootstrapstate. No duplicate action keys.
+   register getbootstrapstate and reportbootstrapstate. No duplicate action keys. Keep the
+   base native-call action's structured dispatch error catch; a failed dispatch
+   is an uncertain result, never proof that a mutation did not run.
    Analytics imports the pure bootstrap.ts functions named by its fragment and
    drizzle-orm desc. Its audit-schema.ts/audit.sql supply only bootstrapReports
    (including nullable claimId). Reuse the consumer's migration history; do not
