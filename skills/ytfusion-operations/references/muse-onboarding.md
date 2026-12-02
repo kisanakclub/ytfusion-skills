@@ -305,7 +305,13 @@ the skill repo or swapping images alone does not implement these behaviors.
 Check the assigned VM's network transport before diagnosing Google setup from a
 timeout. Some VM tools use an approved proxy path that an SDK does not pick up
 automatically. Preserve TLS verification and use bounded requests; keep network
-approval, API activation, OAuth grants and report availability distinct. A Reach
+approval, API activation, OAuth grants and report availability distinct. If this
+host rejects empty YouTube upload-status PUTs with 411, use only the opt-in
+[maintained framing hook](../assets/native-space-reference/host/pyhooks/README.md).
+It carries an empty entity with valid chunked framing; it must not add JSON,
+reinsert a video or bypass the approved proxy/TLS path. Verify actual wire
+framing and the native same-session recovery test; an invalid-session probe
+is transport evidence, not a successful live upload. A Reach
 connection failure does not block other reports or the cached dashboard. Resume
 from durable checkpoints after a host response failure rather than repeating
 account setup, completed fetches or artifact creation.

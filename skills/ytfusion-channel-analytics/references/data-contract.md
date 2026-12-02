@@ -20,7 +20,14 @@ implementation has these entry points:
 
 Use an existing authenticated session, preserve origin/CSRF checks and never import
 `src/app.py` into a helper just to call it. Inspect responses for per-channel
-and per-metric errors. Native refresh can fetch more channels than assigned: keep
+and per-metric errors. The overview cache preserves successful values after a
+transient failure only when the saved channel and OAuth connection match.
+`refresh_errors`/`partial` and per-row `refresh_error` describe the attempt;
+`last_attempted` is not a new successful `last_updated`. Keep the saved table
+visible with the native Saved data status. Valid empty results, another account
+or changed permissions must not inherit previous numbers. Writes are atomic;
+never replace these rules with a Space-owned report cache.
+Native refresh can fetch more channels than assigned: keep
 unassigned records out of the artifact's server response and exported data.
 
 Statistics rows include locally recorded `account_email` from the channel's

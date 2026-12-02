@@ -255,10 +255,53 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     const KiB = 1024;
     const MiB = 1024 * KiB;
 
-    const bad = (msg: string): never => {
-      throw new Error(`nativeChannelStats: ${msg}`);
+    // Connector error boundary (parity with the YT Upload
+    // connector, f1f92da): boundary failures are TAGGED, not
+    // surfaced as bare handler throws. A tagged validation error
+    // (400 — native was never called) or transport error (502 —
+    // timeout, response cap, socket failure after connect, or a
+    // missing native session) is converted by the catch at the
+    // end of this handler into ONE structured result shape,
+    // { status, body: { success:false, error } }, which the
+    // native UI displays verbatim. A bare throw reaches the
+    // browser only as the action framework's generic 500, which
+    // hides the concrete cause. Untagged errors are programming
+    // errors and still throw inside the handler; the ACTION
+    // layer converts those to a bounded 502. The guards
+    // themselves are unchanged: a validation error still means
+    // native is never called, and a transport error still means
+    // the call failed — only the error SURFACE changes. This is
+    // the connector's single error-format helper — no per-tab or
+    // per-operation workaround.
+    type ConnectorError = Error & {
+      connectorKind?: "validation" | "transport";
     };
+    const bad = (msg: string): never => {
+      const err: ConnectorError = new Error(
+        `nativeChannelStats: ${msg}`,
+      );
+      err.connectorKind = "validation";
+      throw err;
+    };
+    const transportError = (msg: string): ConnectorError => {
+      const err: ConnectorError = new Error(
+        `nativeChannelStats: ${msg}`,
+      );
+      err.connectorKind = "transport";
+      return err;
+    };
+    const connectorErrorResult = (
+      kind: "validation" | "transport",
+      err: unknown,
+    ): { status: number; body: string } => ({
+      status: kind === "validation" ? 400 : 502,
+      body: JSON.stringify({
+        success: false,
+        error: err instanceof Error ? err.message : String(err),
+      }),
+    });
 
+    try {
     // ---- args hygiene: plain JSON only, bounded ----
     const rawArgs: Record<string, unknown> = args ?? {};
     const checkPlainJson = (v: unknown, depth: number): void => {
@@ -501,8 +544,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       try {
         jar = await readFile(COOKIE_FILE, "utf8");
       } catch {
-        throw new Error(
-          "nativeChannelStats: the native session cookie file is missing or unreadable on the host — no native session is available.",
+        throw transportError(
+          "the native session cookie file is missing or unreadable on the host — no native session is available.",
         );
       }
       for (const rawLine of jar.split("\n")) {
@@ -520,8 +563,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
           return valueParts.join("\t").trim();
         }
       }
-      throw new Error(
-        "nativeChannelStats: no \"session\" cookie for 127.0.0.1 was found in the native session cookie file — no native session is available.",
+      throw transportError(
+        "no \"session\" cookie for 127.0.0.1 was found in the native session cookie file — no native session is available.",
       );
     };
 
@@ -532,15 +575,9 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     // single retry in nativeRequestWithRevive below; every other
     // failure keeps the pre-revive behavior exactly.
     class NativeConnectionError extends Error {}
-    const CONNECTION_ERROR_CODES = new Set([
-      "ENOENT",
-      "ECONNREFUSED",
-      "ECONNRESET",
-      "EPIPE",
-      "ETIMEDOUT",
-      "ENOTCONN",
-      "EADDRNOTAVAIL",
-    ]);
+    // Only definite failure to reach the socket is cold. ECONNRESET/EPIPE
+    // before response headers can still mean native accepted a write.
+    const CONNECTION_ERROR_CODES = new Set(["ENOENT", "ECONNREFUSED"]);
 
     // Node's official http.request with socketPath: a Unix domain
     // socket IPC to the same native app — no TCP, no tunnel, no
@@ -562,8 +599,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       new Promise<{ status: number; body: string }>((resolve, reject) => {
         const fail = (detail: string) =>
           reject(
-            new Error(
-              `nativeChannelStats: request to the native backend failed: ${detail}`,
+            transportError(
+              `request to the native backend failed: ${detail}`,
             ),
           );
         const failConnection = (code: string) =>
@@ -917,8 +954,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         if (getRes.status === 503 && isEngineStartingBody(getRes.body)) {
           return getRes;
         }
-        throw new Error(
-          `nativeChannelStats: could not read the current statistics cache before starting the refresh (HTTP ${getRes.status}); the refresh was not started.`,
+        throw transportError(
+          `could not read the current statistics cache before starting the refresh (HTTP ${getRes.status}); the refresh was not started.`,
         );
       }
       let baseline: string | null = null;
@@ -1026,6 +1063,24 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       (spec as OpSpec).timeoutMs,
       (spec as OpSpec).capBytes,
     );
+    } catch (err) {
+      // Connector error boundary: a tagged validation error
+      // (400 — native was never called) or transport error
+      // (502 — timeout, response cap, socket failure after
+      // connect, or a missing native session) returns as a
+      // structured native-shaped error body the native UI
+      // displays verbatim, instead of a handler throw the
+      // action framework masks as a generic 500. A catch here
+      // is NOT proof native never ran: a lost response after a
+      // write stays uncertain and is never replayed by this
+      // boundary. Untagged errors are programming errors and
+      // still throw; the action layer bounds them to a 502.
+      const kind = (err as ConnectorError | null)?.connectorKind;
+      if (kind === "validation" || kind === "transport") {
+        return connectorErrorResult(kind, err);
+      }
+      throw err;
+    }
   },
 
   // Direct-HTTPS egress probe — see the contract comment above.

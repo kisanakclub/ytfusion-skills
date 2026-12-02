@@ -43,3 +43,10 @@ project wiring, private session provisioning, host paths, capability approvals
 and cold-start Google access still require verification on that instance.
 The instance's account, grants, job identities, logs and exact QC results belong
 in its private completion record, not this package.
+
+Analytics now has the same structured 400/502 boundary as Upload, with isolated
+real-handler/action fixtures for invalid calls, native failures, response caps,
+lost responses without replay and cold-socket separation. Host upload-probe
+compatibility is explicit opt-in; see host/pyhooks/README.md. Its native SDK tests
+cover partial/final response loss in one session and actual empty-chunk framing.
+These fixtures do not prove recovery of an interrupted live Google upload.

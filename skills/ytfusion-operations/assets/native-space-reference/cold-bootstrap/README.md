@@ -18,7 +18,9 @@ old revival path by itself. No native backend, CSS or business logic is copied.
    three contracts, three handlers and the connection-failure signal. Keep the
    existing fixed native operation map. Replace the old execFile launcher and
    retry branch with a plain 503 engine_starting result on connection failure
-   before a response. A timeout or mid-response failure must not trigger replay.
+   before a response. Only ENOENT/ECONNREFUSED prove a cold socket. A reset,
+   timeout or lost response must not trigger bootstrap/replay, even before
+   response headers: the backend may already have accepted a write.
    Preserve the base connector's tagged 400/502 error boundary when replacing
    that branch; errors must still reach the native UI as structured failures.
 3. Merge its actions-bootstrap fragment in place of the old native call action;

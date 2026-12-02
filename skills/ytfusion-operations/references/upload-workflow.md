@@ -78,6 +78,10 @@ receipt/disposal boundaries below.
 2. Use the authorized resumable transfer. Persist accepted bytes/session state
    privately if restart recovery is implemented. Never repeat `videos.insert`
    after an uncertain final response without reconciling the original attempt.
+   On Muse, keep any proven host framing adaptation at the transport boundary
+   ([maintained hook](../assets/native-space-reference/host/pyhooks/README.md));
+   the native SDK owns the same-session offset query and continuation. Test a
+   lost partial/final response with disposable wire I/O, not another insert.
 3. Save the returned video ID and accepted upload fact durably **before** thumbnail
    or playlist requests. “Video exists” and “workflow complete” are different.
 4. Apply the requested thumbnail; resolve the assigned/default playlist and add

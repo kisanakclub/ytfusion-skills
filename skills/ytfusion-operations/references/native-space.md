@@ -162,6 +162,9 @@ Google access on every host.
   failures return a concrete 400, transport/dispatch failures a concrete 502,
   while native response bodies pass through unchanged. A lost dispatch response
   does not establish that a mutation never ran; do not automatically replay it.
+  Analytics and Upload both use this contract. Only a missing/refused socket
+  (ENOENT/ECONNREFUSED) proves the cold path: a reset or timeout before response
+  headers can follow an accepted write and must not trigger bootstrap or replay.
 - Carry binary assets through a bounded authenticated bridge using the host's
   supported byte/blob route. Keep paths constrained to native asset operations,
   revoke temporary object URLs and keep session/Google credentials on the host.

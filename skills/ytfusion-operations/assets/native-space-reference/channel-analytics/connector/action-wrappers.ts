@@ -18,6 +18,40 @@
 // object so the file stands alone — merge the entries into your
 // Actions map.
 
+// The native Channel Statistics connector's single error-format
+// helper for the ACTION layer (parity with the YT Upload
+// connector): a dispatch-level executePrivileged failure — or an
+// untagged handler programming error that escaped the privileged
+// boundary — becomes a structured 502 result in the native
+// response shape, never an action throw (a throw reaches the
+// browser only as the framework's generic 500). The detail is
+// the error's bounded first line only (300 chars): no token,
+// session, or credential-bearing URL should be included by connector
+// failure sites. This catch cannot prove native did not run, and
+// the call is never replayed — a lost write response stays
+// uncertain.
+function nativeStatsDispatchErrorResult(
+  operation: string,
+  err: unknown,
+): { operation: string; status: number; body: string } {
+  const detail =
+    err instanceof Error
+      ? (err.message.split("\n")[0] ?? "unknown error")
+          .replace(/https?:\/\/[^\s"'<>]+/gi, "[URL]")
+          .replace(/\bBearer\s+[^\s,;]+/gi, "Bearer [redacted]")
+          .replace(/((?:access_token|refresh_token|client_secret|cookie|session)\s*[:=]\s*)[^\s,;]+/gi, "$1[redacted]")
+          .slice(0, 300)
+      : "unknown error";
+  return {
+    operation,
+    status: 502,
+    body: JSON.stringify({
+      success: false,
+      error: `Native connector call ${operation} failed: ${detail}`,
+    }),
+  };
+}
+
 export const NativeChannelStatsActions = {
   nativeChannelStatsCall: defineAction({
     description:
@@ -56,13 +90,13 @@ export const NativeChannelStatsActions = {
           { operation: args.operation, args: args.args },
         );
       } catch (err) {
-        throw new Error(
-          `nativeChannelStatsCall: the native Channel Statistics connector is not available in this runtime: ${
-            err instanceof Error
-              ? (err.message.split("\n")[0] ?? "unknown error")
-              : "unknown error"
-          }`,
-        );
+        // Dispatch-level connector failure (privileged worker
+        // unavailable, contract mismatch, worker timeout) or an
+        // untagged handler programming error: return it as a
+        // structured 502 body naming the concrete failure via
+        // the connector's single error-format helper, never as
+        // an action throw. The call is not replayed.
+        return nativeStatsDispatchErrorResult(args.operation, err);
       }
       return {
         operation: args.operation,
