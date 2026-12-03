@@ -91,6 +91,26 @@ UI prompt and guides, with user choices/consents but no extra technical coaching
 proves first-run reproducibility. Keep pending live checks explicit; a successful
 old upload or fixture tests do not satisfy them.
 
+### First native login on a fresh private Muse VM
+
+When the owner authorizes an instance-specific admin password, first verify that
+this is a new installation with no owner-configured credential or active jobs.
+Keep the canonical clone clean. Use an isolated Private runtime copy on this VM
+and its official Private credential manager (see the application's
+`docs/RELEASE_ACCESS_RUNBOOK.md`). Generate the random password on the host,
+keep it in owner-only private storage outside Git, and supply it through hidden
+input. Keep password, cookie and session key out of chat, attachments, arguments
+and logs. Restart the isolated runtime to load its Private policy. Use the normal
+`POST /login` over the private socket and keep the resulting cookie jar on the host.
+
+On Aminnashalma, anonymous status returned 401, authenticated status returned
+200, and the native connector's read using the host cookie jar also returned 200.
+Repeat those checks on each new VM. This verifies host login only. Check each
+Space separately after connecting its assigned accounts. On update, sync code
+from the canonical clone into the isolated runtime while preserving its local
+policy, identity, session material and data, then repeat the status checks.
+Updating the clone alone does not update this runtime.
+
 ## Discover once, save the decisions
 
 For a new instance the execution mode is fixed: `native_app`, with Space as its
