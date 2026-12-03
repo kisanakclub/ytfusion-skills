@@ -72,6 +72,25 @@ work once, without retry loops or switching architecture. Resume this table from
 private checkpoints after the user's action; do not ask the user to write shell
 commands or assignment JSON when Muse can prepare them.
 
+### Report progress in the main chat
+
+At kickoff, each verified milestone, a change in who must act, and completion,
+post one compact update in the owner's language in the main chat. Use the four
+stages above as stable labels. Show the active stage and subtask, the latest
+verified result, and who does what next. For progress, count only stages whose
+completion evidence is met (each counts 25%). Label this as verified milestones,
+not elapsed time or an ETA. Parallel work can advance while a stage stays open.
+
+For example: **Waiting for you · Google and Spaces · Connect Drive**.
+“YouTube channel ID verified. Open the Drive consent card in this chat and
+choose the assigned account. After approval I will verify the workspace.”
+If a card expires, report that immediately when observed and give the exact
+retry action. If Muse can proceed, say what is running and continue in the
+same task; never end a runnable step asking for “continue”. If a new message
+is technically required to resume, say exactly when and what to reply.
+On resume, read the private checkpoint and continue at the next unfinished
+step. Report 100% only after operator acceptance for both assigned Spaces.
+
 ### Keep setup evidence independent of chat coaching
 
 Before changing an existing/partly prepared instance, inventory its installed
