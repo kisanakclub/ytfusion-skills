@@ -485,7 +485,14 @@ Reserve the first-refresh prompt for a confirmed empty snapshot. For a server
 upload assignment, verify Server (VPS) on first open and reopen. A disconnected
 Drive should show an unavailable Inbox; show zero totals only after a successful
 read of an empty workspace. Record the observed result for each Space separately.
-These checks can run before any credential transfer.
+A settled “Local · This Mac” with YouTube / Google Drive tabs fails server-mode
+acceptance. Reopen from the normal sidebar entry and verify the VM identity,
+Upload Queues, Drive Inbox, Server Files and YouTube History. In both viewers
+check the full viewport with an empty or short table: a pale canvas under a
+dark theme or unreadable heading fails visual acceptance even if Refresh works.
+Fix the launch mode or theme root and reopen before marking the Space ready.
+For a fresh headless Drive grant use the [Drive helper procedure](accounts.md).
+These visual checks can run before any credential transfer.
 
 Full channel-stats-style setup includes Statistics and the read-only Publishing
 overview, English labels by default, filters, charts, available earnings/RPM,

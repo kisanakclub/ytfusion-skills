@@ -120,6 +120,19 @@ without repeating login or refreshing unrelated groups.
    | Supported local Desktop flow | **Login Google** using the saved own client or Desktop JSON selected in the connection wizard, then **Login ke Google Drive** |
    | Existing connection backup | **Impor koneksi → Pilih cadangan JSON**, or its **Tempel koneksi** option, then **Hubungkan** |
 
+   For a fresh Muse VM connection, confirm the assigned Drive email and check
+   that the native connection is empty before saving. Verify VM access to the
+   Google token and identity endpoints first. Use the Mac loopback receiver
+   from the Add Channel procedure with a fresh private output filename. On the
+   VM run [muse_drive.py](../scripts/muse_drive.py) in the native Python environment
+   with the application src on PYTHONPATH, passing --project, --email, --redirect,
+   --state-dir (the native socket and cookie jar directory), and --project-key
+   when needed. Open its consent URL in the assigned Chrome profile and hand off
+   the callback privately. The helper checks the actual returned scopes, verified
+   email and offline grant before saving through the native endpoint. After save,
+   verify the native account, preview/join the assigned workspace and confirm
+   ready before testing Update Inbox in the deployed Space.
+
    A Drive connection backup from **Detail koneksi → Unduh cadangan JSON** or
    **Salin untuk VPS** includes account access and its matching own client. It is
    not the OAuth client JSON downloaded from GCP. Import through the intended
