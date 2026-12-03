@@ -1,5 +1,11 @@
 # Private Muse channel Analytics dashboard
 
+For a verified channel without daily views, click **Content** in the Chart
+column. Check the Available interval and use **Refresh Reach** once when
+requested. Report the check time, covered dates and pending or empty state
+separately. Never substitute zero CTR or upload a test video to unlock charts.
+If Content is missing, compare the deployed native assets with the VM checkout.
+
 ## Deliver an app the user can reopen
 
 Use Muse's current artifact and client-surface documentation to choose a
