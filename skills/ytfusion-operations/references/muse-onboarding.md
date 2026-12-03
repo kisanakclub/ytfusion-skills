@@ -27,6 +27,36 @@ Use the prompt's privacy/timezone/cleanup defaults for future jobs, not permissi
 to execute them. Prepare any required approval with its actual scope at the point
 of action. Setup cannot remove the user's login/2FA or grant responsibilities.
 
+### Setup map
+
+Use this map to locate the next step from the instance's verified state. The
+user-facing version is **Agent Setup → Muse → How it works → Overview**.
+
+```mermaid
+flowchart TD
+    A["GitHub access → install native YtFusion and skills on Muse"] --> B["Assigned Google project → enable APIs → branding on Firebase → production consent → Desktop client"]
+    B --> C{"Working grant for the assigned YouTube channel?"}
+    C -->|Yes| V["Verify project, scopes and exact channel ID on Muse"]
+    C -->|No| H["Muse helper starts OAuth → select channel in assigned Chrome profile"]
+    H -->|Mac receiver gets callback| V
+    H -.->|Receiver unavailable| M["Mac Channel Manager → Local device → private connection transfer"]
+    M --> V
+    B --> D{"Matching Drive connection?"}
+    D -->|On Muse| W["Verify Drive account and join assigned workspace"]
+    D -->|On Mac| I["Privately import authorized connection backup"]
+    I --> W
+    D -->|New connection| L["Sign in to assigned Drive account"]
+    L --> W
+    V --> N["One native YtFusion engine on Muse VM"]
+    W --> N
+    N --> U["YT Upload Space → Sync status → verify Inbox and queue"]
+    N --> S["Channel Analytics Space → Refresh overview → verify channel and update time"]
+```
+
+The account branches can progress independently. For exact commands and Brand
+Account checks, follow [Add Channel](#youtube-channel-on-a-new-native-muse-instance).
+For device registration and private imports, follow [Join a Drive workspace](#join-an-existing-drive-workspace-on-a-fresh-vm).
+
 ### Work in dependency order
 
 | Stage | Do | Completion evidence |
