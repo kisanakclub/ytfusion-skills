@@ -20,7 +20,17 @@ account and check the selected project before each API/client operation. Preserv
 unrelated projects and clients. For a new Muse instance follow
 [Muse onboarding](muse-onboarding.md): prepare a distinct project unless the user
 assigns an existing one. Existing instances reuse their assigned project.
-Another project is not a workaround for quota or authorization errors.
+If project creation hits the account's project-count limit, record that creation
+failed. Ask once whether the owner wants a limit increase or explicitly assigns
+an existing project. Do not schedule deletion. If reuse is approved, confirm the
+actual ID and owner in Console and inspect enabled APIs, OAuth branding, audience,
+publishing, declared scopes and existing clients before changing anything.
+Check visible credentials and IAM without opening secrets. Empty OAuth settings
+do not prove the project is unused. Report any shared configuration and obtain
+approval for the specific project-wide changes, public contacts/pages and new
+credential. Record the selected ID in the private assignment. These checks can
+precede channel and Drive selection. Never switch projects to evade an API quota
+or authorization failure.
 Do not attach billing or buy a domain/hosting plan without the corresponding task.
 
 Choose the audience for the real authorizing accounts. **External** supports
