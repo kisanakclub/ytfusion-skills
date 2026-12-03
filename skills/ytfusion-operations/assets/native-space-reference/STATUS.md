@@ -48,9 +48,10 @@ engine alongside an existing one, auto-rejoins Drive, copies installation
 identity, substitutes Google grants or automatically replays a mutation.
 Native recovery/Stop/Resume remains the proper route for unresolved jobs.
 
-A new account/VM has not been commissioned using this exported kit. The SDK
-project wiring, private session provisioning, host paths, capability approvals
-and cold-start Google access still require verification on that instance.
+Full commissioning from the exported kit alone remains unverified. For the
+private host session, follow [first native login](../../references/muse-onboarding.md#first-native-login-on-a-fresh-private-muse-vm).
+Verify it on the new instance along with SDK project wiring, host paths,
+capability approvals and cold-start Google access.
 The instance's account, grants, job identities, logs and exact QC results belong
 in its private completion record, not this package.
 

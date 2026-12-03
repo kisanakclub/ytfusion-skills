@@ -62,7 +62,7 @@ For device registration and private imports, follow [Join a Drive workspace](#jo
 | Stage | Do | Completion evidence |
 | --- | --- | --- |
 | Source and skills | Follow [pre-clone access](setup.md#pre-clone-access-for-a-new-muse); install required skills and verify discovery | Assigned source readable, revision recorded, installed skills found; source-access blocker stops installation only |
-| Native foundation | Follow [native-space](native-space.md) and its maintained kit; use one installation, persistent identity, supported private session/bridge and required cold-start overlay | Authenticated native response from Space and safe restart/reconnect evidence; a login page or cached shell response is not acceptance |
+| Native foundation | Follow [native-space](native-space.md) and its maintained kit; use one installation, persistent identity, [first native login](#first-native-login-on-a-fresh-private-muse-vm), private bridge and required cold-start overlay | Authenticated native response from Space and safe restart/reconnect evidence; a login page or cached shell response is not acceptance |
 | Google and Spaces | Follow the Google/accounts sections below; new project unless assigned otherwise; extract both UIs from that source | Verified channel ID/Drive workspace, required API/grant evidence, two private Spaces connected to native; approved bounded live read via Space |
 | Operator acceptance | Use the native contract's checks for both dashboards; compare result, not just appearance | Native refresh changes the same viewer, cached navigation stays cached, peer queue/receipt states remain native, errors/progress are surfaced; upload/delete only on separately assigned test data |
 
@@ -93,8 +93,17 @@ old upload or fixture tests do not satisfy them.
 
 ### First native login on a fresh private Muse VM
 
-When the owner authorizes an instance-specific admin password, first verify that
-this is a new installation with no owner-configured credential or active jobs.
+Use this single route for first admin login on a fresh Private Muse VM. Complete
+it as soon as the native backend is ready, even when channel and Drive choices
+are pending. If the owner already approved a VM-local credential, proceed;
+otherwise ask once for that specific approval. The owner supplies no password.
+
+First check for an existing authenticated host session and reuse it if valid.
+Before initializing a credential, verify the installation is fresh with no
+owner-configured credential or active jobs. If that cannot be established,
+preserve the installation and report the specific blocker. Do not offer a
+menu of login methods, request a chat attachment, wait for an owner terminal
+or Secure Vault, or mint a session directly. The host performs the login.
 Keep the canonical clone clean. Use an isolated Private runtime copy on this VM
 and its official Private credential manager (see the application's
 `docs/RELEASE_ACCESS_RUNBOOK.md`). Generate the random password on the host,
