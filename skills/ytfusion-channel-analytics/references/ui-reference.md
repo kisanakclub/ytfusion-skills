@@ -230,6 +230,14 @@ and page navigation above the table. The header refresh is limited to current
 page Performance and previously loaded Earnings combined in one query; one missing Catalog page is
 loaded first. Date changes stay cache-only and provide an actionable explanation.
 
+Use the native Content table's Thumbnail CTR header refresh for Reach. In Space
+QC, record the selected channel, period, page and Performance timestamp, click
+Refresh Reach once, and verify the result and checked time on the same page.
+Performance and Earnings retain their previous load states. Both Reach columns
+show actual coverage dates. A partial period shows reported versus selected days.
+Render the native thumbnail CTR percentage once and preserve its strict above-6%
+indicator. A successful check can retain the same reporting end date.
+
 ## Publishing
 
 ![Native Publishing overview with one channel's scheduled-video details expanded](ui/publishing-desktop.png)
