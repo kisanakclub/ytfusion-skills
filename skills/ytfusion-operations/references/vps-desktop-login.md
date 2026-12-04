@@ -36,11 +36,17 @@ Localhost forwarding, password distinctions and Ctrl+C cleanup are under
 Cara kerja koneksi ini, collapsed initially. Keep Port & SSH key collapsed too.
 The copy/open controls remain disabled until SSH fields are valid. Availability
 of a generated link does not prove that the owner has opened the SSH connection.
+The small fusionuser button beside User SSH explicitly fills that common
+username and immediately rebuilds the command. It leaves the input editable
+and focused so another installation's SSH username can still be entered.
+An empty field is not proof of the server's user; do not assume fusionuser is
+correct for every host or overwrite a custom username automatically.
 
 ## VPS procedure
 
 1. On the Add Channel page choose Desktop app → VPS · callback di Mac/PC. Enter the assigned
-   SSH username and actual VPS address. Port & SSH key contains SSH port,
+   SSH username and actual VPS address. Use the fusionuser shortcut when that
+   is the assigned SSH user; otherwise type the correct user. Port & SSH key contains SSH port,
    YtFusion service port, local forward port and an optional local private-key
    path. Defaults are 22, 5050 and 15050. Confirm these against the installation.
    Verify SSH forwarding is allowed for the selected key. A key with restrict
@@ -80,8 +86,8 @@ of a generated link does not prove that the owner has opened the SSH connection.
 5. Verify the saved channel in the VPS Channel Manager. For operator acceptance,
    verify the real UC ID via the saved grant before starting channel work.
    Close the tunnel with Ctrl+C after success, then inspect the channel through
-   the ordinary VPS dashboard. This UI check has not yet completed a live Google
-   consent on a production VPS.
+   the ordinary VPS dashboard. Verify identity independently through the saved
+   grant before claiming a specific channel is connected.
 
 The native service receives the callback through the SSH connection, with its
 existing pending-state, PKCE, session, validation and channel commit logic.
@@ -112,19 +118,23 @@ JSON type. The project card marks JSON Desktop tersimpan or JSON Web tersimpan.
 Connection grants (token.pickle) are created after Google sign-in; Token files
 imports an existing matching client JSON and token pair.
 
-Anonymous UI references from source 82491701 (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
+Anonymous UI references from source ab6811d0 (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
 [installed Desktop project](../assets/add-channel-desktop-installed.png),
 [SSH setup](../assets/add-channel-desktop-ssh.png),
 [contextual VPS login](../assets/login-vps-tunnel.png) and
 [connection guide](../assets/add-channel-connection-guide.png). The companion
 preview_add_channel.py exercises local Mac, VPS IP, loopback and HTTPS layouts,
 new/saved clients, command copy, ports/key paths, keyboard and 320/390px widths.
-Those fixture checks establish UI behavior. Google consent, an actual SSH
-session, production user scopes and channel identity remain live checks.
+Those fixture checks establish UI behavior, including the username shortcut,
+custom-user editing and keyboard activation. They do not establish live Google
+consent or channel identity by themselves.
 
 The printed guidance and Ctrl+C teardown were exercised on a separate SSH
 forward on 4 December 2026: the app login returned HTTP 200, then Ctrl+C removed
-the local listener. This proves the Terminal guidance/tunnel lifecycle, while
-real Google channel consent remains a separate acceptance step. Previously
+the local listener. The owner then completed a real Desktop Google consent on
+the assigned VPS. A separate read-only YouTube channels.list(mine=true) call
+using the saved grant verified the intended channel ID/title; the stored
+client type, project and refresh-token presence were also checked. This proves
+the connection path, not uploads, Analytics or every host/key policy. Previously
 started ssh -N commands remain silent; guidance appears with the new generated
 command.
