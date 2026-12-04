@@ -625,10 +625,10 @@ Muse Quick Actions Space. Use `src/templates/muse_quick_actions.html` and its
 native styles. Resolve its `data-muse-action` links to this owner's
 Drive Inbox and Upload Queues views, Channel Analytics and Connections Spaces. Discover their
 actual destinations on this account. Schedule, performance, upload diagnostics and Add Channel forms prepare commands for
-the user. For direct submission, install an owner-scoped dispatchMuseTask({action, fields}) on the native page element before its script mounts. Map the four fixed action IDs to validated server-side task templates. Use the supported private agent task dispatcher, coalesce pending duplicate submissions, and return {taskId} only on actual acceptance. Preserve scope restrictions in the native prompts. Verify one read-only task reaches the assigned Muse with a matching receipt; a clipboard copy or open chat is not dispatch. Leave the native copy flow active if no verified dispatcher is installed. Queue preparation opens the native package and queue picker. Keep the performance refresh opt-in and diagnostics read-only. Preserve the editable inputs and selectable output
+the user. For direct submission, install an owner-scoped dispatchMuseTask({action, fields}) on the native page element before its script mounts. Map the four fixed action IDs to validated server-side task templates. Use the supported private agent task dispatcher, coalesce pending duplicate submissions, and return {taskId} only on actual acceptance. Preserve scope restrictions in the native prompts. Leave the native copy flow active if no verified dispatcher is installed. Queue preparation opens the native package and queue picker. Keep the performance refresh opt-in and diagnostics read-only. Preserve the editable inputs and selectable output
 when clipboard access is unavailable. Opening the page must not start OAuth,
 enqueue a video, export credentials or refresh analytics. Reopen the published
-Space, copy a sample command and check each destination before reporting ready.
+Space and check each destination. Test copying a sample command only in clipboard mode.
 
 Track accepted tasks by the dispatch receipt. Show the action, target, last update
 and a progress link in the Space. Preserve active tasks and history across reloads.
@@ -639,20 +639,22 @@ Distinguish an ended worker from a successful operation. For example, an expired
 Add Channel handoff must retain its expired outcome even after the owner closes
 the task. Closing a task must not start another authorization attempt.
 
-For acceptance, send one read-only upload diagnostic from the published Space.
-Reopen its history and independently open the side chat. Match the ID and
-outcome in both without pasting the receipt into chat. Use the chat list when
-a direct link or pin is unavailable. Verify delivery on each new installation.
-
 Show immediate feedback at the point of submission. While awaiting dispatch,
 show Mengirim. On a real receipt show Diterima, the action, target and a
 detail link. Use Sedang diproses only after a recorded worker start. Post a
 short acknowledgment to the owner's progress chat at the earliest supported
 event, then post the outcome automatically. When chat can only post later,
 explain when beside the Space receipt. Deduplicate by task ID and stage.
-Verify a fresh read-only task without prompting the worker or pasting its ID
-into chat. Observe acknowledgment and outcome separately; a repaired historical
-message verifies recovery only.
+Bind delivery to the owner-private thread ID. Keep delivery state separate from
+task outcome. Verify sending capability in the actual spawned worker. A worker
+with only chat list/read access must persist the outcome for an authorized
+parent relay. Verify what wakes the relay without user input. Until that wakeup
+is proven, show “hasil tersedia di Space · menunggu pengiriman ke chat”.
+Confirm each delivered stage by reading the matching receipt in
+that thread. If sending or readback fails, retain the pending delivery and
+reconcile by receipt and stage before retrying. If the task already finished,
+report its outcome directly. Preserve the original timestamps for any historical
+events. Report a late message as late. Avoid adding recurring paid work by default.
 
 Use the native Quick Actions status renderer for all Spaces. Before its script
 mounts, install openMuseTask(taskId) to reveal the matching persistent detail,
@@ -667,10 +669,18 @@ native render the inline feedback and latest task on reopen. Remove duplicate
 status banners in the adapter. Keep actual execution, persistent records and
 verified private side-chat delivery in the owner-scoped bridge.
 
-For owner-browser QC, open the published Space with a completed task. Above
-the forms, click Lihat hasil and match the detail to the latest stored receipt.
-Submit one read-only Cek masalah upload. Verify the submitting card itself
-shows Menunggu giliran and Pantau tugas as soon as the receipt arrives. Check
-the private chat separately: a working progress button and an existing result
-do not establish when the chat acknowledgment arrives. Report observed timing
-for this installation, since worker and relay delivery can differ.
+For installation acceptance, submit exactly one read-only Cek masalah upload
+from the owner browser. The same receipt covers all checks, even on a fresh
+installation with empty history:
+1. Observe feedback beside the submitting button and open Pantau tugas for the
+   accepted ID (Lihat hasil if already terminal).
+2. After completion, reopen the Space and click Lihat hasil above the forms.
+   Match the ID, target and native outcome.
+3. Independently open the configured side chat. Without posting the ID or
+   prompting the agent, verify when the acknowledgment appears and when the
+   outcome appears for that ID. Record observed delivery times separately from
+   worker event times.
+4. If the outcome is missing, report “Space lulus, chat belum terverifikasi”.
+   Diagnose the existing receipt and reconcile the missing outcome once.
+   Historical recovery proves recovery only. After an actual delivery fix,
+   run one fresh diagnostic to verify automatic delivery without prompting.
