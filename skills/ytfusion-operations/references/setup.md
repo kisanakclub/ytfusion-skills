@@ -16,7 +16,9 @@ This procedure is available in the skill package before the private app can be
 cloned. Do not send the user to an inaccessible app document to resolve access.
 Inspect existing assigned credentials without printing them. Keep working access.
 On a fresh Muse use the tested GitHub CLI route as the primary path, after the
-owner authorizes its actual scopes/storage. Reuse working access first. Run
+owner authorizes its actual scopes/storage. Reuse working access first. Check
+`gh --version` as the application user. If missing, install GitHub CLI from its
+official distribution for the VM architecture and verify it in a new shell. Run
 `gh auth login --hostname github.com --git-protocol https --web` on the VM;
 the owner completes GitHub authorization. Inspect requested scopes and storage
 first. Ajo approved repo, read:org and gist plus storage without a keyring.
@@ -112,6 +114,7 @@ Inspect installer scripts before choosing a supported route:
 
 | Host | Installed app guidance |
 | --- | --- |
+| New Muse VM | Follow [Muse VM foundation](#muse-vm-foundation) on the assigned VM. |
 | Debian 13 | `vps-debian13/README.md`, `vps-debian13/SETUP_GUIDE.md`, `vps-debian13/setup.sh` |
 | Ubuntu 22.04 | `vps/2_SETUP_GUIDE.md` and its referenced installer |
 | Existing install | Its configured updater and maintenance guidance; do not rerun initial setup |
@@ -133,6 +136,42 @@ ports, a permanent public IP, or unattended 24/7 streaming from shell access.
 If the supported installer cannot operate on this host, report the concrete
 missing capability and the smallest next step; do not alter app authentication
 or silently substitute a different hosting scheme.
+
+## Muse VM foundation
+
+1. **Register the skills.** Use the host's custom-skill registration for the
+   assigned account. Adel reported `~/workspace/custom-skills/` on its VM:
+   confirm the active host directory before copying each complete skill folder.
+   Compare installed files to the checked-out skill revision, then find and
+   open the installed operations skill through host discovery. If only the
+   checkout is readable, record discovery as pending and diagnose registration.
+2. **Prepare the runtime.** Record the source revision and persistent private
+   runtime and state paths. Inspect the current checkout's installer for its
+   supported Python and requirements profile. Create the runtime venv with
+   that Python, install the chosen requirements via its `python -m pip`,
+   and check `ffmpeg -version` on the runtime PATH. If startup raises
+   `ModuleNotFoundError`, preserve the first traceback and check the failing
+   import against this revision's declarations and installer. Install the
+   declared distribution/version into that venv and retry startup. If the
+   revision cannot establish the distribution or compatible version, report
+   the packaging gap with the revision and import. Avoid guessing a package
+   from an import name. Check `firebase --version` at the branding stage
+   only if the selected procedure uses the Firebase CLI.
+3. **Start one engine and log in.** Follow the [native Space contract](native-space.md)
+   and [kit status](../assets/native-space-reference/STATUS.md). Bind the host
+   scripts' placeholders to the actual private runtime, venv and state paths.
+   Start the configured `host/supervise-native.sh` from the supported agent
+   context after checking ownership and idle state. Follow the
+   [first native login](muse-onboarding.md#first-native-login-on-a-fresh-private-muse-vm)
+   for the isolated runtime. Verify socket ping, anonymous status 401,
+   authenticated status 200, and an authenticated read through the Space bridge.
+4. **Verify recovery separately.** Install the kit's gated cold-bootstrap
+   overlay including `host/bootstrap-native.sh`. Use the contract's idle
+   restart procedure and verify exactly one healthy engine and supervisor.
+   Record which recovery was observed: same-boot restart, cold start from an
+   operator opening the Space without chat coaching, or manual agent recovery.
+   Record VM replacement as untested unless actually observed. A live account
+   needs no forced VM replacement just to complete onboarding.
 
 ## Native trial beside an existing executor
 
