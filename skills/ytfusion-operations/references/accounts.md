@@ -1,5 +1,10 @@
 # Connect YouTube channels and Google Drive
 
+For downloading a GCP client or moving an existing account to another installation,
+use native **Connections & backups** (`/connections`), following
+[clients and connection downloads](connections.md). Client JSON starts a new
+login; the channel ZIP and Drive backup carry the selected existing connection.
+
 Use this reference when an installation starts empty, an assigned channel or
 Drive connection is missing, or the user requests another channel or re-login.
 Connect only what the assigned workflow needs. Installed OAuth clients and
@@ -29,6 +34,11 @@ depend on user login. The GCP owner, YouTube account, and Drive account need not
 be the same Gmail. Do not ask again for choices already saved in the assignment.
 
 ## Add a YouTube channel
+
+Native **Google login** groups **Mac/PC ini** and **VPS · callback di Mac/PC** under
+**Desktop app**. **Web app** is the HTTPS dashboard route. For the native VPS
+SSH procedure and UI references see [Desktop login](vps-desktop-login.md).
+Muse VM setup keeps its maintained helper path in onboarding.
 
 1. Open **Channel Manager → Add Channel** (`/channel_manager` → `/add_channel`).
    Reuse an existing matching channel. The app's local channel key/name and the

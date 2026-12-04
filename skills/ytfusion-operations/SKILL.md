@@ -57,6 +57,7 @@ existing guides; they do not authorize editing or publishing either repository.
    | Muse native service, private bridge, Space controls and recovery | [Native behind Space](references/native-space.md) | Existing native engine and maintained host adapter |
    | Muse Drive Inbox, persistent visual queue and upload History | [Upload Workspace](../ytfusion-upload-workspace/SKILL.md) | Private Space actions and the native engine |
    | Own GCP project, APIs, public branding pages, publishing, or clients | [Google project](references/google-project.md) | Google Cloud / site hosting / native client import |
+   | Download a client or move a saved Google connection | [Connections](references/connections.md) | `/connections` |
    | First channel/Drive connection, additional account, or re-login | [Channels and Drive](references/accounts.md) | `/channel_manager`, `/add_channel`, `/gdrive-downloader` |
    | Upload final video packages from Drive or local output | [YT Upload](references/yt-upload.md) | `/fitur_tambahan/yt_upload` |
    | Upload defaults, thumbnail/playlist, Drive history and cleanup | [Upload workflow contract](references/upload-workflow.md) | Native YT Upload and its Muse Space bridge |

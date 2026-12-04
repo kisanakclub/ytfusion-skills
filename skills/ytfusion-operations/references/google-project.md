@@ -50,9 +50,23 @@ uploads, and the OAuth receiver are separate choices:
 | Assigned route | Client and endpoint |
 | --- | --- |
 | Local native login | Desktop client installed for localhost on the management device; public branding can use Firebase or an owned site |
-| VPS runtime with login on a local device | Desktop login on that device, then supported private connection transfer to the VPS; installing the client locally requires no VPS Web callback |
+| VPS runtime with callback on a Mac/PC | Native Add Channel through an SSH local forward using a Desktop client, or private transfer of an existing local connection; see the native Desktop login guide |
 | Direct login on an HTTPS VPS dashboard | Web client bound to that dashboard hostname and exact registered callback; branding can be elsewhere or share an owned hostname |
 | Muse agent_executor | Choose its supported receiver/browser or existing matching grant; native setup/install endpoints are conditional on choosing the native route |
+
+Native API Setup orders choices as runtime location → **Callback Google** →
+server details. Callback uses the same **Desktop app** / **Web app** labels as
+Add Channel. Their small subtitles show **Callback Mac/PC · localhost** and
+**Callback VPS · HTTPS**. Desktop hides the HTTPS hostname field and labels the
+next section Server tujuan. Web uses Server & alamat dashboard.
+Runtime location remains a separate choice above callback. The setup overview and
+How it works map use the same callback terms. The VPS choice uses a server
+icon. See the [anonymous callback UI reference](../assets/api-setup-callback.png),
+rendered from source 78251ada (4 December 2026). A Desktop channel can be saved
+on the VPS using the [native SSH loopback route](vps-desktop-login.md), or an
+existing local connection can be transferred privately. API Setup's Desktop
+install button still installs on the management Mac/PC; upload its JSON on the
+tunneled VPS Add Channel page at first use.
 
 Desktop does not mean a callback on the Firebase site. A Web client does not
 become Desktop because its JSON filename says Drive. Read actual client types

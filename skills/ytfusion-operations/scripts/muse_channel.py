@@ -5,6 +5,7 @@ import getpass
 import hmac
 import os
 from pathlib import Path
+import stat
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -60,6 +61,34 @@ def receive(path):
                 raise TimeoutError("Consent session expired")
 
 
+def private_inbox(path):
+    parent = path.parent.stat()
+    if (not path.is_absolute() or parent.st_uid != os.getuid()
+            or parent.st_mode & 0o077 or os.path.lexists(path)):
+        raise ConnectionCheckError("Use a new filename inside your own private directory")
+
+
+def read_handoff(path):
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except FileNotFoundError:
+            time.sleep(0.25)
+            continue
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                    or info.st_mode & 0o077 or info.st_nlink != 1):
+                raise ConnectionCheckError("Expected a private callback file")
+            path.unlink()
+            data = stream.read(16385)
+            if len(data) > 16384:
+                raise ConnectionCheckError("Callback file too large")
+            return data.decode().strip()
+    raise ConnectionCheckError("Private handoff expired; check native registry")
+
+
 def connect(args):
     from google_auth_oauthlib.flow import Flow
     from google.auth.transport.requests import AuthorizedSession
@@ -78,11 +107,14 @@ def connect(args):
     scopes = native.channel_auth_scopes(native.SCOPES, None, args.earnings)
     flow = Flow.from_client_config(config, scopes=scopes, redirect_uri=args.redirect,
                                    autogenerate_code_verifier=True)
+    if args.callback_file:
+        private_inbox(args.callback_file)
+    elif not sys.stdin.isatty():
+        raise ConnectionCheckError("Provide --callback-file for a headless VM")
     url, state = flow.authorization_url(access_type='offline', prompt='consent')
     print(url, flush=True)
-    if not sys.stdin.isatty():
-        raise ConnectionCheckError("Private interactive terminal required")
-    response = getpass.getpass('Callback URL from private receiver file: ')
+    response = (read_handoff(args.callback_file) if args.callback_file else
+                getpass.getpass('Callback URL from private receiver file: '))
     flow.fetch_token(code=callback_code(response, args.redirect, state), timeout=45)
     creds = flow.credentials
     if not creds.refresh_token or not set(scopes) <= set(native.granted_scopes(creds) or ()):
@@ -124,6 +156,7 @@ if __name__ == '__main__':
     vm.add_argument('--project-key', default='')
     vm.add_argument('--allow-brand-alias', action='store_true',
                     help='Accept a Brand Account alias after exact assigned channel ID verification')
+    vm.add_argument('--callback-file', type=Path, help='New VM path for atomic private handoff')
     vm.add_argument('--earnings', action='store_true')
     args = parser.parse_args()
     try:

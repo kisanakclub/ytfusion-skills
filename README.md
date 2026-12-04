@@ -25,6 +25,8 @@ dalam skill Operations yang sama. Akses SSH ke VPS dan akses repo dari VPS
 diperiksa terpisah; pengiriman bundle saja belum membuktikan update mandiri.
 Instalasi kosong mengikuti [panduan tambah channel dan koneksi Drive](skills/ytfusion-operations/references/accounts.md),
 termasuk pemilihan metode login, impor koneksi, serta pemeriksaan hasilnya.
+Untuk mengunduh client OAuth atau koneksi yang sudah tersimpan, gunakan native
+**Connections & backups** dan [panduan Connections](skills/ytfusion-operations/references/connections.md).
 Jika perlu project sendiri, ikuti [panduan GCP, branding, dan publish](skills/ytfusion-operations/references/google-project.md).
 Agen menyiapkan project/API, halaman publik, client, dan pemasangannya sesuai
 tugas. Untuk halaman branding Muse baru, pilihan utama adalah **Firebase Hosting

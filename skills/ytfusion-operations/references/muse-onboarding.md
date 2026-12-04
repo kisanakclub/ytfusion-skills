@@ -12,6 +12,12 @@ connector is not permission to redesign the product.
 
 ## Start from the user-facing guide
 
+Prepare the native **Connections** Space alongside Upload and Analytics for
+client/connection downloads. Follow
+[Connections](connections.md), using the assigned installation's native page,
+local inventory and explicit export action. Its file-download transport needs
+deployed proof in addition to the existing read/refresh checks.
+
 The user starts in YtFusion **Extra Features → Agent Setup → Muse**, chooses
 future-job preferences, copies the setup instructions and pastes them into Muse.
 That prompt plus this repository must be sufficient procedural input. Do not
@@ -325,11 +331,17 @@ Inspect differing review counts separately before changing any package status.
    Resolve the assigned public handle to its UC ID before consent. Use a fresh
    local channel key, the assigned browser profile and the installed Desktop client
    for this assignment. Read these values per instance.
+   Before starting the receiver, check VM egress to the token endpoint and both
+   Google endpoints used by the helper (www.googleapis.com and
+   openidconnect.googleapis.com). Exercise the same network path without a
+   token; an HTTP response confirms reachability only. Resolve approval timeouts
+   before starting consent. Use a fresh private filename per attempt. On
+   FileExistsError check the native registry before deciding to retry.
    It follows Ajo's VM-side authorization and native registration with a real
    loopback receiver. On the device running the assigned browser, run
    `python3 muse_channel.py receive PRIVATE_NEW_FILE` inside a private directory.
    It prints a temporary loopback redirect. Only Python is needed on the Mac.
-3. In a private interactive terminal on the VM, from the YtFusion checkout run
+3. On the VM, from the YtFusion checkout run
    `PYTHONPATH=src venv/bin/python /path/to/muse_channel.py connect --redirect REDIRECT --project PROJECT_ID --channel LOCAL_KEY --channel-id UC_ID --email AUTH_EMAIL`.
    Supply the installed client key with `--project-key` if required and
    `--earnings` for monetary access. Open the authorization link in the assigned
@@ -338,7 +350,16 @@ Inspect differing review counts separately before changing any package status.
    Account, use --allow-brand-alias with helper revision b94a111 or later. This
    accepts a Google Brand alias only after exactly one authenticated channel
    matches the expected UC ID. Keep exact email matching for ordinary accounts.
-   When the receiver succeeds, deliver the file contents directly
+   On headless Muse pass `--callback-file ABSOLUTE_NEW_VM_PATH` at startup,
+   inside an owner-only directory (0700). Keep the printed consent URL private.
+   The owner runs the Mac receiver when local shell access is unavailable.
+   After consent use Muse device file transfer, stage the completed upload in
+   the private VM directory, chmod 0600, then atomically rename it to the
+   waiting path on the same filesystem. The helper consumes and unlinks it.
+   Remove the Mac receiver output and any intermediate upload/URL files after
+   handoff or expiry. Confirm cleanup on each device. If verification failed,
+   check native registry before starting fresh; never replay a used code.
+   With a private interactive terminal, deliver the file contents directly
    into the requesting terminal's hidden input through an authorized private
    handoff. Never put the callback in chat or command arguments. Remove the
    receiver file when consumed or expired. The VM verifies state, project,
