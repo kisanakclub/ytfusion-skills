@@ -669,11 +669,22 @@ native render the inline feedback and latest task on reopen. Remove duplicate
 status banners in the adapter. Keep actual execution, persistent records and
 verified private side-chat delivery in the owner-scoped bridge.
 
+Set museChatDelivery on the native page element before mounting the script.
+For a verified enabled periodic relay, use {mode: "scheduled", intervalMinutes: N}
+with the actual positive integer cadence. For a verified parent relay that runs
+when Muse is active, use {mode: "when-active"}. With unknown or disabled
+delivery, omit the property. Read the owner installation configuration and
+refresh this setting if delivery changes. Account names do not determine the
+mode. This display setting must never create a schedule. The native card shows
+the notice while queued or running and removes it on a terminal update. Keep
+delivery evidence and timestamps in the detail view.
+
 For installation acceptance, submit exactly one read-only Cek masalah upload
 from the owner browser. The same receipt covers all checks, even on a fresh
 installation with empty history:
 1. Observe feedback beside the submitting button and open Pantau tugas for the
-   accepted ID (Lihat hasil if already terminal).
+   accepted ID (Lihat hasil if already terminal). Verify the inline chat timing
+   matches the installed relay and disappears on completion.
 2. After completion, reopen the Space and click Lihat hasil above the forms.
    Match the ID, target and native outcome.
 3. Independently open the configured side chat. Without posting the ID or
