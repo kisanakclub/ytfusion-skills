@@ -629,3 +629,40 @@ the user. For direct submission, install an owner-scoped dispatchMuseTask({actio
 when clipboard access is unavailable. Opening the page must not start OAuth,
 enqueue a video, export credentials or refresh analytics. Reopen the published
 Space, copy a sample command and check each destination before reporting ready.
+
+Track accepted tasks by the dispatch receipt. Show the action, target, last update
+and a progress link in the Space. Preserve active tasks and history across reloads.
+Use one owner-private side chat named “Muse Quick Actions” for progress. Include
+the same task ID and the actual outcome there so the owner can follow a request
+without asking in the main chat. When a task needs input, state the next action.
+Distinguish an ended worker from a successful operation. For example, an expired
+Add Channel handoff must retain its expired outcome even after the owner closes
+the task. Closing a task must not start another authorization attempt.
+
+For acceptance, send one read-only upload diagnostic from the published Space.
+Reopen its history and independently open the side chat. Match the ID and
+outcome in both without pasting the receipt into chat. Use the chat list when
+a direct link or pin is unavailable. Verify delivery on each new installation.
+
+Show immediate feedback at the point of submission. While awaiting dispatch,
+show Mengirim. On a real receipt show Diterima, the action, target and a
+detail link. Use Sedang diproses only after a recorded worker start. Post a
+short acknowledgment to the owner's progress chat at the earliest supported
+event, then post the outcome automatically. When chat can only post later,
+explain when beside the Space receipt. Deduplicate by task ID and stage.
+Verify a fresh read-only task without prompting the worker or pasting its ID
+into chat. Observe acknowledgment and outcome separately; a repaired historical
+message verifies recovery only.
+
+Use the native Quick Actions status renderer for all Spaces. Before its script
+mounts, install openMuseTask(taskId) to reveal the matching persistent detail,
+and getLatestMuseTask() to read the most recent owner-scoped record or null.
+Map executor records to {taskId, subject, state}, with subject containing the
+action and target and state one of queued, running, succeeded, failed, expired,
+closed. After dispatch, forward changes to the page element as CustomEvent
+muse-task-update with the mapped record in detail. Supply the current state
+in the dispatch receipt when available. Reuse existing status polling or
+subscriptions and send the current record after the receipt renders. Let
+native render the inline feedback and latest task on reopen. Remove duplicate
+status banners in the adapter. Keep actual execution, persistent records and
+verified private side-chat delivery in the owner-scoped bridge.
