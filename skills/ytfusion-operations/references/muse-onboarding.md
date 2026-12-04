@@ -26,7 +26,7 @@ user, or access to another Muse instance. The user supplies account choices,
 repository entitlement and required login/consent; Muse performs the preparation.
 If the app UI is unavailable, use the “Mulai di Muse” entry in the package README.
 
-Collect missing inputs once: GitHub account entitled to the assigned edition,
+Read the optional account assignments in the copied setup prompt first. The Chrome profile identifies the browser context only. Resolve the channel to the intended UC ID before consent. Collect missing inputs once: GitHub account entitled to the assigned edition,
 GCP owner/browser profile, channel URL/account, Drive account/source folder, and
 branding contact. Reuse answered choices; ask only the unresolved subset later.
 Use the prompt's privacy/timezone/cleanup defaults for future jobs, not permission
@@ -616,3 +616,16 @@ from durable checkpoints after a host response failure rather than repeating
 account setup, completed fetches or artifact creation.
 
 For Connections acceptance, follow the [owner download checks](connections.md#owner-downloads-in-a-muse-space). Verify all three populated tabs in the production owner browser, including a repeat download. Report empty inventory separately.
+
+### Muse Quick Actions
+
+After the operational Spaces are available, mount the Muse Quick Actions tab of Agent Setup
+`/fitur_tambahan/agent_setup?tab=quick-actions` from the assigned installation in a
+Muse Quick Actions Space. Use `src/templates/muse_quick_actions.html` and its
+native styles. Resolve its `data-muse-action` links to this owner's
+Drive Inbox and Upload Queues views, Channel Analytics and Connections Spaces. Discover their
+actual destinations on this account. Schedule, performance, upload diagnostics and Add Channel forms prepare commands for
+the user. For direct submission, install an owner-scoped dispatchMuseTask({action, fields}) on the native page element before its script mounts. Map the four fixed action IDs to validated server-side task templates. Use the supported private agent task dispatcher, coalesce pending duplicate submissions, and return {taskId} only on actual acceptance. Preserve scope restrictions in the native prompts. Verify one read-only task reaches the assigned Muse with a matching receipt; a clipboard copy or open chat is not dispatch. Leave the native copy flow active if no verified dispatcher is installed. Queue preparation opens the native package and queue picker. Keep the performance refresh opt-in and diagnostics read-only. Preserve the editable inputs and selectable output
+when clipboard access is unavailable. Opening the page must not start OAuth,
+enqueue a video, export credentials or refresh analytics. Reopen the published
+Space, copy a sample command and check each destination before reporting ready.
