@@ -50,8 +50,13 @@ of a generated link does not prove that the owner has opened the SSH connection.
    before changing it. Do not remove all key restrictions as a workaround.
 2. In the box labelled Jalankan di Terminal Mac/PC click Salin perintah,
    open the owner's Mac/PC Terminal, paste and press Enter. The UI distinguishes
-   the SSH password prompt from the later YtFusion app login. An open, silent
-   Terminal is expected with ssh -N. Keep it open through Google consent.
+   the SSH password prompt from the later YtFusion app login. The generated ssh -T command prints SSH authentication success, the exact
+   browser URL using the chosen local port, the YtFusion login step, and the
+   instruction to keep Terminal open until the channel is saved, then Ctrl+C.
+   It runs only a printed message and an idle stdin reader on the server.
+   SSH authentication success does not by itself prove that a key allows port
+   forwarding; opening the app still verifies the forwarded path.
+   Keep the Terminal open through Google consent.
    Command copy supports public HTTP dashboards through a browser copy fallback. The
    page displays a safe shell-quoted command with an explicit loopback bind and
    ExitOnForwardFailure. Keep Terminal open. User SSH authentication happens in
@@ -107,7 +112,7 @@ JSON type. The project card marks JSON Desktop tersimpan or JSON Web tersimpan.
 Connection grants (token.pickle) are created after Google sign-in; Token files
 imports an existing matching client JSON and token pair.
 
-Anonymous UI references from source 099213dd (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
+Anonymous UI references from source 82491701 (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
 [installed Desktop project](../assets/add-channel-desktop-installed.png),
 [SSH setup](../assets/add-channel-desktop-ssh.png),
 [contextual VPS login](../assets/login-vps-tunnel.png) and
@@ -116,3 +121,10 @@ preview_add_channel.py exercises local Mac, VPS IP, loopback and HTTPS layouts,
 new/saved clients, command copy, ports/key paths, keyboard and 320/390px widths.
 Those fixture checks establish UI behavior. Google consent, an actual SSH
 session, production user scopes and channel identity remain live checks.
+
+The printed guidance and Ctrl+C teardown were exercised on a separate SSH
+forward on 4 December 2026: the app login returned HTTP 200, then Ctrl+C removed
+the local listener. This proves the Terminal guidance/tunnel lifecycle, while
+real Google channel consent remains a separate acceptance step. Previously
+started ssh -N commands remain silent; guidance appears with the new generated
+command.
