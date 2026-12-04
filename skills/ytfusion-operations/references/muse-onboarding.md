@@ -666,3 +666,11 @@ subscriptions and send the current record after the receipt renders. Let
 native render the inline feedback and latest task on reopen. Remove duplicate
 status banners in the adapter. Keep actual execution, persistent records and
 verified private side-chat delivery in the owner-scoped bridge.
+
+For owner-browser QC, open the published Space with a completed task. Above
+the forms, click Lihat hasil and match the detail to the latest stored receipt.
+Submit one read-only Cek masalah upload. Verify the submitting card itself
+shows Menunggu giliran and Pantau tugas as soon as the receipt arrives. Check
+the private chat separately: a working progress button and an existing result
+do not establish when the chat acknowledgment arrives. Report observed timing
+for this installation, since worker and relay delivery can differ.
