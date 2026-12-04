@@ -83,6 +83,22 @@ Native downloads preserve their current import formats. YouTube ZIP contains
 `ytfusion-drive-connection/v1`. Avoid importing an untrusted pickle; use the
 source and destination installations the user assigned.
 
+### Owner downloads in a Muse Space
+
+In the production Space, each click on a native client, channel or Drive row
+starts a fresh download for that catalog item. The same owner can download it
+again. Check the host-provided authenticated, non-delegated owner identity on
+each export request. A logged-in native VM session alone only authenticates
+the bridge. Verify the viewer context in the deployed browser.
+
+Aminna's working transport binds a fresh browser public key to the owner
+request, encrypts the native export before temporary blob storage, decrypts
+in the requesting browser and removes the temporary blob after retrieval.
+Keep the private key in browser memory. Never return plaintext credentials
+in a Space action response. Retain the native tabs and download controls;
+keep fixture panels and pilot banners out of the operator UI. Do not carry
+a one-download pilot limit or a per-click chat approval into normal use.
+
 ## Completion evidence
 
 Verify the deployed Space inventory against that same native installation.

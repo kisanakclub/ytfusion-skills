@@ -57,7 +57,7 @@ flowchart TD
     W --> N
     N --> U["YT Upload Space → Sync status → verify Inbox and queue"]
     N --> S["Channel Analytics Space → Refresh overview → verify channel and update time"]
-    N --> K["Connections Space → compare native inventory → verify private download transport"]
+    N --> K["Connections Space → compare native inventory → verify repeatable owner downloads"]
 ```
 
 The account branches can progress independently. For exact commands and Brand
@@ -614,3 +614,5 @@ is transport evidence, not a successful live upload. A Reach
 connection failure does not block other reports or the cached dashboard. Resume
 from durable checkpoints after a host response failure rather than repeating
 account setup, completed fetches or artifact creation.
+
+For Connections acceptance, follow the [owner download checks](connections.md#owner-downloads-in-a-muse-space). Verify all three populated tabs in the production owner browser, including a repeat download. Report empty inventory separately.
