@@ -47,7 +47,11 @@ and form visibility, without copying credentials or starting Google consent.
    from the public IP/domain session. The contextual VPS login note explains
    this route; use the existing VPS app credentials, then native redirects back
    to Add Channel. A login page alone is not an OAuth or tunnel failure. Select
-   an installed project or upload the actual Desktop OAuth JSON at first use.
+   an existing Desktop project stored on that VPS. The tunnel selector also
+   lists Desktop clients previously installed alongside a Web client even when
+   localhost has no separate binding. Only request a Desktop JSON upload when
+   the needed client is absent. This selection reads existing files and leaves
+   the Web binding and original JSON unchanged.
 4. Enter the internal channel key, then connect Google and choose the intended
    YouTube/Brand channel in the assigned browser profile. The tunneled page and
    callback must use the same browser session and local address. Do not paste
@@ -61,8 +65,8 @@ and form visibility, without copying credentials or starting Google consent.
 The native service receives the callback through the SSH connection, with its
 existing pending-state, PKCE, session, validation and channel commit logic.
 No callback file or separate receiver script is used by this VPS UI procedure.
-A local Desktop JSON saved on the Mac still needs to be selected/uploaded in the
-VPS's tunneled page. The API Setup Mac install action saves to the Mac. Its
+A Desktop JSON saved only on the Mac must be uploaded in the VPS's tunneled
+page. Reuse any matching Desktop client already stored on the VPS instead. The API Setup Mac install action saves to the Mac. Its
 readiness indicator does not prove a Desktop client has reached the VPS.
 
 ## Muse route and reuse
@@ -82,9 +86,13 @@ static/css/google_connection.css and static/js/channel_ssh_login.js from the
 assigned native revision. The Connection guide groups both local and VPS SSH
 under Desktop app, with Web app alongside. Preserve local Mac JSON upload,
 existing-client selection, independent destination selection, keyboard support
-and no side effects from switching tabs.
+and no side effects from switching tabs. Desktop/Web options identify their
+JSON type. The project card marks JSON Desktop tersimpan or JSON Web tersimpan.
+Connection grants (token.pickle) are created after Google sign-in; Token files
+imports an existing matching client JSON and token pair.
 
-Anonymous UI references from source 78251ada (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
+Anonymous UI references from source 38c04e4a (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
+[installed Desktop project](../assets/add-channel-desktop-installed.png),
 [SSH setup](../assets/add-channel-desktop-ssh.png),
 [contextual VPS login](../assets/login-vps-tunnel.png) and
 [connection guide](../assets/add-channel-connection-guide.png). The companion

@@ -65,8 +65,8 @@ icon. See the [anonymous callback UI reference](../assets/api-setup-callback.png
 rendered from source 78251ada (4 December 2026). A Desktop channel can be saved
 on the VPS using the [native SSH loopback route](vps-desktop-login.md), or an
 existing local connection can be transferred privately. API Setup's Desktop
-install button still installs on the management Mac/PC; upload its JSON on the
-tunneled VPS Add Channel page at first use.
+install button still installs on the management Mac/PC; select a matching Desktop client already saved on the VPS, or upload that JSON
+on the tunneled VPS Add Channel page if the client is absent.
 
 Desktop does not mean a callback on the Firebase site. A Web client does not
 become Desktop because its JSON filename says Drive. Read actual client types
