@@ -32,7 +32,11 @@ and form visibility, without copying credentials or starting Google consent.
    client reports administratively prohibited, inspect the actual key/daemon
    policy and obtain authorization for a narrowly limited YtFusion endpoint
    before changing it. Do not remove all key restrictions as a workaround.
-2. Copy the generated command and run it in the owner's Mac/PC Terminal. The
+2. In the box labelled Jalankan di Terminal Mac/PC click Salin perintah,
+   open the owner's Mac/PC Terminal, paste and press Enter. The UI distinguishes
+   the SSH password prompt from the later YtFusion app login. An open, silent
+   Terminal is expected with ssh -N. Keep it open through Google consent.
+   Command copy supports public HTTP dashboards through a browser copy fallback. The
    page displays a safe shell-quoted command with an explicit loopback bind and
    ExitOnForwardFailure. Keep Terminal open. User SSH authentication happens in
    Terminal. Merely generating/copying the command does not establish a tunnel.
