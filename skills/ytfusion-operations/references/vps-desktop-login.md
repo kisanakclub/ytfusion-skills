@@ -27,12 +27,22 @@ and form visibility, without copying credentials or starting Google consent.
    SSH username and actual VPS address. Port & SSH key contains SSH port,
    YtFusion service port, local forward port and an optional local private-key
    path. Defaults are 22, 5050 and 15050. Confirm these against the installation.
+   Verify SSH forwarding is allowed for the selected key. A key with restrict
+   denies forwarding even though ordinary SSH commands and updates work. If the
+   client reports administratively prohibited, inspect the actual key/daemon
+   policy and obtain authorization for a narrowly limited YtFusion endpoint
+   before changing it. Do not remove all key restrictions as a workaround.
 2. Copy the generated command and run it in the owner's Mac/PC Terminal. The
    page displays a safe shell-quoted command with an explicit loopback bind and
    ExitOnForwardFailure. Keep Terminal open. User SSH authentication happens in
    Terminal. Merely generating/copying the command does not establish a tunnel.
 3. Open Add Channel from step 2 in the UI. Log into that YtFusion installation
-   again if requested. The URL uses 127.0.0.1 with the chosen local port. Select
+   again if requested. The URL uses 127.0.0.1 with the chosen local port.
+   That address forwards the VPS app to the Mac browser. It does not require
+   running native YtFusion on the Mac. Its browser login session is separate
+   from the public IP/domain session. The contextual VPS login note explains
+   this route; use the existing VPS app credentials, then native redirects back
+   to Add Channel. A login page alone is not an OAuth or tunnel failure. Select
    an installed project or upload the actual Desktop OAuth JSON at first use.
 4. Enter the internal channel key, then connect Google and choose the intended
    YouTube/Brand channel in the assigned browser profile. The tunneled page and
@@ -71,7 +81,8 @@ existing-client selection, independent destination selection, keyboard support
 and no side effects from switching tabs.
 
 Anonymous UI references from source 78251ada (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
-[SSH setup](../assets/add-channel-desktop-ssh.png) and
+[SSH setup](../assets/add-channel-desktop-ssh.png),
+[contextual VPS login](../assets/login-vps-tunnel.png) and
 [connection guide](../assets/add-channel-connection-guide.png). The companion
 preview_add_channel.py exercises local Mac, VPS IP, loopback and HTTPS layouts,
 new/saved clients, command copy, ports/key paths, keyboard and 320/390px widths.
