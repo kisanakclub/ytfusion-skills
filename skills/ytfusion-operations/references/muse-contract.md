@@ -4,6 +4,9 @@ Read this before setting up or changing a Muse executor, Upload Workspace or
 Analytics dashboard. It defines the shared boundaries; read only the linked
 feature references needed by the assignment. Routine uploads and reports reuse
 the verified implementation and do not repeat full setup or UI acceptance.
+Full initial setup includes YT Upload, Channel Analytics and Connections Spaces.
+Use [the onboarding progress contract](muse-onboarding.md#report-progress-in-the-main-chat)
+to show phase, verified setup percentage, next step and any owner action in chat.
 
 ## Required architecture for a new Muse
 
@@ -111,6 +114,7 @@ path that the user will actually invoke, not only an isolated replacement helper
 | Refresh action | Click the real control once; follow its scoped request/task through actual collection, validated durable commit and readback to the same already-open viewer. Task acknowledgement is not running; task done alone is not successful collection. Source success dates come from collection, not dispatch/import/view clocks. Verify duplicate clicks share the in-flight request and failures retain the last success. |
 | Queue/executor connection | A held job survives reload and the actual adapter reads that exact ID, revision, settings and dates. Verify supported claim/control semantics with isolated transport and unchanged production authorization. Prepared and worker-accepted Queued remain distinct. Export/dry-run alone proves preparation, not an operational queue. |
 | Native Space integration | A fresh real viewer reads the native service and its controls work without AI dispatch. Verify iframe/mount/transport and session recovery, not only direct action invocation. Native confirmations must actually ask and respect the answer; a sandbox silently cancelling them is an incomplete action, not safe parity. Keep binary assets on a bounded authenticated host path. |
+| Connections Space | Inventory matches that same native installation. An explicit synthetic export reaches the owner's browser with the intended filename/bytes through supported private download transport. Do not expose credentials or export a real grant just to test the download. Local inventory does not prove Google grant validity. |
 | Authorized real upload | Persist YouTube acceptance before finishing. Verify the same video's settings, thumbnail/playlist, recognized Drive receipt readback and assigned cleanup. Resolve uncertain outcomes before another insert; finishing failure resumes that video. Unassigned live transfer stays untested. |
 
 Refresh acceptance follows the feature's existing collection scope. Analytics

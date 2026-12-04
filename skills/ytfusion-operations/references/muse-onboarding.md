@@ -7,7 +7,7 @@ user intervention. Setup alone does not authorize an upload, publication or Live
 
 Read the [implementation and completion contract](muse-contract.md) before setup
 or a relevant update. It binds the native behavior, allowed host adaptations and
-completion evidence for both dashboards and the executor; free choice of a
+completion evidence for the assigned Spaces and native engine; free choice of a
 connector is not permission to redesign the product.
 
 ## Start from the user-facing guide
@@ -45,7 +45,7 @@ flowchart TD
     C -->|Yes| V["Verify project, scopes and exact channel ID on Muse"]
     C -->|No| H["Muse helper starts OAuth → select channel in assigned Chrome profile"]
     H -->|Mac receiver gets callback| V
-    H -.->|Receiver unavailable| M["Mac Channel Manager → Local device → private connection transfer"]
+    H -.->|Receiver unavailable| M["Mac Channel Manager → Desktop app → Mac/PC ini → private transfer"]
     M --> V
     B --> D{"Matching Drive connection?"}
     D -->|On Muse| W["Verify Drive account and join assigned workspace"]
@@ -57,6 +57,7 @@ flowchart TD
     W --> N
     N --> U["YT Upload Space → Sync status → verify Inbox and queue"]
     N --> S["Channel Analytics Space → Refresh overview → verify channel and update time"]
+    N --> K["Connections Space → compare native inventory → verify private download transport"]
 ```
 
 The account branches can progress independently. For exact commands and Brand
@@ -69,8 +70,8 @@ For device registration and private imports, follow [Join a Drive workspace](#jo
 | --- | --- | --- |
 | Source and skills | Follow [pre-clone access](setup.md#pre-clone-access-for-a-new-muse); install required skills and verify discovery | Assigned source readable, revision recorded, installed skills found; source-access blocker stops installation only |
 | Native foundation | Follow [native-space](native-space.md) and its maintained kit; use one installation, persistent identity, [first native login](#first-native-login-on-a-fresh-private-muse-vm), private bridge and required cold-start overlay | Authenticated native response from Space and safe restart/reconnect evidence; a login page or cached shell response is not acceptance |
-| Google and Spaces | Follow the Google/accounts sections below; new project unless assigned otherwise; extract both UIs from that source | Verified channel ID/Drive workspace, required API/grant evidence, two private Spaces connected to native; approved bounded live read via Space |
-| Operator acceptance | Use the native contract's checks for both dashboards; compare result, not just appearance | Native refresh changes the same viewer, cached navigation stays cached, peer queue/receipt states remain native, errors/progress are surfaced; upload/delete only on separately assigned test data |
+| Google and Spaces | Follow the Google/accounts sections below; new project unless assigned otherwise; extract YT Upload, Channel Analytics and Connections from that source | Verified channel ID/Drive workspace, required API/grant evidence, all three private Spaces connected to native; approved bounded live read via Space |
+| Operator acceptance | Use the native contract's checks for each assigned Space; compare result, not just appearance | Native refresh changes the same viewer, cached navigation stays cached, peer queue/receipt states remain native, errors/progress are surfaced; Connections inventory matches native and private download works with a synthetic file; upload/delete only on separately assigned test data |
 
 At a blocker, report the failed stage, evidence, what remains usable, and the
 smallest user action with a direct supported UI path. Continue independent setup
@@ -81,21 +82,39 @@ commands or assignment JSON when Muse can prepare them.
 ### Report progress in the main chat
 
 At kickoff, each verified milestone, a change in who must act, and completion,
-post one compact update in the owner's language in the main chat. Use the four
-stages above as stable labels. Show the active stage and subtask, the latest
-verified result, and who does what next. For progress, count only stages whose
-completion evidence is met (each counts 25%). Label this as verified milestones,
-not elapsed time or an ETA. Parallel work can advance while a stage stays open.
+post one compact update in the owner's language in the main chat, without
+waiting for a status question. Number the four stages above 1–4 and keep them
+stable through retries and resumes. Count a completed stage only after its
+evidence passes: 0/25/50/75/100% are verified setup milestones, not elapsed time,
+an ETA or the number of commands run. Independent work can advance while a stage
+stays open; name the incomplete evidence rather than inventing an intermediate
+percentage. Keep the latest status and pending action in the private progress
+checkpoint, alongside the source/skill revisions and artifact identities.
 
-For example: **Waiting for you · Google and Spaces · Connect Drive**.
-“YouTube channel ID verified. Open the Drive consent card in this chat and
-choose the assigned account. After approval I will verify the workspace.”
+Use a short status with these fields:
+
+> Setup 50% · Phase 3/4 · Waiting for you — Connect Drive
+> Done: native bridge and YouTube channel ID verified.
+> Your action: open the Drive consent card and choose the assigned account.
+> Next: I verify Drive/workspace, then finish the three Spaces and operator QC.
+
+Translate labels into the owner's language. When Muse is working, say Running
+and No action needed instead of a user-action line. Include the exact supported
+card/link when waiting, which permission/identity is needed, and what Muse will
+do once it is observable. Never leave the owner with an unexplained tool pause,
+an expired card, or a completed subtask and no next step.
 If a card expires, report that immediately when observed and give the exact
 retry action. If Muse can proceed, say what is running and continue in the
 same task; never end a runnable step asking for “continue”. If a new message
 is technically required to resume, say exactly when and what to reply.
-On resume, read the private checkpoint and continue at the next unfinished
-step. Report 100% only after operator acceptance for both assigned Spaces.
+On resume, read the private checkpoint, inspect whether the pending action has
+already succeeded, report the resumed phase, and continue at the next unfinished
+step. Existing valid consent is reused. Report 100% only after operator acceptance
+for all assigned Spaces; a full first setup includes Upload, Analytics and
+Connections. List the tested operations and any unassigned live upload/delete
+checks separately. An empty channel/Drive can pass native empty-state and
+synthetic action checks; do not create a video, delete data or move credentials
+merely to make the percentage reach 100.
 
 ### Keep setup evidence independent of chat coaching
 
@@ -115,6 +134,13 @@ live commissioning. Only a genuinely untouched instance following the published
 UI prompt and guides, with user choices/consents but no extra technical coaching,
 proves first-run reproducibility. Keep pending live checks explicit; a successful
 old upload or fixture tests do not satisfy them.
+
+Retain successful new-instance tests as live evidence for the operations they
+actually exercised, even if technical coaching was needed. Record instance
+readiness separately from guide reproducibility. Reconcile required chat-only
+instructions into the maintained guide/helper, then reuse unchanged successful
+evidence; do not discard all prior tests or repeat OAuth merely because the
+documentation was improved. A documentation audit is not a new live setup test.
 
 ### First native login on a fresh private Muse VM
 
@@ -373,8 +399,8 @@ Inspect differing review counts separately before changing any package status.
    assigned profile forward before resuming. If the receiver expired, start a
    fresh session. Diagnose the reported validation failure before another login.
 4. If the browser-side receiver or private handoff is unavailable, use the pilot
-   fallback: native Mac Channel Manager → Add Channel → Google login → Local
-   device, then privately transfer the matching connection to the VM.
+   fallback: native Mac Channel Manager → Add Channel → Google login → Desktop
+   app → Mac/PC ini, then privately transfer the matching connection to the VM.
    A configured HTTPS Web client is also supported for an assigned dashboard.
 
 Desktop loopback requires a real receiver reachable by the authorizing browser.
@@ -458,7 +484,8 @@ page in one handoff (account selection if blocked, 2FA if prompted, consent).
 Resume at the first permitted screen once completion is observable. Ask for
 one completion signal only if the host cannot observe the transition. For a
 full setup assignment, carry the same task through public branding URL checks,
-OAuth and both Spaces’ native read/refresh checks before the final report.
+OAuth, the Upload/Analytics native read/refresh checks and Connections inventory/
+private-download checks before the final report.
 
 Before asking the user to focus a window, copy a file or repeat login, inspect
 supported computer/file-transfer controls and use them when allowed. Confirm

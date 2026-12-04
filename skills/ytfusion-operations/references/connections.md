@@ -21,7 +21,7 @@ selected client or connection. Inventory reads local files and cached identity;
 
 | User intent | Native download | Destination |
 | --- | --- | --- |
-| Sign in and add a new channel or Drive account | New login → Desktop row → JSON | Add Channel → Google login → Local device, or Drive connection → own client |
+| Sign in and add a new channel or Drive account | New login → Desktop row → JSON | Native Desktop Add Channel on Mac/PC or documented VPS SSH flow; Muse uses its maintained helper. Drive uses its separate own-client flow |
 | Configure a dashboard with registered HTTPS callbacks | New login → Web row → JSON | Existing YouTube API Setup / supported server installation procedure |
 | Reuse a channel already connected on the source | YouTube backup → channel row → ZIP | Extract the ZIP, then Add Channel → Token files with its matching token.pickle and client_secret.json |
 | Reuse a connected Drive account | Drive backup → account row → Backup JSON | Drive connection → Import connection, then verify/join the workspace on the destination |
@@ -51,6 +51,8 @@ for metadata presentation and the [native diagram reference](../assets/connectio
 check alongside current source.
 
 ## Connections Space
+
+Use the [Connections mount and transport adapter](../assets/native-space-reference/connections/README.md) with the current native renderer. Verify the private host actions before enabling downloads.
 
 When preparing the assigned Connections Space, reuse the current native
 `src/templates/connections.html`, its `src/templates/partials/connections_flow.html`,

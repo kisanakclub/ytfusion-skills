@@ -52,7 +52,7 @@ uploads, and the OAuth receiver are separate choices:
 | Local native login | Desktop client installed for localhost on the management device; public branding can use Firebase or an owned site |
 | VPS runtime with callback on a Mac/PC | Native Add Channel through an SSH local forward using a Desktop client, or private transfer of an existing local connection; see the native Desktop login guide |
 | Direct login on an HTTPS VPS dashboard | Web client bound to that dashboard hostname and exact registered callback; branding can be elsewhere or share an owned hostname |
-| Muse agent_executor | Choose its supported receiver/browser or existing matching grant; native setup/install endpoints are conditional on choosing the native route |
+| New Muse native instance | Maintained VM channel helper, real Mac loopback receiver and private callback handoff; native owns the resulting connection |
 
 Native API Setup orders choices as runtime location → **Callback Google** →
 server details. Callback uses the same **Desktop app** / **Web app** labels as
@@ -173,9 +173,12 @@ Review the pages and follow the README; the download has not deployed anything.
 Use a **Live** Spark Hosting site, not a preview channel with an expiry date.
 Live sites have no preview expiry, while Hosting quotas and account/project
 availability still apply. Check the public homepage/privacy/terms after deploy.
-For native Desktop login, skip VPS DNS/HTTPS and transfer the completed account
-connections if the runtime is remote. For Web login, keep the actual HTTPS VPS
-callback; the branding provider does not determine the OAuth client type.
+For Desktop login, skip VPS DNS/HTTPS for the OAuth callback. Native VPS Add
+Channel supports [SSH loopback through the Mac/PC](vps-desktop-login.md), saving
+the new channel directly on the VPS. New Muse uses its maintained helper and
+private Mac callback handoff; importing an already authorized matching connection
+is separate. For Web login keep the actual HTTPS VPS callback. The branding
+provider does not determine the OAuth client type.
 
 With Cloudflare Pages, use its current
 [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
@@ -243,25 +246,27 @@ name, logo or URL edit may create another draft; inspect what is actually live.
 | Needed login | Client and destination |
 | --- | --- |
 | Direct login through a working HTTPS YtFusion server dashboard | Web application; register the exact callback shown by that installed app |
-| Supported local login and later auth/Drive connection transfer | Desktop app; use the native local login/import route |
+| Local Mac/PC sign-in | Desktop app; native Add Channel → Mac/PC ini |
+| Native VPS Add Channel with a Mac/PC callback | Desktop app; native SSH loopback flow, saving directly on the VPS |
+| New Muse channel | Desktop app; maintained VM helper + Mac receiver/private callback handoff in onboarding |
+| Reuse a saved connection | Import the matching client/token through the supported private route; no new client type inferred |
 | Both assigned paths | Create or reuse both types in the same selected project |
 
 Get the real callback from the running app, normally ending in `/oauth2callback`;
 match scheme, hostname, port, and path exactly. Do not assume the public homepage
 is the callback. Static branding pages on GitHub Pages or Cloudflare Pages do not
-run YtFusion's Python callback. If Muse lacks a usable HTTPS app endpoint, prepare
-the supported local-login/auth-import path in [Channels and Drive](accounts.md),
-or report the concrete endpoint requirement. Do not register a static landing
-page as a pretend callback. Native YtFusion's Linux server gates do not establish
-that every independent executor has identical login capabilities; evaluate the
-actual receiver/browser and Google's client-type requirements. See
-[Muse onboarding](muse-onboarding.md) for the proven local-login/transfer route
-and criteria for researching alternatives.
+run YtFusion's Python callback. For a new Muse use the maintained Desktop helper
+and private Mac receiver handoff in [Muse onboarding](muse-onboarding.md).
+Mac Channel Manager + private connection transfer is the documented fallback
+when that handoff is unavailable. Do not register a static landing page as a
+callback, require an HTTPS Muse endpoint for the helper, or invent another
+receiver. For ordinary VPS Add Channel follow the explicit SSH loopback guide.
 
 For an independent Desktop flow, [Google's receiver requirements](https://developers.google.com/identity/protocols/oauth2/native-app#loopback-ip-address)
 apply to the actual browser and loopback listener on the authorizing machine.
-Linux support in Google's protocol does not remove native YtFusion's server
-UI gate, and a cloud browser's localhost does not reach a different VM.
+Linux protocol support alone does not bypass native route gates. Use the explicit
+native Add Channel SSH-loopback entry or the maintained Muse helper as applicable;
+a cloud browser's localhost does not reach a different VM.
 
 Download the original client JSON privately when creating it, check its actual
 `web`/`installed` type and project ID without exposing the secret, then use the

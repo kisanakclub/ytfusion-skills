@@ -9,9 +9,10 @@ Use this reference when an installation starts empty, an assigned channel or
 Drive connection is missing, or the user requests another channel or re-login.
 Connect only what the assigned workflow needs. Installed OAuth clients and
 authorized channel/Drive accounts are separate things.
-For Muse onboarding, use [Muse onboarding](muse-onboarding.md) to choose from
-actual host capabilities. The native routes below are a proven option, not a
-requirement to run the dashboard on every Muse VM.
+For a new Muse, follow the required native engine + Space architecture in
+[Muse onboarding](muse-onboarding.md). Its maintained OAuth helper adapts the
+callback transport to that host; it does not replace the native account store.
+Ordinary Codex/device/VPS agents use the native routes below.
 
 ## Learn the installed connection flow
 
@@ -52,15 +53,16 @@ Muse VM setup keeps its maintained helper path in onboarding.
 
    | Current environment | Native method |
    | --- | --- |
-   | Configured HTTPS server dashboard | **Google login → VPS dashboard**; select its installed Web project, enter the app's channel name, then **Hubungkan YouTube** |
-   | Supported local Desktop flow | **Google login → Local device**; select a saved Desktop project or import its Desktop JSON once when requested by the form, then connect |
+   | Configured HTTPS server dashboard | **Google login → Web app**; select its installed Web project, enter the app's channel name, then **Hubungkan YouTube** |
+   | Local Mac/PC installation | **Google login → Desktop app → Mac/PC ini**; select a saved Desktop project or import its Desktop JSON once when absent |
+   | Native VPS with callback on a Mac/PC | **Google login → Desktop app → VPS · callback di Mac/PC**; follow [the SSH loopback procedure](vps-desktop-login.md), log into the forwarded VPS app, then select its saved Desktop client or upload the missing JSON |
+   | New Muse VM | Use [muse_channel.py with the real Mac receiver and private handoff](muse-onboarding.md#youtube-channel-on-a-new-native-muse-instance); verify and commit on the VM. Do not substitute native VPS SSH instructions or require local Mac YtFusion |
    | Existing authorization from a trusted installation | Use **Token files**, **Channel folder**, or the installed channel-transfer workflow as appropriate to the requested migration; preserve the matching client/token pair |
 
-   Native YtFusion currently treats Linux as a server and also checks the
-   request hostname; inspect installation_device and google_oauth context on
-   the assigned version. This native gate is distinct from an independent
-   executor's Google-supported Desktop receiver. A browser on a host alone
-   does not establish that it can reach that receiver.
+   Native YtFusion checks runtime, request hostname, route and peer. Its explicit
+   Add Channel SSH-loopback entry supports Desktop on a VPS; it does not turn all
+   Linux localhost routes into Desktop flows. The Muse helper has its own actual
+   browser/receiver handoff. Preserve both routes' state/session/PKCE checks.
    If Web login lacks a configured project,
    HTTPS address, or registered callback, follow [setup](setup.md) and the sibling
    [domain/VPS skill](../../ytfusion-domain-vps/SKILL.md). Reuse an assigned client
@@ -78,6 +80,20 @@ Muse VM setup keeps its maintained helper path in onboarding.
    and selected project rather than the typed label alone. Record the app channel
    key and the YouTube channel ID when available. Cached auth metadata is useful
    identification, not proof of a fresh API request or successful video upload.
+
+Channel Manager shows Desktop app or Web app beneath the GCP project, from the
+selected channel's actual saved client JSON (`installed` or `web`). This is local
+metadata, with no added Google request. Unknown type means the client could not
+be classified; do not infer the type from OS, filename, channel name or an old
+setup note. Client type is distinct from runtime location and current grant validity.
+The project stays on one line with ellipsis and its full ID in a hover title;
+the client type is a small secondary label. Keep project/type visible in narrow
+layouts and reserve room for action buttons. Use the
+[anonymous Channel Manager reference](../assets/channel-manager-connections.png)
+with the current native template, not a separate stylesheet. Regenerate it with
+tests/preview_channel_manager.py in the assigned app source. The fixture covers
+Desktop/Web/unknown labels from the actual local auth-info handler, project
+filtering and desktop/narrow layout; it does not verify a live grant.
 
 If consent is cancelled or incomplete, inspect the native error and retry that
 login only after its cause is addressed. Preserve working credentials and data.

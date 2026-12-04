@@ -34,6 +34,9 @@ existing guides; they do not authorize editing or publishing either repository.
 1. Find the existing installation and the agent's saved instance assignment.
    For first-run Muse setup read [Muse onboarding](references/muse-onboarding.md)
    and carry out authorized preparation, not just a list of user instructions.
+   Report its four stable setup phases and verified 0–100% milestones in the
+   main chat, including the next step and any required owner action. Full setup
+   prepares Upload, Analytics and Connections Spaces.
    For a new Muse, follow the required architecture in [Muse contract](references/muse-contract.md#required-architecture-for-a-new-muse)
    and [Native behind Space](references/native-space.md). Do not choose an
    independent executor. Inspect a legacy instance's existing mode without

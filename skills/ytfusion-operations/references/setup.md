@@ -1,6 +1,10 @@
 # Set up an operations instance
 
-For first-run Muse onboarding, begin with [Muse onboarding](muse-onboarding.md).
+This guide is shared by Codex, other device/VPS agents and Muse. Ordinary agents
+operate the assigned native dashboard and supported terminal/SSH/browser tools;
+they do not need a Space or the Muse callback helper. For first-run Muse
+onboarding, begin with [Muse onboarding](muse-onboarding.md), including its four
+stages and progress reports. Muse-specific sections below apply only to that host.
 
 A new Muse must install/run native YtFusion and use Space as its UI, following
 [Native behind Space](native-space.md) and the [required architecture](muse-contract.md#required-architecture-for-a-new-muse).
@@ -11,12 +15,16 @@ Do not replace the native engine with a generated uploader or separate queue.
 This procedure is available in the skill package before the private app can be
 cloned. Do not send the user to an inaccessible app document to resolve access.
 Inspect existing assigned credentials without printing them. Keep working access.
-On a fresh Muse where the owner selects the Ajo-tested GitHub CLI route, run
+On a fresh Muse use the tested GitHub CLI route as the primary path, after the
+owner authorizes its actual scopes/storage. Reuse working access first. Run
 `gh auth login --hostname github.com --git-protocol https --web` on the VM;
 the owner completes GitHub authorization. Inspect requested scopes and storage
 first. Ajo approved repo, read:org and gist plus storage without a keyring.
 Obtain the new owner’s decision for that scope/storage. Run `gh auth setup-git`
 and verify repository reads below. This route needs no Mac-to-VM SSH key.
+The transport alternatives below serve other hosts or an explicitly assigned
+alternative after a concrete blocker. Do not offer a fresh Muse a menu of keys,
+tokens and login methods, copy Mac credentials, or involve another Muse instance.
 For other route selections check host-supported HTTPS and SSH transport with bounded, credential-
 free probes before generating a deploy key or starting authorization. An HTTPS
 connection to port 443 does not prove SSH on port 443; transport success alone
@@ -203,10 +211,14 @@ and `docs/setup/DOMAIN_CLOUDFLARE.md` from the app. Current behavior matters:
   and Desktop OAuth have different eligibility checks. Inspect
   `src/google_oauth_routes.py` when host/proxy behavior is uncertain. A Muse
   browser's availability does not establish a registered Google callback.
-- Desktop JSON is appropriate for supported local Desktop flows, not a substitute
-  for a server Web callback. Original JSON archives and active managed snapshots
-  are distinct. Preserve `secrets/google_oauth/`, channel auth, and Drive's saved
-  client/token pair; follow the domain skill for their lifecycle.
+- Choose the actual supported callback route. A local Mac/PC uses native Desktop
+  login. Native VPS Add Channel can use Desktop with a Mac/PC SSH loopback forward,
+  following [VPS Desktop login](vps-desktop-login.md), and saves the channel on the
+  VPS. New Muse uses the maintained helper and private Mac callback handoff in
+  onboarding; do not assume SSH access to a Muse VM. HTTPS VPS login uses Web.
+  The VPS SSH entry is scoped to Add Channel, not Drive or every localhost API.
+  Original JSON archives and active managed snapshots are distinct. Preserve
+  `secrets/google_oauth/`, channel auth, and Drive's saved client/token pair.
 - Existing Google projects and connected accounts can be reused as assigned.
   Client installation is not account authorization; publishing status is not
   branding or scope verification. Do not promise Google acceptance or create

@@ -151,7 +151,13 @@ atau memilih login; siapkan akses privat yang didukung dan jelaskan scope-nya.
 Jangan meminta token/password/kode OAuth di chat atau mengandalkan agent lain.
 
 Siapkan Drive, channel YouTube, upload video final dan Channel Analytics bersama,
-dengan execution_mode native_app dan dua Space privat memakai kit/aset native.
+dengan execution_mode native_app dan tiga Space privat memakai kit/aset native:
+YT Upload, Channel Analytics, Connections. Connections memakai halaman native
+/connections untuk unduh client JSON/cadangan melalui transport privat yang diuji
+dengan file sintetis. Channel baru memakai muse_channel.py di VM, receiver
+callback Mac dan pengiriman privat sesuai runbook. Mac Channel Manager adalah
+cadangan bila pengiriman callback privat tidak tersedia; jangan memakai jalur
+SSH VPS untuk Muse tanpa dukungan host yang terbukti.
 Pasang skill terkait dan verifikasi discovery. Kumpulkan sekali data yang belum
 ada: akses GitHub, pemilik GCP/profil browser, channel, Drive/sumber dan branding.
 Akun boleh berbeda; jangan menebak akun atau memakai data pilot. Buat project
@@ -165,8 +171,17 @@ Simpan assignment dan bukti secara privat. Periksa memory/checkpoint yang sudah
 ada; bedakan panduan, pilihan user, fakta host dan coaching dari chat. Instance
 berbantuan bukan bukti setup bersih. Jangan mengedit/push source atau repo skill.
 
+Laporkan progres di main chat sejak mulai, setiap fase selesai, saat menunggu
+user dan setelah dilanjutkan. Ikuti empat fase runbook: Source dan skill,
+Fondasi native, Google dan tiga Space, QC operator. Setiap fase yang benar-benar
+selesai bernilai 25%, sehingga progres setup terverifikasi 0/25/50/75/100%.
+Sebut fase aktif, hasil terakhir, langkah berikutnya dan tindakan user bila
+diperlukan beserta kartu/tautan yang tepat. Jika tidak perlu aksi user, lanjutkan
+tanpa menunggu pesan lanjut. Simpan checkpoint; angka 100% hanya untuk lingkup
+setup yang lolos QC, dengan batas uji live dicatat terpisah.
+
 Lanjutkan setup yang diizinkan; bila terblokir jelaskan tahap dan tindakan user
-terkecil. Uji kontrol kedua Space sampai hasil native dan viewer, tanpa backend
+terkecil. Uji kontrol ketiga Space sampai hasil native dan viewer, tanpa backend
 atau status kedua. Laporkan tahap yang belum terbukti. Jangan upload, publish,
 Live, generate/render, hapus data, aktifkan billing atau jadwal berulang sebelum
 penugasan tersendiri.

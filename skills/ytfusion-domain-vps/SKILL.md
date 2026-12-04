@@ -101,8 +101,14 @@ reuse an assigned existing project rather than creating one per connection.
 Use **Target → Branding → GCP → Akun** for Desktop login. Direct Web login adds
 DNS and HTTPS before GCP. Select the target/project and import the matching
 Google download. **Pasang untuk localhost** binds a Desktop client on the
-management computer without SSH; connect YouTube and Drive there, then transfer
-connections to the VPS if selected. The management computer need not stay on.
+management computer without SSH. Native VPS Add Channel can instead save a new
+Desktop connection directly on the VPS using the
+[Mac/PC SSH callback route](../ytfusion-operations/references/vps-desktop-login.md).
+Reuse a matching Desktop client already on that VPS, or upload its JSON in the
+forwarded Add Channel page. Transferring a previously authorized connection is
+a separate supported reuse path. The Mac/PC can disconnect after login finishes.
+Do not apply this Add Channel-only SSH entry to Drive. Muse setup uses its
+maintained helper/private callback handoff in onboarding, without assuming VM SSH.
 Direct Web login uses the existing SSH client installer. Follow the installed
 UI when older versions have different controls.
 
@@ -127,8 +133,9 @@ states rather than treating a live site as Google verification.
 - A Web application client serves both Add Channel and Google Drive on the VPS.
   Register the exact HTTPS callback shown by the wizard. The YouTube and Drive
   grants are separate account logins even when they share the Web client.
-- A Desktop client serves localhost logins for both YouTube and Drive on the
-  management Mac. Preserve each client's actual Google type regardless of its
+- A Desktop client serves supported localhost sign-in, including native VPS
+  Add Channel through the documented SSH forward. Drive's supported local login
+  and backup/import remain separate from that channel-only entry. Preserve each client's actual Google type regardless of its
   downloaded filename. Creating or replacing credentials is a separate action
   from importing an existing download.
 - Current localhost imports automatically archive original JSON bytes beneath
