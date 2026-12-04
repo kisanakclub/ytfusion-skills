@@ -21,6 +21,22 @@ via HTTP, Desktop app → VPS · callback di Mac/PC is selected initially. HTTPS
 keep the Web app entry. Selecting a destination changes only the instructions
 and form visibility, without copying credentials or starting Google consent.
 
+## Context-aware controls
+
+On a VPS, Mac/PC ini is disabled, including in the loopback/tunnel view. Web app
+is enabled only at a non-loopback HTTPS VPS dashboard. Local Mac login and the
+VPS tunnel use Desktop app. Disabled choices have a hover explanation and are
+skipped by arrow-key navigation. On a local Mac, the VPS destination still opens
+the supported SSH instructions for a different target. Changing a choice does
+not import a client, create a grant or establish a tunnel.
+
+The SSH panel has two visible steps: run the command in the Mac/PC Terminal,
+then open Add Channel. Keep the Enter / leave Terminal open hint visible.
+Localhost forwarding, password distinctions and Ctrl+C cleanup are under
+Cara kerja koneksi ini, collapsed initially. Keep Port & SSH key collapsed too.
+The copy/open controls remain disabled until SSH fields are valid. Availability
+of a generated link does not prove that the owner has opened the SSH connection.
+
 ## VPS procedure
 
 1. On the Add Channel page choose Desktop app → VPS · callback di Mac/PC. Enter the assigned
@@ -91,7 +107,7 @@ JSON type. The project card marks JSON Desktop tersimpan or JSON Web tersimpan.
 Connection grants (token.pickle) are created after Google sign-in; Token files
 imports an existing matching client JSON and token pair.
 
-Anonymous UI references from source 38c04e4a (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
+Anonymous UI references from source 099213dd (4 December 2026) are [local Mac login](../assets/add-channel-localhost.png),
 [installed Desktop project](../assets/add-channel-desktop-installed.png),
 [SSH setup](../assets/add-channel-desktop-ssh.png),
 [contextual VPS login](../assets/login-vps-tunnel.png) and
