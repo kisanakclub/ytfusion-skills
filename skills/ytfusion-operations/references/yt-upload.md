@@ -146,7 +146,7 @@ not construct a second uploader. The source of the worked sequence is
    then append `videoFile`). Retain file
    revision, manifest identity, reviewed metadata/defaults and existing playlist.
 3. In the native browser, **Drafts → Schedule N drafts** previews all drafts
-   for that queue, including the last saved time when available. **Add N videos
+   for that queue. **Select drafts** scopes scheduling, playlist edits and removal to the checked drafts. The preview includes the last saved time when available. **Add N videos
    to queue** admits the reviewed drafts. A fresh queue starts paused. Appending
    to a queue with waiting or running jobs preserves its run state. Use
    **Queued → Edit schedule** for jobs already waiting on the server.

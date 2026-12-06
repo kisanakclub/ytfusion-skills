@@ -270,6 +270,10 @@ async def capture(args):
             yuRenderQueue();
         }''', prepared)
         await area.screenshot(path=str(output / 'upload-queue-prepared-desktop.png'))
+        await page.get_by_role('button',name='Select drafts',exact=True).click()
+        await page.get_by_role('checkbox',name='Select all drafts').check()
+        await area.screenshot(path=str(output / 'upload-queue-selected-desktop.png'))
+        await page.get_by_role('button',name='Done',exact=True).click()
         await page.evaluate("yuShowWorkspace('drive')")
         prepared_row = page.locator('#yuDriveRows .yu-library-row').filter(has_text=prepared['title'])
         assert await prepared_row.locator('.yu-inbox-badge').inner_text() == 'Prepared'

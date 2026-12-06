@@ -47,7 +47,7 @@ Use native component structure and styles together:
 - **Queues:** compact expandable `details`/`summary`, mode/target/counts/source,
   meaningful status and next time, quiet utilities and the primary supported
   action. Inside, separate draft rows, accepted-job rows and collapsed completed
-  results. Place **Schedule N drafts** beside Drafts and **Edit schedule** beside Queued. Keep Start/Pause at queue level. Keep aligned Video / Timing / Playlist / Status / Actions columns.
+  results. Place **Schedule N drafts** beside Drafts and **Edit schedule** beside Queued. Keep Select all, the selected count, Schedule, Edit playlist, Remove and Done together beside Drafts. Scheduling in selection mode uses only checked drafts. Keep Start/Pause at queue level. Keep aligned Video / Timing / Playlist / Status / Actions columns.
   Retain the native structural attributes such as mobile `data-label`/group
   labels: hiding column headers must not leave bare "Not set" or "—" values.
   Show the collection filter and a compact global agenda from saved plans when
@@ -77,6 +77,8 @@ Check actual visible list area, not an offscreen DOM height. Compare like states
 a collapsed native queue versus a fully expanded Muse editor is not a valid
 comparison. Include prepared, accepted/waiting and completed fixture views when
 their components change; never seed fixtures into delivered jobs.
+
+![Selected draft and scoped actions](ui/upload-queue-selected-desktop.png)
 
 ![Native queue with a prepared scheduled draft and separate accepted private jobs](ui/upload-queue-prepared-desktop.png)
 
