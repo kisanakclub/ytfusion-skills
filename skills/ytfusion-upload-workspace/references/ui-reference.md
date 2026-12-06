@@ -47,7 +47,7 @@ Use native component structure and styles together:
 - **Queues:** compact expandable `details`/`summary`, mode/target/counts/source,
   meaningful status and next time, quiet utilities and the primary supported
   action. Inside, separate draft rows, accepted-job rows and collapsed completed
-  results. Keep aligned Video / Timing / Playlist / Status / Actions columns.
+  results. Place **Schedule N drafts** beside Drafts and **Edit schedule** beside Queued. Keep Start/Pause at queue level. Keep aligned Video / Timing / Playlist / Status / Actions columns.
   Retain the native structural attributes such as mobile `data-label`/group
   labels: hiding column headers must not leave bare "Not set" or "—" values.
   Show the collection filter and a compact global agenda from saved plans when

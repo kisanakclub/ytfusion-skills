@@ -145,7 +145,12 @@ not construct a second uploader. The source of the worked sequence is
    relative to root (remove the root prefix from manifest `drive.videoDropPath`,
    then append `videoFile`). Retain file
    revision, manifest identity, reviewed metadata/defaults and existing playlist.
-3. Reuse/create the native channel queue with the selected publication mode.
+3. In the native browser, **Drafts → Schedule N drafts** previews all drafts
+   for that queue, including the last saved time when available. **Add N videos
+   to queue** admits the reviewed drafts. A fresh queue starts paused. Appending
+   to a queue with waiting or running jobs preserves its run state. Use
+   **Queued → Edit schedule** for jobs already waiting on the server.
+   Reuse/create the native channel queue with the selected publication mode.
    For scheduled mode, submit `privacy: scheduled`, the assigned future
    `publish_at` in RFC3339 UTC, and the native transfer-start plan. The handler
    stores private + publishAt. Upload now and publish later are separate choices.
