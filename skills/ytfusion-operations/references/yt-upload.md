@@ -150,6 +150,7 @@ not construct a second uploader. The source of the worked sequence is
    to queue** admits the reviewed drafts. A fresh queue starts paused. Appending
    to a queue with waiting or running jobs preserves its run state. Use
    **Queued → Edit schedule** for jobs already waiting on the server.
+   In **Reorder**, review the thumbnail, title and time at each position before **Save order**. For a scheduled server queue, choose **Publish slots** to swap release times or **Upload order** to change transfer order.
    Reuse/create the native channel queue with the selected publication mode.
    For scheduled mode, submit `privacy: scheduled`, the assigned future
    `publish_at` in RFC3339 UTC, and the native transfer-start plan. The handler
