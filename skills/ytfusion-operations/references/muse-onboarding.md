@@ -669,6 +669,23 @@ native render the inline feedback and latest task on reopen. Remove duplicate
 status banners in the adapter. Keep actual execution, persistent records and
 verified private side-chat delivery in the owner-scoped bridge.
 
+Quick Actions task states use the native compact renderer and semantic color
+labels. Reuse `docs/MUSE_QUICK_ACTIONS_ACTIVITY.md` from the assigned app revision
+for navigation, fields, clipboard fallbacks and continuation. Opening an action
+reveals inputs; an accepted dispatch opens its receipt. Preserve the selected
+task, typed replies and scroll during updates. Use native `channel_id` / `handle`
+fields for Add channel instead of maintaining a divergent Space-only form.
+For any action needing owner input, persist the exact question and current
+request ID. Advertise direct reply only for a real durable continuation; keep
+the existing task ID and revalidate the current choice and permission. A copy
+fallback displays selectable text when clipboard access is denied in the iframe.
+Use explicit Copy task ID / Copy reply for Muse labels. Task organization uses
+the optional owner-scoped controlMuseTask bridge and availableActions per record.
+End requests scoped cancellation; Archive and reversible Trash preserve results,
+receipts and events. Dates use actual createdAt/updatedAt in the installation
+timezone. Persist organization on the service, not only in a browser. Follow the
+app contract for confirmation, revision checks, stopping and Restore.
+
 Set museChatDelivery on the native page element before mounting the script.
 For a verified enabled periodic relay, use {mode: "scheduled", intervalMinutes: N}
 with the actual positive integer cadence. For a verified parent relay that runs

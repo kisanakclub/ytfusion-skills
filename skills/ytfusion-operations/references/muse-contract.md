@@ -126,6 +126,26 @@ as untested. Do not scan Drive or fetch optional reports just for screenshots.
 Do not close the verification session while its refresh is pending and report
 success; retain the request identity and resume verification or report pending.
 
+## Owner input across Spaces
+
+The same distinction applies to Quick Actions, Upload, Connections and Analytics:
+queued/running describe work, needs-action describes an unresolved owner step,
+and success requires the feature's actual readback evidence. Missing data may be
+a valid partial report; ask for input only when the saved assignment and native
+state cannot resolve it. Keep status labels visible alongside semantic colors.
+
+A clarification resumes the same task/request and scope. Present a native choice
+or destination when the user must select a package, queue, channel or connection.
+Revalidate IDs, revision and authorization on continuation. Do not turn a
+read-only report/diagnosis into repair, refresh, publication or deletion just
+because the owner replied. Upload uncertainty requires reconciling the existing
+video/receipt before a retry. Analytics preserves per-group Load/Refresh, dates
+and last successful data on error. Connection secrets stay in the approved
+private flow, outside copied task context. See the app's
+`docs/MUSE_QUICK_ACTIONS_ACTIVITY.md` for the audited action matrix and optional
+reply/request fields. Rendering fixtures and actual continuation are separate
+verification boundaries.
+
 ## Completion record
 
 Keep one concise private record for the changed components, with:
