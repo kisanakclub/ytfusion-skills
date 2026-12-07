@@ -679,6 +679,16 @@ For any action needing owner input, persist the exact question and current
 request ID. Advertise direct reply only for a real durable continuation; keep
 the existing task ID and revalidate the current choice and permission. A copy
 fallback displays selectable text when clipboard access is denied in the iframe.
+A supported spawn operation can implement continuation by binding a new worker
+to the original task/request and reconstructing its saved authorized context.
+Keep the original owner-facing ID, record child IDs internally, deduplicate and
+verify worker acceptance. The public `replyHandoff` is null/pending/accepted/failed
+for the current `replyRequestId`. Pending locks sending, accepted confirms worker
+acknowledgement, and an observed failed handoff enables retry. The optional
+`replyMuseTask` response includes accepted plus handoff and the current record;
+keep polling saved state while pending. Reuse the app's full protocol in
+`docs/MUSE_QUICK_ACTIONS_ACTIVITY.md`. SDK worker completion and task completion have separate
+timestamps when an input request remains unresolved.
 Use explicit Copy task ID / Copy reply for Muse labels. Task organization uses
 the optional owner-scoped controlMuseTask bridge and availableActions per record.
 End requests scoped cancellation; Archive and reversible Trash preserve results,

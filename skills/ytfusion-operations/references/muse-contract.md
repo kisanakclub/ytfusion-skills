@@ -134,7 +134,12 @@ and success requires the feature's actual readback evidence. Missing data may be
 a valid partial report; ask for input only when the saved assignment and native
 state cannot resolve it. Keep status labels visible alongside semantic colors.
 
-A clarification resumes the same task/request and scope. Present a native choice
+A clarification resumes the same owner-facing task/request and scope. A host
+can start a bound continuation worker using the persisted authorized context.
+Keep its worker ID internal and deduplicate the handoff. Use the public
+`replyHandoff` (pending/accepted/failed, or null) for the current input request;
+acknowledge only actual worker receipt. Pending locks repeat sends, failed
+permits retry, and the adapter polls saved state through that transition. Present a native choice
 or destination when the user must select a package, queue, channel or connection.
 Revalidate IDs, revision and authorization on continuation. Do not turn a
 read-only report/diagnosis into repair, refresh, publication or deletion just
