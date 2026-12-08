@@ -2,8 +2,12 @@
 import importlib.util
 import os
 from pathlib import Path
+import selectors
+import subprocess
 import tempfile
+import time
 import unittest
+from urllib.request import urlopen
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'skills/ytfusion-operations/scripts/muse_channel.py'
 spec = importlib.util.spec_from_file_location('muse_channel', SCRIPT)
@@ -12,6 +16,52 @@ spec.loader.exec_module(helper)
 
 
 class PrivateHandoffTests(unittest.TestCase):
+    def test_standalone_command_runs_without_a_local_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env = dict(os.environ, TMPDIR=folder)
+            with subprocess.Popen(['/bin/sh', '-c', helper.receiver_command()], cwd=folder,
+                                  env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  text=True, bufsize=1) as process:
+                lines = []
+                selector = selectors.DefaultSelector()
+                selector.register(process.stdout, selectors.EVENT_READ)
+                deadline = time.monotonic() + 8
+                redirect = None
+                try:
+                    while time.monotonic() < deadline and redirect is None:
+                        if not selector.select(timeout=.5):
+                            continue
+                        chunk = os.read(process.stdout.fileno(), 4096).decode()
+                        lines.append(chunk)
+                        redirect = next((line for line in ''.join(lines).splitlines()
+                                         if line.startswith('http://127.0.0.1:') and line.endswith('/callback')), None)
+                    self.assertIsNotNone(redirect, ''.join(lines))
+                    with urlopen(redirect + '?code=fixture&state=assigned', timeout=3) as response:
+                        self.assertEqual(response.status, 200)
+                    output, errors = process.communicate(timeout=5)
+                    output = ''.join(lines) + output
+                    self.assertEqual(process.returncode, 0, errors)
+                    self.assertNotIn('code=fixture', output + errors)
+                    callback = Path(next(line.removeprefix('Callback file: ') for line in output.splitlines()
+                                         if line.startswith('Callback file: ')))
+                    self.assertTrue(callback.resolve().is_relative_to(Path(folder).resolve()))
+                    self.assertEqual(callback.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(callback.parent.stat().st_mode & 0o777, 0o700)
+                    self.assertEqual(helper.callback_code(callback.read_text(), redirect, 'assigned'), 'fixture')
+                finally:
+                    selector.close()
+                    if process.poll() is None:
+                        process.terminate()
+                        process.communicate(timeout=5)
+
+    def test_command_generation_has_no_receiver_side_effects(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = subprocess.run(['python3', str(SCRIPT), 'receiver-command'], cwd=folder,
+                                    env=dict(os.environ, TMPDIR=folder), capture_output=True,
+                                    text=True, timeout=5, check=True)
+            self.assertTrue(result.stdout.startswith("python3 - <<'YTFUSION_RECEIVER'\n"))
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
     def test_private_file_is_consumed_and_deleted(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'callback'

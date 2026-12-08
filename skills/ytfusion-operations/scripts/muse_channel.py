@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import getpass
 import hmac
+import inspect
 import os
 from pathlib import Path
 import stat
@@ -59,6 +60,36 @@ def receive(path):
                 server.handle_request()
             if not server.done:
                 raise TimeoutError("Consent session expired")
+
+
+def receiver_command():
+    """Build a standalone Mac command from the maintained receiver, without starting it."""
+    source = '''from pathlib import Path
+import os, tempfile, time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+'''+ inspect.getsource(receive) + '''
+os.umask(0o077)
+folder = Path(tempfile.mkdtemp(prefix="ytfusion-oauth-"))
+callback = folder / "callback.txt"
+print("Receiver di Mac. Biarkan Terminal ini terbuka; Ctrl+C untuk membatalkan.", flush=True)
+print("Salin alamat http://127.0.0.1 di bawah ke kolom Receiver address di Muse.", flush=True)
+try:
+    receive(callback)
+    print("Callback diterima. Ikuti instruksi transfer file privat di Muse.", flush=True)
+    print("Callback file: " + str(callback), flush=True)
+except KeyboardInterrupt:
+    print("Receiver dihentikan.", flush=True)
+except TimeoutError:
+    print("Receiver kedaluwarsa. Jalankan lagi untuk alamat baru.", flush=True)
+finally:
+    if callback.exists() and callback.stat().st_size == 0:
+        callback.unlink()
+    if not callback.exists():
+        folder.rmdir()
+'''
+    return "python3 - <<'YTFUSION_RECEIVER'\n" + source + "YTFUSION_RECEIVER"
 
 
 def private_inbox(path):
@@ -150,6 +181,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('receive').add_argument('path', type=Path)
+    sub.add_parser('receiver-command', help='Print the standalone Mac receiver command; does not start login')
     vm = sub.add_parser('connect')
     for name in ('project', 'channel', 'channel-id', 'email', 'redirect'):
         vm.add_argument('--' + name, required=True)
@@ -160,7 +192,12 @@ if __name__ == '__main__':
     vm.add_argument('--earnings', action='store_true')
     args = parser.parse_args()
     try:
-        receive(args.path) if args.action == 'receive' else connect(args)
+        if args.action == 'receiver-command':
+            print(receiver_command())
+        elif args.action == 'receive':
+            receive(args.path)
+        else:
+            connect(args)
     except ConnectionCheckError as exc:
         sys.exit(str(exc))
     except Exception as exc:

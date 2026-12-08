@@ -367,6 +367,22 @@ Inspect differing review counts separately before changing any package status.
    loopback receiver. On the device running the assigned browser, run
    `python3 muse_channel.py receive PRIVATE_NEW_FILE` inside a private directory.
    It prints a temporary loopback redirect. Only Python is needed on the Mac.
+   When the owner operates through Quick Actions, prepare a standalone command
+   on the VM with `python3 /installed/path/muse_channel.py receiver-command`.
+   This prints a ready-to-paste Mac command from the maintained receiver without
+   starting a receiver, OAuth or a timer. The generated command needs Python 3
+   only; the Mac does not need a checkout, helper download or an invented local
+   path. It creates a fresh owner-only callback file and prints the plain receiver
+   address before consent. It never prints the callback code/state.
+   The trusted adapter supplies that exact stdout as the waiting task's
+   `command`, sets `replyKind:"loopback-redirect"`, and preserves both through listMuseTasks,
+   getLatestMuseTask and muse-task-update. The native detail renders the Terminal
+   Mac → Receiver address → Google login steps, Copy command and typed reply.
+   Keep the instruction to the next action. Do not merely tell the owner to run
+   a receiver, paste a placeholder filename, or require them to find a script.
+   Accept only the printed plain loopback address through Send reply; the later
+   callback file is transferred privately as described below, never via chat or
+   the task reply. The bridge revalidates the reply kind/address before spawning.
 3. On the VM, from the YtFusion checkout run
    `PYTHONPATH=src venv/bin/python /path/to/muse_channel.py connect --redirect REDIRECT --project PROJECT_ID --channel LOCAL_KEY --channel-id UC_ID --email AUTH_EMAIL`.
    Supply the installed client key with `--project-key` if required and
@@ -686,6 +702,19 @@ for navigation, fields, clipboard fallbacks and continuation. Opening an action
 reveals inputs; an accepted dispatch opens its receipt. Preserve the selected
 task, typed replies and scroll during updates. Use native `channel_id` / `handle`
 fields for Add channel instead of maintaining a divergent Space-only form.
+For a receiver step, use the maintained receiver-command output and typed
+replyKind above. The worker records the known pending-input kind, and the trusted
+adapter derives the command from the maintained generator, without accepting
+arbitrary shell text from a worker. Map any supported structured outcome schema
+through its service/store/projection; do not hardcode command to null. Preserve
+command, optional commandLabel/commandHint and replyKind in all public records.
+A terminal worker event must not remove those fields while
+the owner input remains unresolved. Test the actual pending receiver detail,
+Copy command (including clipboard refusal), valid plain redirect submission and
+rejection of a callback containing code/state. Do not claim this path ready from
+a needs-action label alone. For an existing affected task, enrich only its missing
+instruction fields or derive the known receiver step in projection; preserve ID, actual outcome,
+input request, grants and worker-source evidence, and do not restart consent.
 For any action needing owner input, persist the exact question and current
 request ID. Advertise direct reply only for a real durable continuation; keep
 the existing task ID and revalidate the current choice and permission. A copy
