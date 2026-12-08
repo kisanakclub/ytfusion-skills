@@ -729,6 +729,16 @@ End requests scoped cancellation; Archive and reversible Trash preserve results,
 receipts and events. Dates use actual createdAt/updatedAt in the installation
 timezone. Persist organization on the service, not only in a browser. Follow the
 app contract for confirmation, revision checks, stopping and Restore.
+Reuse the native bulk selection toolbar for Archive, Restore, End tasks and
+Move to trash. Select visible is limited to the displayed filter/search;
+controls show eligible counts from each task's availableActions. The renderer
+reuses controlMuseTask sequentially with current revisions, confirms End/Trash
+once per group, and stops on an unconfirmed mutation. Preserve its progress,
+partial-result and late-readback feedback. Do not replace it with a Space-only
+bulk executor or infer successful cancellation from an accepted stop request.
+Verify the updated renderer with isolated fixtures; live bulk organization uses
+only authorized QA records and restores them afterward. Never stop operational
+jobs merely to demonstrate the bulk UI.
 
 Set museChatDelivery on the native page element before mounting the script.
 For a verified enabled periodic relay, use {mode: "scheduled", intervalMinutes: N}
