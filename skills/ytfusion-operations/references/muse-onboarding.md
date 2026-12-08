@@ -652,8 +652,11 @@ show Mengirim. On a real receipt show Diterima, the action, target and a
 detail link. Use Sedang diproses only after a recorded worker start. Post a
 short acknowledgment to the owner's progress chat at the earliest supported
 event, then post the outcome automatically. When chat can only post later,
-explain when beside the Space receipt. Deduplicate by task ID and stage.
-Bind delivery to the owner-private thread ID. Keep delivery state separate from
+explain when beside the Space receipt. Deduplicate by task ID, stage and bound
+thread ID. Bind delivery to the stored owner-private thread ID and validate that
+exact destination before sending; never choose it from the active chat or a
+matching title. Include needs-action outcomes in the result relay. A message in
+another thread is not delivery evidence. Keep delivery state separate from
 task outcome. Verify sending capability in the actual spawned worker. A worker
 with only chat list/read access must persist the outcome for an authorized
 parent relay. Verify what wakes the relay without user input. Until that wakeup
@@ -697,6 +700,11 @@ acknowledgement, and an observed failed handoff enables retry. The optional
 keep polling saved state while pending. Reuse the app's full protocol in
 `docs/MUSE_QUICK_ACTIONS_ACTIVITY.md`. SDK worker completion and task completion have separate
 timestamps when an input request remains unresolved.
+Persist workerFinishedAt only when the SDK supplies its terminal timestamp.
+When it supplies terminal status without a timestamp, record the first observed
+terminal time once as workerTerminalObservedAt. Keep that observation separate
+from outcome/finishedAt and never present or backfill it as the worker finish
+time. Unavailable historical SDK status leaves both worker fields unknown.
 While the viewer is open, observe saved task state even after the SDK worker
 ends so late outcomes and organization changes appear without reopening. Pause
 while hidden/unmounted and reconcile on return; this is not a Google refresh.
