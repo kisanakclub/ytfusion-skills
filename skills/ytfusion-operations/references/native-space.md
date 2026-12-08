@@ -207,6 +207,52 @@ one assigned bounded Google read through native before execution, or restore the
 known supervisor from the approved agent context while idle. Preserve TLS/proxy
 protections; do not try detached daemon variants to bypass a host boundary.
 
+## Routine availability and recovery
+
+Check the existing engine locally when a native-backed Space opens or becomes
+visible again, before an accepted Quick Actions worker uses native, and before a
+bound continuation resumes. Reuse the connector's lightweight health/session
+check and shared bootstrap state. Task history and reply receipts remain readable
+from durable Space state while native is unavailable. A native outage must not
+turn an accepted task into successful completion.
+
+Use the maintained supervisor for an engine crash in the same boot. When the
+supervisor is absent after a cold start or VM replacement, use the existing
+claim-scoped bootstrap path above. Upload, Analytics, Connections and Quick
+Actions must refer to the same installation and shared recovery state. Reuse a
+verified existing recovery bridge; if an additional Space has no wired recovery
+operation, expose that concrete gap instead of creating another launcher. Check
+the saved assignment for an intentional owner stop before attempting recovery.
+Preserve active-work inspection, session checks and the instance's managed ID.
+
+While recovery is in flight, show a compact service notice with the latest
+checked time and keep task outcome separate. Use messages such as "YtFusion is
+restarting; this task is waiting" and, on a blocked recovery, the concrete reason
+and next step. Ready requires the local authenticated read and identified
+supervisor/engine, not bootstrap task acceptance. An authentication rejection
+uses normal session recovery; a reset/timeout requires reconciling the original
+request. Neither proves a cold socket. Resume a bounded read after Ready; inspect
+the existing native receipt/job before retrying a mutation or refresh.
+
+A visible viewer may check local service status at a bounded cadence, coalesced
+with its existing polling. Pause checks when hidden/unmounted and reconcile on
+return. Keep one recovery claim across Spaces rather than spawning a worker on
+every poll. Local health/status checks do not refresh Google reports or rescan
+Drive. After a new process lineage, validate egress with the next assigned
+bounded Google operation; do not add Google calls to routine health polling.
+
+For an explicitly requested background check while Space is closed, use only the
+host's supported scheduler, agree the cadence/cost, and reuse this same guarded
+recovery path. Record its wakeup and observed behavior separately from on-demand
+recovery. A scheduled agent check does not guarantee uptime while a VM sleeps.
+
+Setup acceptance records the health/recovery path wired to each deployed Space.
+At an idle authorized instance, verify an existing controlled engine stop and a
+real Space reconnect, then confirm one engine/supervisor and preserved jobs.
+Reuse earlier evidence when the path has not changed. A boot/replacement that
+has not been observed remains unverified. If recovery blocks or the initial
+worker exits without its own outcome, report that gap on the original task.
+
 ## Preserve existing state during a migration
 
 Reuse authorized connections through supported native imports without repeating

@@ -632,6 +632,14 @@ Space and check each destination. Test copying a sample command only in clipboar
 
 Track accepted tasks by the dispatch receipt. Show the action, target, last update
 and a progress link in the Space. Preserve active tasks and history across reloads.
+Before a task or continuation calls native, follow
+[routine availability and recovery](native-space.md#routine-availability-and-recovery).
+During setup, wire each Space to the same guarded engine recovery path and
+record which cold-start/replacement recovery was actually observed. A stopped
+engine is a service condition, and the saved task must retain its real outcome
+or pending input. Reuse local health checks on open/resume and existing polling;
+background checks while Space is closed need a supported, explicitly assigned
+schedule and cadence.
 Use one owner-private side chat named “Muse Quick Actions” for progress. Include
 the same task ID and the actual outcome there so the owner can follow a request
 without asking in the main chat. When a task needs input, state the next action.
@@ -660,8 +668,8 @@ Use the native Quick Actions status renderer for all Spaces. Before its script
 mounts, install openMuseTask(taskId) to reveal the matching persistent detail,
 and getLatestMuseTask() to read the most recent owner-scoped record or null.
 Map executor records to {taskId, subject, state}, with subject containing the
-action and target and state one of queued, running, succeeded, failed, expired,
-closed. After dispatch, forward changes to the page element as CustomEvent
+action and target and state one of queued, running, needs-action, connected, succeeded, failed,
+expired, closed. After dispatch, forward changes to the page element as CustomEvent
 muse-task-update with the mapped record in detail. Supply the current state
 in the dispatch receipt when available. Reuse existing status polling or
 subscriptions and send the current record after the receipt renders. Let
