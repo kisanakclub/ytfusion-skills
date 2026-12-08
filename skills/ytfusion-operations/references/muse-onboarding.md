@@ -799,7 +799,13 @@ receipts and events. Dates use actual createdAt/updatedAt in the installation
 timezone. Persist organization on the service, not only in a browser. Follow the
 app contract for confirmation, revision checks, stopping and Restore.
 Reuse the native bulk selection toolbar for Archive, Restore, End tasks and
-Move to trash. Select visible is limited to the displayed filter/search;
+Move to trash. Reuse the native 5/10/25/50/100 rows selector (default 10), range
+count and Previous/Next footer; do not restore the former five-row/Show all UI.
+Select page affects only the current page. Select all N matching selects the
+supported IDs in the loaded filter/search snapshot across pages, with the
+off-page count visible. Preserve selection across pages and page-size changes;
+clear it on filter/search changes. Polling must not implicitly select new tasks.
+Paging uses saved task records and never triggers Google or dispatch requests;
 controls show eligible counts from each task's availableActions. The renderer
 reuses controlMuseTask sequentially with current revisions, confirms End/Trash
 once per group, and stops on an unconfirmed mutation. Preserve its progress,
@@ -808,6 +814,11 @@ bulk executor or infer successful cancellation from an accepted stop request.
 Verify the updated renderer with isolated fixtures; live bulk organization uses
 only authorized QA records and restores them afterward. Never stop operational
 jobs merely to demonstrate the bulk UI.
+Use the anonymous native pagination references
+[desktop](../assets/muse-tasks-pagination-desktop.png) and
+[narrow](../assets/muse-tasks-pagination-mobile.png), generated from
+`tests/preview_muse_quick_actions.py`. They are fixture evidence, not a separate
+stylesheet or proof of a production bulk mutation.
 
 Set museChatDelivery on the native page element before mounting the script.
 For a verified enabled periodic relay, use {mode: "scheduled", intervalMinutes: N}
