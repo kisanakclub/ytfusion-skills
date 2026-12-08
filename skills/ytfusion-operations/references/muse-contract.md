@@ -120,7 +120,11 @@ path that the user will actually invoke, not only an isolated replacement helper
 Refresh acceptance follows the feature's existing collection scope. Analytics
 refreshes only the selected overview/report/group; Inbox reconciles source data,
 receipts and Inbox/History projections. Pending-task status polling reads local
-stored state and stops at completion; it does not permit periodic Google polling.
+stored state and stops when the collection request settles; it does not permit
+periodic Google polling. Quick Actions may continue observing its saved task
+records while the viewer is open, because an outcome or owner action can arrive
+after an SDK worker ends. Pause observation when hidden/unmounted and reconcile
+on return. Emit changed records without replacing a typed reply or selection.
 A visual-only assignment uses fixtures/cached data and reports live collection
 as untested. Do not scan Drive or fetch optional reports just for screenshots.
 Do not close the verification session while its refresh is pending and report
@@ -150,6 +154,15 @@ private flow, outside copied task context. See the app's
 `docs/MUSE_QUICK_ACTIONS_ACTIVITY.md` for the audited action matrix and optional
 reply/request fields. Rendering fixtures and actual continuation are separate
 verification boundaries.
+
+SDK lifecycle completion alone is not a task outcome. The bound worker must
+persist its result or exact unresolved question on the original record before
+finishing. A task still awaiting owner input stays needs-action even if the
+report also says a diagnostic step succeeded. Prefer explicit structured outcome
+state over keyword guesses. If a worker ends without an outcome, expose that
+actual failure and a useful explanation; do not render a blank detail or invent
+a successful result. Verify this with a real dispatch and continuation, beyond
+simulated SDK fixtures.
 
 ## Completion record
 

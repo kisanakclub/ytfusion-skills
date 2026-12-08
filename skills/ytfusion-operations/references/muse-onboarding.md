@@ -689,6 +689,13 @@ acknowledgement, and an observed failed handoff enables retry. The optional
 keep polling saved state while pending. Reuse the app's full protocol in
 `docs/MUSE_QUICK_ACTIONS_ACTIVITY.md`. SDK worker completion and task completion have separate
 timestamps when an input request remains unresolved.
+While the viewer is open, observe saved task state even after the SDK worker
+ends so late outcomes and organization changes appear without reopening. Pause
+while hidden/unmounted and reconcile on return; this is not a Google refresh.
+Workers record their result or explicit unresolved question before finishing.
+Keep unresolved owner input as needs-action; worker completion or success words
+inside a partial diagnostic report must not mark the whole task complete.
+Explain a missing outcome honestly in Failed details.
 Use explicit Copy task ID / Copy reply for Muse labels. Task organization uses
 the optional owner-scoped controlMuseTask bridge and availableActions per record.
 End requests scoped cancellation; Archive and reversible Trash preserve results,
