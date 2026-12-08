@@ -383,6 +383,11 @@ Inspect differing review counts separately before changing any package status.
    Accept only the printed plain loopback address through Send reply; the later
    callback file is transferred privately as described below, never via chat or
    the task reply. The bridge revalidates the reply kind/address before spawning.
+   Use the reviewed native [desktop](../assets/muse-add-channel-receiver-desktop.png)
+   and [narrow](../assets/muse-add-channel-receiver-mobile.png) receiver references
+   for this waiting state. They are anonymous fixtures captured from source
+   230667a5, not a separate UI implementation or live authorization evidence.
+   The current native template remains the implementation source of truth.
 3. On the VM, from the YtFusion checkout run
    `PYTHONPATH=src venv/bin/python /path/to/muse_channel.py connect --redirect REDIRECT --project PROJECT_ID --channel LOCAL_KEY --channel-id UC_ID --email AUTH_EMAIL`.
    Supply the installed client key with `--project-key` if required and

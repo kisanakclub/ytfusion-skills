@@ -158,6 +158,8 @@ dengan file sintetis. Channel baru memakai muse_channel.py di VM, receiver
 callback Mac dan pengiriman privat sesuai runbook. Mac Channel Manager adalah
 cadangan bila pengiriman callback privat tidak tersedia; jangan memakai jalur
 SSH VPS untuk Muse tanpa dukungan host yang terbukti.
+Di Quick Actions, siapkan command receiver resmi siap salin untuk Terminal Mac,
+kolom alamat receiver pada task yang sama, lalu lanjutkan consent Google.
 Pasang skill terkait dan verifikasi discovery. Kumpulkan sekali data yang belum
 ada: akses GitHub, pemilik GCP/profil browser, channel, Drive/sumber dan branding.
 Akun boleh berbeda; jangan menebak akun atau memakai data pilot. Buat project
