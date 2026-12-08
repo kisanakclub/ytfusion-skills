@@ -764,9 +764,31 @@ outside Technical details. When the owner pastes that context into another chat
 on the same account, inspect the original saved task and existing worker first;
 do not dispatch a duplicate. If work completes through that chat, verify the
 native result and persist the terminal outcome on the same task ID through the
-supported service action. Record cross-chat reconciliation provenance, preserve
+typed `settleDispatchOutcome` service action. Install this bridge during Quick
+Actions setup, separately from the initial worker callback and task organization.
+The verified Add Channel input is
+`{taskId, expectedRevision, verdict:"connected", evidence:{registryName, targetUcId}}`.
+The evidence fields identify the registry entry and target, not proof of success.
+Require owner mutation authority, not merely permission to read task status or
+a worker's callback capability. Validate the actual platform caller context;
+an owner-named helper is not proof that its gate rejects viewerless/read-only
+delegates. Verify the legitimate owner-chat invocation still works after this
+check. If the host cannot attest that delegation, explain the exact supported
+owner action instead of weakening the gate or claiming chat-only completion.
+The caller supplies references; the service
+verifies the native result itself. For Add Channel, match the exact UC ID and
+local grant; if the original assignment lacks an ID, require a unique binding
+from its requested handle/name and saved helper evidence. Never rewrite the
+original assignment or trust caller-supplied success booleans. Other actions
+retain their feature-specific completion gates.
+Record cross-chat reconciliation provenance, preserve
 the original events and clear fulfilled input/command fields. A chat answer or
 history event alone is insufficient: verify the updated list/detail and reload.
+Unknown host-provided chat/actor identity stays explicitly unknown, never invented.
+Verify duplicate settlement is a no-op, stale revisions/mismatched targets and
+unauthorized callers are rejected, and late worker events cannot restore a
+resolved question. Use isolated fixtures for rejection paths; do not create a
+Google login/upload or modify an unrelated production task just to test setup.
 Follow the app's “Completion through another chat” contract; never reuse a
 consumed initial-worker capability or mark success from wording alone. If the
 host lacks a settlement action, report that gap explicitly.
