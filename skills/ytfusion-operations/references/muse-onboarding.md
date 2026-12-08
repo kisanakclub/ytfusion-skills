@@ -701,6 +701,17 @@ While the viewer is open, observe saved task state even after the SDK worker
 ends so late outcomes and organization changes appear without reopening. Pause
 while hidden/unmounted and reconcile on return; this is not a Google refresh.
 Workers record their result or explicit unresolved question before finishing.
+For the supported Muse task dispatcher, prepare a private one-use outcome
+capability before the initial spawn and use its concrete completion action
+through expectsAction "recordDispatchOutcome". The callback validates the
+capability, original task and result scope, then persists both outcome and an
+audit source event before SDK completion. Keep raw capabilities private. A
+coordinator-written outcome is identified separately. Use the assigned app's
+initial-worker acceptance section in docs/MUSE_QUICK_ACTIONS_ACTIVITY.md.
+Verify one owner-clicked bounded read: its own worker callback event precedes
+worker completion, the open detail updates, and the same ID survives reload.
+Other action-specific completion gates still apply. If that SDK cannot deliver
+the completion action, explain the concrete limitation before claiming ready.
 Keep unresolved owner input as needs-action; worker completion or success words
 inside a partial diagnostic report must not mark the whole task complete.
 Explain a missing outcome honestly in Failed details.
