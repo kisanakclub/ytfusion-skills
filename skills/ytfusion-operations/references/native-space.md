@@ -75,6 +75,16 @@ device's journal. Ordinary Mac/VPS identity remains physical. This option does
 not provide service uptime: verify supported startup/reconnection and persistent
 disk separately before promising unattended scheduling.
 
+Give each Muse installation a recognizable shared device name, `Muse · <assigned
+Muse account name>`, through the authenticated native
+`GET/POST /api/hds/yt_upload/device_profile`. Preserve the current optional
+address. This supported rename changes display metadata only; preserve device
+ID, managed identity, registration and queues. Use the assigned account name,
+not the generic VM hostname or a channel/Drive account which may change.
+Publish the name through the existing device-activity sync and verify it in a
+peer's Drive Inbox after its next status sync. Native uses this name for local
+and remote queue destinations. Do not overlay a name in Space-only data.
+
 If this runtime needs an agent execution context to start its native service,
 use its documented agent-task API for cold recovery only. The deployed Muse
 runtime supports `ctx.agent.spawnTask` for this purpose: one fixed bootstrap

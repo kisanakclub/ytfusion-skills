@@ -562,6 +562,12 @@ Upload Queues, Drive Inbox, Server Files and YouTube History. In both viewers
 check the full viewport with an empty or short table: a pale canvas under a
 dark theme or unreadable heading fails visual acceptance even if Refresh works.
 Fix the launch mode or theme root and reopen before marking the Space ready.
+Set the installation's native shared device name to `Muse · <assigned Muse
+account name>` using the device-profile procedure in [Native behind
+Space](native-space.md). Verify the saved name and its published device report;
+new setup is incomplete while queue ownership still relies on a generic VM
+hostname. Keep the device ID and registration intact when naming an existing
+installation.
 For a fresh headless Drive grant use the [Drive helper procedure](accounts.md).
 These visual checks can run before any credential transfer.
 
