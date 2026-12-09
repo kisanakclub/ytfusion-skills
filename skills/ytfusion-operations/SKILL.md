@@ -114,6 +114,7 @@ establish that a channel is connected or a video was uploaded.
   same durable job after a host timeout; never launch a separate downloader or
   uploader to bypass it.
   For interrupted uploads follow [same-session recovery](references/yt-upload.md#interrupted-uploads-on-muse-vps-and-local-devices).
+  For “finish the queue”, follow [queue completion](references/yt-upload.md#finish-an-assigned-upload-queue) through receipt verification or a concrete owner decision.
   Never attest absence as an agent or clear a pending claim to force retry.
   Reconcile an uncertain YouTube result before retrying upload;
   do not create a second video or broadcast just because a response was lost.

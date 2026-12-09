@@ -186,8 +186,9 @@ supported actions rather than inserting the same video again.
    local percentage, missing video ID, elapsed time, HTTP 411 and missing
    responses prove nothing about YouTube acceptance. A slow job is not absent.
 3. For an authorized interrupted Drive dispatch, open Review Uploads. When
-   native offers **Resume same session**, request it once and follow the same
-   attempt. The queue must be active and a slot available. Native queries
+   native offers **Resume same session**, send one request and follow that
+   attempt to its outcome. A queued acknowledgement leaves the task open.
+   After a lost acknowledgement, read the same job before deciding any action. The queue must be active and a slot available. Native queries
    YouTube for the offset or final result. Do not expose session URLs.
    No checkpoint is guaranteed for older jobs, local direct uploads, moved
    files, changed installations or expired sessions. Do not assume a percent.
@@ -206,6 +207,33 @@ supported actions rather than inserting the same video again.
 6. Report completed receipts and unique video IDs separately from pending
    processing, scheduled publication and unresolved attempts. Confirm Drive
    coordination before cleanup. Keep staged files and evidence for review.
+
+### Finish an assigned upload queue
+
+For “operate until all are uploaded”, track the originally assigned job IDs and
+channel in the same task. On wake or after a follow-up chat, read those jobs and
+their receipts again. Apply later user changes to the assignment explicitly.
+
+- While a transfer is running, backing off or waiting for its slot, keep the
+  task in progress. Follow a native completion event where available. Otherwise
+  use one task-scoped follow-up at the reported retry time or expected finish;
+  reuse any pending check. If this host cannot wake itself, record that limit
+  and the next check in the visible task. Avoid recurring agent sweeps.
+- When a retry budget ends, stop sending transfer requests for that attempt.
+  Continue the review steps above and any independent assigned jobs native
+  permits. Respect Pause, Stop, queue order and publication times. Never
+  create another queue to move past a blocked item.
+- If only the owner can resolve a conflict, leave the task awaiting their
+  decision. Show completed/assigned counts, the affected video and one
+  specific decision. Example: “7/8 uploaded. Two private videos match the
+  final job. Which video ID should I record?” After their reply, reconcile
+  the same task ID and finish the remaining work.
+- Close the assignment when every assigned item has a verified YouTube ID,
+  a matching native receipt and the requested finishing results. For scheduled
+  work verify the target channel and publication timestamp with its time zone.
+  For a pending receipt, recover recording against the accepted ID. Report
+  processing or future publication separately. Reuse recorded evidence;
+  routine checks do not require a fresh full-channel scan.
 
 Pause normally holds following jobs; Stop requests cancellation of active work.
 Wait for native stopping/recovery status rather than killing a process. A saved
