@@ -155,26 +155,18 @@ not construct a second uploader. The source of the worked sequence is
    For scheduled mode, submit `privacy: scheduled`, the assigned future
    `publish_at` in RFC3339 UTC, and the native transfer-start plan. The handler
    stores private + publishAt. Upload now and publish later are separate choices.
-   Use `channel_queue_post` with `jobs` and `start_paused: true` when preparation
-   must be reviewed; read back the returned IDs/settings and resume that queue
-   only within the upload assignment. Keep local staging and Drive cleanup
-   choices explicit and separate. These are field names, not a static payload:
-   resolve all values from this instance and current native validation.
-4. If admission/control times out, keep the original identities/payload. Read
-   native queue/job state, events/journal and receipts before another write.
-   Native access logs can help locate the boundary; an absent log alone does
-   not prove that a request was never accepted. If admitted, use that job. A lost
-   response is not permission to create another queue or call `videos.insert`.
-5. Only when a native read confirms no conflicting accepted/pending work and the
-   installed admission guard is verified, retry the *same* submission once.
-   Current `UploadDispatch.submit` deduplicates the root/manifest pair in a
-   transaction and returns the existing non-cancelled job ID. Do not alter paths
-   or recreate cancelled/uncertain work to bypass this guard. If reconciliation
-   remains uncertain, preserve the task as pending instead of retrying upload.
-
-Metadata synchronization during admission can outlast a host action's wall-clock
-budget. The native job/state readback decides the outcome, not the action timer.
-Long transfers run in native workers; UI polling reads local job state.
+   Send one queue per `channel_queue_post` with the reviewed jobs and pause policy.
+   Generate one random 32-character lowercase hexadecimal `submission_id` per
+   confirmed batch. Keep the ID and exact payload together across retries.
+4. Match the submission ID and queue ID in `channel_queue_get` → `queues[].booking`.
+   While checking, show metadata checked and packages verified out of count.
+   Keep the drafts. On saved, verify job IDs, publish times and pause state.
+   On failed, show the native error and retain drafts for correction.
+5. After a lost response, read native state before retrying the original request.
+   For a legacy backend returning job IDs directly, verify those jobs against
+   the original selections. Leave ambiguous outcomes pending. A separate named
+   queue supports a stable `creation_id` on creation. Resume only within the
+   upload assignment. Keep local and Drive cleanup choices explicit.
 
 ## Continue without duplicate uploads
 

@@ -33,7 +33,7 @@ if actual_rev.lower() != REV.lower() or changed:
 # Offsets below are valid for this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-_expected_template_sha256 = "e030227c7795df7d5baca65117da1eef1f7d3169c1029ffd9b9f45ec252f1935"
+_expected_template_sha256 = "0153c47cc564f74717fc58984439552536eff140dc78450b35e785b2b6c5c55e"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
@@ -118,7 +118,7 @@ emit("js/drive-help.js", (help_script + "\n").encode(), "src/templates/_drive_he
 
 # ---- skeleton: template content block, lines 599-977 (1-indexed) ----
 # line 599 = {% block content %}; content runs to line 978 ({% endblock %} area)
-body = "\n".join(tpl_lines[599:975])
+body = "\n".join(tpl_lines[tpl_lines.index('{% block content %}')+1:tpl_lines.index('{% endblock %}',tpl_lines.index('{% block content %}'))])
 
 # inline the includes
 mig_html = re.sub(r"<style>.*?</style>", "", mig, flags=re.S)
