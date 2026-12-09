@@ -113,6 +113,8 @@ establish that a channel is connected or a video was uploaded.
   In Muse native mode, let the native job own download/retry/Stop. Inspect that
   same durable job after a host timeout; never launch a separate downloader or
   uploader to bypass it.
+  For interrupted uploads follow [same-session recovery](references/yt-upload.md#interrupted-uploads-on-muse-vps-and-local-devices).
+  Never attest absence as an agent or clear a pending claim to force retry.
   Reconcile an uncertain YouTube result before retrying upload;
   do not create a second video or broadcast just because a response was lost.
 - Keep Google downloads, refresh tokens, stream keys, app passwords, and GitHub

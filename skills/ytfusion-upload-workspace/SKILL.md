@@ -21,6 +21,11 @@ renderers and sends controls through the supported private bridge. The separate
 worker/store procedures below apply only to an explicitly independent executor.
 Preserve existing data and mode until migration is assigned.
 
+Keep native Review Uploads and same-session resume in the Space. Verify
+that a disconnected response does not create a new upload. Follow the
+[interruption procedure](../ytfusion-operations/references/yt-upload.md#interrupted-uploads-on-muse-vps-and-local-devices).
+Agents must never certify absence or infer acceptance from progress alone.
+
 ## Build from actual capabilities
 
 1. Inspect the saved assignment and any existing upload Space before creating

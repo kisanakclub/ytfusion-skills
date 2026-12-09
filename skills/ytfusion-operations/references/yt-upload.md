@@ -175,10 +175,37 @@ retrying an interrupted/ambiguous result. A missing response is not proof the
 upload failed. Once a video exists, repair thumbnail, playlist or metadata through
 supported actions rather than inserting the same video again.
 
-The documented uploader can retry the same resumable session while its process
-lives. Do not promise persistence of that session/byte offset across process
-restart: recovery uses journal and result review. Use the installed implementation
-as authority if this behavior changes.
+### Interrupted uploads on Muse, VPS and local devices
+
+1. Keep the original queue, job, attempt, channel and schedule. Record the
+   last observation and next check in the task. If the Space times out, check
+   native health and reload the same job. Restore an assigned offline engine
+   only under the maintenance procedure. Never restart a live transfer to
+   speed it up. Never run a parallel uploader.
+2. While the worker is active or backing off, wait. Download resumption,
+   local percentage, missing video ID, elapsed time, HTTP 411 and missing
+   responses prove nothing about YouTube acceptance. A slow job is not absent.
+3. For an authorized interrupted Drive dispatch, open Review Uploads. When
+   native offers **Resume same session**, request it once and follow the same
+   attempt. The queue must be active and a slot available. Native queries
+   YouTube for the offset or final result. Do not expose session URLs.
+   No checkpoint is guaranteed for older jobs, local direct uploads, moved
+   files, changed installations or expired sessions. Do not assume a percent.
+4. For repeated errors, unavailable resume, expired sessions or ambiguous
+   results, stop retries. Inspect the correct channel in Studio including
+   private, scheduled and processing videos. Compare title, upload time,
+   duration, schedule and IDs against the receipt. A title alone is not proof.
+   Record a unique verified result through **Record Uploaded Video**. For
+   multiple candidates or incomplete visibility, retain the lock and escalate.
+5. Never submit confirmedAbsent or type the absence challenge as an agent.
+   A human must independently verify absence in Studio and make that decision.
+   An instruction to finish all uploads does not authorize bypassing review,
+   creating replacement uploads or deleting duplicates. Continue independent
+   work only where the native queue permits. For 411 report the request phase,
+   attempt ID and time. Never change proxy, TLS or framing to force a retry.
+6. Report completed receipts and unique video IDs separately from pending
+   processing, scheduled publication and unresolved attempts. Confirm Drive
+   coordination before cleanup. Keep staged files and evidence for review.
 
 Pause normally holds following jobs; Stop requests cancellation of active work.
 Wait for native stopping/recovery status rather than killing a process. A saved

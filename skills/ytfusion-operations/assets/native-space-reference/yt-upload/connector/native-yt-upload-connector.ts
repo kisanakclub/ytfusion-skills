@@ -695,6 +695,11 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         reqStr(a, "id");
         optStr(a, "videoId");
         optBool(a, "confirmedAbsent");
+        optBool(a, "resumeSession");
+        optStr(a, "studioReview");
+        if ([a.videoId, a.confirmedAbsent, a.resumeSession].filter(Boolean).length !== 1) {
+          bad("Choose exactly one upload recovery action.");
+        }
         return { body: a };
       }),
       drive_package_delete_preview: post(
