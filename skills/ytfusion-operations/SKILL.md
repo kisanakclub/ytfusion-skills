@@ -36,7 +36,9 @@ existing guides; they do not authorize editing or publishing either repository.
    and carry out authorized preparation, not just a list of user instructions.
    Report its four stable setup phases and verified 0–100% milestones in the
    main chat, including the next step and any required owner action. Full setup
-   prepares Upload, Analytics and Connections Spaces.
+   prepares Upload, Analytics and Connections Spaces. Setup and Google account
+   changes use [Muse Desktop](references/muse-onboarding.md#desktop-for-setup-browser-for-daily-work);
+   daily work with saved connections can use browser chat/Spaces.
    For a new Muse, follow the required architecture in [Muse contract](references/muse-contract.md#required-architecture-for-a-new-muse)
    and [Native behind Space](references/native-space.md). Do not choose an
    independent executor. Inspect a legacy instance's existing mode without

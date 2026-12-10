@@ -131,17 +131,25 @@ draft dan pengaturan tanggal tidak otomatis mengizinkan upload.
 
 ## Mulai di Muse
 
-Copas perintah berikut ke Muse baru. Ganti tugas awal bila instance ditujukan
+Copas perintah berikut ke chat **Muse Desktop** pada akun yang akan disetup. Ganti tugas awal bila instance ditujukan
 untuk Regular/Live. Akun, project, channel, sumber dan jadwal ditentukan dari
 penugasan instance itu; tidak ada data pilot yang perlu disalin.
 
 Di aplikasi: **Extra Features → Agent Setup → Muse**. Pilih preferensi lalu
-salin instruksi ke Muse. Pengguna menyiapkan akses repository dan akun Google;
+salin instruksi ke Muse Desktop. Setup awal, tambah channel, koneksi ulang Drive
+dan pengaturan GCP/Firebase memakai Muse Desktop pada akun yang sama, dengan
+Computer Control dan transfer file perangkat siap. Pengguna menjalankan perintah
+Terminal ketika diminta. Analytics dan YT Upload harian bisa lewat browser.
+Pengguna menyiapkan akses repository dan akun Google;
 Muse menuntun login/persetujuan serta menjalankan langkah teknisnya. Tidak perlu
 agent pendamping atau screenshot manual. Bila belum membuka aplikasi, gunakan:
 
 ```text
-Siapkan instance Muse ini untuk YtFusion. Ambil atau gunakan checkout
+Siapkan instance Muse ini melalui Muse Desktop pada akun yang sama. Periksa
+perangkat Mac online, Computer Control dan transfer file privat sebelum login
+Google. Jika belum siap, simpan checkpoint/task yang sama dan beri petunjuk
+membuka Muse Desktop. Pengguna menjalankan receiver di Terminal ketika diminta.
+Ambil atau gunakan checkout
 https://github.com/kisanakclub/ytfusion-skills dan baca
 skills/ytfusion-operations/SKILL.md lalu references/muse-onboarding.md sebagai
 runbook utama. Ikuti tahap dan bukti penyelesaiannya, termasuk pre-clone access
@@ -155,9 +163,8 @@ dengan execution_mode native_app dan tiga Space privat memakai kit/aset native:
 YT Upload, Channel Analytics, Connections. Connections memakai halaman native
 /connections untuk unduh client JSON/cadangan melalui transport privat yang diuji
 dengan file sintetis. Channel baru memakai muse_channel.py di VM, receiver
-callback Mac dan pengiriman privat sesuai runbook. Mac Channel Manager adalah
-cadangan bila pengiriman callback privat tidak tersedia; jangan memakai jalur
-SSH VPS untuk Muse tanpa dukungan host yang terbukti.
+callback Mac dan pengiriman privat sesuai runbook. Jika perangkat atau transfer
+belum siap, lanjutkan task yang sama dari Muse Desktop setelah koneksinya pulih.
 Di Quick Actions, siapkan command receiver resmi siap salin untuk Terminal Mac,
 kolom alamat receiver pada task yang sama, lalu lanjutkan consent Google.
 Pasang skill terkait dan verifikasi discovery. Kumpulkan sekali data yang belum

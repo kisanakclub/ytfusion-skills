@@ -33,6 +33,33 @@ Use the prompt's privacy/timezone/cleanup defaults for future jobs, not permissi
 to execute them. Prepare any required approval with its actual scope at the point
 of action. Setup cannot remove the user's login/2FA or grant responsibilities.
 
+### Desktop for setup, browser for daily work
+
+User decision, 10 December 2026. Initial setup, adding a YouTube channel,
+connecting/reconnecting Drive and Google Cloud/Firebase account setup use
+Muse Desktop on the same Muse account. Daily Analytics, YT Upload, queues,
+schedules and native refresh with saved grants can run from browser chat/Spaces.
+
+Before a local login, check the actual account's Mac device is online and
+Computer Control plus private device file transfer are available. Use the
+assigned Chrome profile through Computer Control. The owner runs the supplied
+receiver command in Terminal because Muse Mac Computer Control excludes
+Terminal. Keep the explicit login/consent steps and private callback handoff.
+
+If setup was started from web or the Mac is offline, preserve its original task,
+inputs and checkpoint. Explain the next action immediately: open Muse Desktop,
+sign in to this Muse account and enable Computer Control. For a task, retain
+needs-action with replyRequired false until its desktop connection is ready.
+After the owner resumes from desktop, inspect the saved task and continue it.
+Verify device readiness before starting a fresh consent timer. Opening the
+desktop app alone does not prove its device connection or permissions.
+
+This is the supported workflow for this project. A browser user agent or the
+existence of an extension does not prove desktop readiness. Web-triggered
+Computer Control with a desktop session has not been verified for this release.
+An expired receiver uses a fresh session inside the same task after checking
+native registry; preserve successful steps.
+
 ### Setup map
 
 Use this map to locate the next step from the instance's verified state. The
@@ -40,13 +67,12 @@ user-facing version is **Agent Setup → Muse → How it works → Overview**.
 
 ```mermaid
 flowchart TD
-    A["GitHub access → install native YtFusion and skills on Muse"] --> B["Assigned Google project → enable APIs → branding on Firebase → production consent → Desktop client"]
+    S["Muse Desktop → same Muse account → Computer Control and private transfer ready"] --> A["GitHub access → install native YtFusion and skills on Muse"]
+    A --> B["Assigned Google project → enable APIs → branding on Firebase → production consent → Desktop client"]
     B --> C{"Working grant for the assigned YouTube channel?"}
     C -->|Yes| V["Verify project, scopes and exact channel ID on Muse"]
     C -->|No| H["Muse helper starts OAuth → select channel in assigned Chrome profile"]
     H -->|Mac receiver gets callback| V
-    H -.->|Receiver unavailable| M["Mac Channel Manager → Desktop app → Mac/PC ini → private transfer"]
-    M --> V
     B --> D{"Matching Drive connection?"}
     D -->|On Muse| W["Verify Drive account and join assigned workspace"]
     D -->|On Mac| I["Privately import authorized connection backup"]
@@ -214,7 +240,8 @@ do not keep trying daemon variants or silently switch execution mode.
    channels belong in private configuration, never a newly generated worker.
    Record adapter/source revisions; a previous instance's private worker or a
    screenshot is not the installation input.
-2. Inspect actual connectors, cloud browser, local computer control, execution,
+2. Apply [the desktop setup route](#desktop-for-setup-browser-for-daily-work).
+   Inspect actual connectors, cloud browser, local computer control, execution,
    persistent storage, networking and job facilities. Follow an existing mode
    choice on an existing legacy instance. For a new Muse, use native YtFusion with Space as its UI
    and follow [Native behind Space](native-space.md). Prove the supported private
@@ -421,10 +448,9 @@ Inspect differing review counts separately before changing any package status.
    For app_blocked on a previous callback tab, bring an ordinary tab in the
    assigned profile forward before resuming. If the receiver expired, start a
    fresh session. Diagnose the reported validation failure before another login.
-4. If the browser-side receiver or private handoff is unavailable, use the pilot
-   fallback: native Mac Channel Manager → Add Channel → Google login → Desktop
-   app → Mac/PC ini, then privately transfer the matching connection to the VM.
-   A configured HTTPS Web client is also supported for an assigned dashboard.
+4. If the receiver or private handoff is unavailable, retain needs-action on the
+   same task and restore the Muse Desktop connection before consent. Recheck
+   native registry before creating a fresh receiver session.
 
 Desktop loopback requires a real receiver reachable by the authorizing browser.
 Do not copy a code from a failed loopback URL or revive deprecated OOB login.
@@ -479,8 +505,8 @@ Explain available reusable host permission modes and their actual scope if the
 user wants fewer prompts, but never change approval settings or blocked apps
 as a side effect of onboarding. Reusable permission does not add tool abilities.
 
-For a Mac assignment with named Chrome profiles, use Muse Computer Control
-first. An available desktop session needs no browser-extension setup. On a
+For a Mac assignment with named Chrome profiles, follow the desktop setup route
+and use Muse Computer Control. An available desktop session needs no browser-extension setup. On a
 permitted account chooser, select the exact assigned email yourself. Verify
 the channel handle and Drive workspace independently when their turn comes.
 Ask about identity only if the target is absent or ambiguous.
@@ -654,7 +680,12 @@ Muse Quick Actions Space. Use `src/templates/muse_quick_actions.html` and its
 native styles. Resolve its `data-muse-action` links to this owner's
 Drive Inbox and Upload Queues views, Channel Analytics and Connections Spaces. Discover their
 actual destinations on this account. Schedule, performance, upload diagnostics and Add Channel forms prepare commands for
-the user. For direct submission, install an owner-scoped dispatchMuseTask({action, fields}) on the native page element before its script mounts. Map the four fixed action IDs to validated server-side task templates. Use the supported private agent task dispatcher, coalesce pending duplicate submissions, and return {taskId} only on actual acceptance. Preserve scope restrictions in the native prompts. Leave the native copy flow active if no verified dispatcher is installed. Queue preparation opens the native package and queue picker. Keep the performance refresh opt-in and diagnostics read-only. Preserve the editable inputs and selectable output
+the user. Add Channel shows the Muse Desktop requirement in the form and
+pending detail. Its server-side task template must apply the desktop readiness
+check before OAuth, including when dispatched from a browser. A missing desktop
+connection retains needs-action on the original task with a precise open-app
+instruction. Keep daily action templates usable from browser.
+For direct submission, install an owner-scoped dispatchMuseTask({action, fields}) on the native page element before its script mounts. Map the four fixed action IDs to validated server-side task templates. Use the supported private agent task dispatcher, coalesce pending duplicate submissions, and return {taskId} only on actual acceptance. Preserve scope restrictions in the native prompts. Leave the native copy flow active if no verified dispatcher is installed. Queue preparation opens the native package and queue picker. Keep the performance refresh opt-in and diagnostics read-only. Preserve the editable inputs and selectable output
 when clipboard access is unavailable. Opening the page must not start OAuth,
 enqueue a video, export credentials or refresh analytics. Reopen the published
 Space and check each destination. Test copying a sample command only in clipboard mode.

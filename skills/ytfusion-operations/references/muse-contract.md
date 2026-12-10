@@ -5,6 +5,9 @@ Analytics dashboard. It defines the shared boundaries; read only the linked
 feature references needed by the assignment. Routine uploads and reports reuse
 the verified implementation and do not repeat full setup or UI acceptance.
 Full initial setup includes YT Upload, Channel Analytics and Connections Spaces.
+Setup, Add Channel, Drive account changes and GCP/Firebase setup follow the
+[desktop setup route](muse-onboarding.md#desktop-for-setup-browser-for-daily-work).
+Browser chat/Spaces support daily operations with saved connections.
 Use [the onboarding progress contract](muse-onboarding.md#report-progress-in-the-main-chat)
 to show phase, verified setup percentage, next step and any owner action in chat.
 

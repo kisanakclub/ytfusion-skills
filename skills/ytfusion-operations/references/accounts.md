@@ -56,7 +56,7 @@ Muse VM setup keeps its maintained helper path in onboarding.
    | Configured HTTPS server dashboard | **Google login → Web app**; select its installed Web project, enter the app's channel name, then **Hubungkan YouTube** |
    | Local Mac/PC installation | **Google login → Desktop app → Mac/PC ini**; select a saved Desktop project or import its Desktop JSON once when absent |
    | Native VPS with callback on a Mac/PC | **Google login → Desktop app → VPS · callback di Mac/PC**; follow [the SSH loopback procedure](vps-desktop-login.md), log into the forwarded VPS app, then select its saved Desktop client or upload the missing JSON |
-   | New Muse VM | Use [muse_channel.py with the real Mac receiver and private handoff](muse-onboarding.md#youtube-channel-on-a-new-native-muse-instance); verify and commit on the VM. Do not substitute native VPS SSH instructions or require local Mac YtFusion |
+   | New Muse VM | Open Muse Desktop on this Muse account, check its Mac connection, then use [muse_channel.py with the real Mac receiver and private handoff](muse-onboarding.md#youtube-channel-on-a-new-native-muse-instance); verify and commit on the VM. Do not substitute native VPS SSH instructions or require local Mac YtFusion |
    | Existing authorization from a trusted installation | Use **Token files**, **Channel folder**, or the installed channel-transfer workflow as appropriate to the requested migration; preserve the matching client/token pair |
 
    Native YtFusion checks runtime, request hostname, route and peer. Its explicit
@@ -146,6 +146,8 @@ without repeating login or refreshing unrelated groups.
    | Supported local Desktop flow | **Login Google** using the saved own client or Desktop JSON selected in the connection wizard, then **Login ke Google Drive** |
    | Existing connection backup | **Impor koneksi → Pilih cadangan JSON**, or its **Tempel koneksi** option, then **Hubungkan** |
 
+   For Muse connection/reconnection, follow the [desktop setup route](muse-onboarding.md#desktop-for-setup-browser-for-daily-work).
+   Check the Mac device, Computer Control and private transfer before Google login.
    For a fresh Muse VM connection, confirm the assigned Drive email and check
    that the native connection is empty before saving. Verify VM access to the
    Google token and identity endpoints first. Use the Mac loopback receiver
