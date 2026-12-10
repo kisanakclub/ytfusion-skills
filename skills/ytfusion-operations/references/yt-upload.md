@@ -17,6 +17,16 @@ Those documents describe a dated implementation; confirm relevant behavior in
 when the installed version differs. Do not treat historical audit steps as new
 work to repeat.
 
+## Scheduled queue preparation
+
+While a scheduled video uploads, the native worker can download the next due
+package in that queue. Its row stays queued. A Drive percentage or a local-ready
+label describes the local copy only. Leave that row in the queue and let native
+dispatch recheck its source, publish time and upload receipt at its turn.
+If early preparation is skipped or interrupted, the normal worker can resume
+verified bytes. Use the existing review flow for an uncertain YouTube result.
+Direct publish, private and unlisted queues prepare at their normal turn.
+
 ## Establish the input and destination
 
 Read the instance assignment and inspect the existing channel queues, connection,
