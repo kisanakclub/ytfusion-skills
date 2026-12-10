@@ -26,7 +26,7 @@ user, or access to another Muse instance. The user supplies account choices,
 repository entitlement and required login/consent; Muse performs the preparation.
 If the app UI is unavailable, use the “Mulai di Muse” entry in the package README.
 
-Read the optional account assignments in the copied setup prompt first. The Chrome profile identifies the browser context only. Resolve the channel to the intended UC ID before consent. Collect missing inputs once: GitHub account entitled to the assigned edition,
+Read the supplied account assignments in the copied setup prompt first. The Chrome profile identifies the browser context only. Resolve the channel to the intended UC ID before consent. Collect missing inputs once: GitHub account entitled to the assigned edition,
 GCP owner/browser profile, channel URL/account, Drive account/source folder, and
 branding contact. Reuse answered choices; ask only the unresolved subset later.
 Use the prompt's privacy/timezone/cleanup defaults for future jobs, not permission
@@ -68,6 +68,29 @@ republishing to resume. Project the task's actual pending instruction. Preserve
 saved replies while a recheck runs and use the existing progress/continuation
 contract for its result.
 
+
+### Required form inputs and saved project selection
+
+The current Agent Setup form shows four required Muse inputs: channel reference,
+YouTube login email, Drive email and Chrome profile. Workspace/project overrides,
+GCP owner, GitHub username, branding contact and preset upload preferences are
+in its optional disclosure. Resolve these additional choices from the assignment
+or collect the remaining ones together before the step that uses them. An older
+setup prompt with incomplete inputs can still prepare the authorized VM work.
+
+Quick Actions Add Channel requires channel reference, Google account and Chrome
+profile. Channel ID, a refining handle and project ID are optional form inputs.
+When project is blank, reuse the instance's assigned Desktop client; resolve
+its exact project ID and native client key before calling muse_channel.py. The
+helper still requires --project and verifies that it matches the chosen client.
+An absent or ambiguous saved project choice needs clarification before consent.
+Do not create a new GCP project solely because this Add Channel field is blank.
+Use the anonymous [desktop form](../assets/muse-add-channel-form-desktop.png)
+and [narrow form](../assets/muse-add-channel-form-mobile.png) as field-layout
+references from the native renderer.
+For legacy tasks without a profile, use the saved account/profile mapping when
+it is unambiguous or request only that missing choice. Never infer the Google
+account from a Chrome profile label.
 
 ### Setup map
 
