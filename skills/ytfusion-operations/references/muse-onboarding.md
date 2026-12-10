@@ -60,6 +60,15 @@ Computer Control with a desktop session has not been verified for this release.
 An expired receiver uses a fresh session inside the same task after checking
 native registry; preserve successful steps.
 
+The worker checks current readiness through its device tools on start/resume.
+A Space server without a device-list API can dispatch that recheck on the same
+task; its worker template requires verification before OAuth. Readiness must
+never be an offline constant or a recorded value that requires editing code and
+republishing to resume. Project the task's actual pending instruction. Preserve
+saved replies while a recheck runs and use the existing progress/continuation
+contract for its result.
+
+
 ### Setup map
 
 Use this map to locate the next step from the instance's verified state. The
@@ -681,8 +690,10 @@ native styles. Resolve its `data-muse-action` links to this owner's
 Drive Inbox and Upload Queues views, Channel Analytics and Connections Spaces. Discover their
 actual destinations on this account. Schedule, performance, upload diagnostics and Add Channel forms prepare commands for
 the user. Add Channel shows the Muse Desktop requirement in the form and
-pending detail. Its server-side task template must apply the desktop readiness
-check before OAuth, including when dispatched from a browser. A missing desktop
+pending detail. Its server-side task template instructs the worker to verify
+current desktop readiness through device tools before OAuth, including when
+dispatched from a browser. A readiness recheck may start on the same task even
+if a previous observation was offline. A missing desktop
 connection retains needs-action on the original task with a precise open-app
 instruction. Keep daily action templates usable from browser.
 For direct submission, install an owner-scoped dispatchMuseTask({action, fields}) on the native page element before its script mounts. Map the four fixed action IDs to validated server-side task templates. Use the supported private agent task dispatcher, coalesce pending duplicate submissions, and return {taskId} only on actual acceptance. Preserve scope restrictions in the native prompts. Leave the native copy flow active if no verified dispatcher is installed. Queue preparation opens the native package and queue picker. Keep the performance refresh opt-in and diagnostics read-only. Preserve the editable inputs and selectable output
