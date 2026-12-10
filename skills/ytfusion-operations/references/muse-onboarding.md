@@ -709,7 +709,10 @@ For Connections acceptance, follow the [owner download checks](connections.md#ow
 After the operational Spaces are available, mount the Muse Quick Actions tab of Agent Setup
 `/fitur_tambahan/agent_setup?tab=quick-actions` from the assigned installation in a
 Muse Quick Actions Space. Use `src/templates/muse_quick_actions.html` and its
-native styles. Resolve its `data-muse-action` links to this owner's
+native styles, including the expanded action's tinted heading, thin left
+accent and solid lighter body with a visible boundary. Keep the rest of the
+native palette intact; do not apply a separate Space theme. Resolve its
+`data-muse-action` links to this owner's
 Drive Inbox and Upload Queues views, Channel Analytics and Connections Spaces. Discover their
 actual destinations on this account. Schedule, performance, upload diagnostics and Add Channel forms prepare commands for
 the user. Add Channel shows the Muse Desktop requirement in the form and
