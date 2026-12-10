@@ -17,12 +17,32 @@ version change; retain the resolved policy so later jobs do not rediscover it.
 | Original/Extend and measured duration | `src/hds_extended_duration.py`, `src/hds_video_duration.py`, `src/static/js/yt_video_duration.js` and the actual package/uploader fields |
 | Accepted result/history/Drive sync | journal callbacks, `_hds_record_upload_receipt` and `_hds_merge_drive_receipt` in `src/app.py` (read targeted definitions, never import the app); `make_receipt`, `save_receipt`, `sync_receipts` in the bridge |
 | History identity/location and cleanup | `src/hds_upload_collection.py`, `src/hds_upload_state.py`, `src/hds_drive_system.py`, `src/hds_upload_cleanup.py`, `UploadQueue._finalize_video_cleanup` |
+| HDS Batch manual status selection | `hbBulkSetUploadStatus`, `hbUpdateBulkUploadStatus` in `src/templates/hds_batch.html`; existing `hds_youtube_upload_history`, `_hds_mark_manual_uploaded` and `hds_allow_reupload` in `src/app.py` |
 
 Preserve this order: user assignment and explicit per-job choices override the
 applicable package/channel defaults; missing values get the installed workflow's
 defaults, not arbitrary Python truthiness. An explicit `false`, empty playlist
 selection or thumbnail removal is not “missing.” Do not apply HDS defaults to
 unrelated Regular/Live content without checking its workflow and assignment.
+
+## Manual upload marks from HDS Batch
+
+The Batch table's **Pilih judul → Status upload** menu offers **Mark as Uploaded**
+and **Mark as Not Uploaded**. Counts reflect eligible selected projects whose
+current state differs from the action. HDS rechecks that Batch's history before
+one confirmation, then processes captured Batch/project owners sequentially.
+Production readiness is separate: a saved project can be marked at different
+production stages, subject to the native active-work/cleanup guards. Already
+matching items are skipped; missing/unavailable projects and per-project failures
+are reported separately. Selection remains available for review or another action.
+
+**Uploaded** records a manual upload fact and moves the project to
+`_pernah_upload`. **Not Uploaded** uses the existing reopen event to return the
+project to the active folder while preserving prior history and YouTube videos,
+including automatic upload history. Bulk marking keeps local and Drive files
+and supplies no cleanup plan. The per-project marking/cleanup dialog remains a
+separate existing flow. A manual mark is the user's assertion of prior delivery;
+it is not proof that this agent uploaded, processed or published a video.
 
 ## Resolve settings before transfer
 

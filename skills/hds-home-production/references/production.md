@@ -16,6 +16,24 @@ Provider and UI details vary by installed version. Inspect the native controls
 or applicable version documentation rather than guessing payloads. Preserve
 authentication, source binding, ownership, cleanup and retry behavior.
 
+## Batch selection and upload marks
+
+On builds with the compact table toolbar, **Daftar judul** is on the left;
+**Editor**, **Render Lab** and **Pilih judul** are grouped on the right. Choose
+the export editor before entering selection mode. In **Pilih judul**, the bar
+shows the selected count, **Export** with its editor, **Status upload**, **Aksi
+lain**, and **Selesai**. Hold/release, stop target, metadata, image deletion and
+title deletion remain under **Aksi lain**, with their existing authorization
+and confirmation requirements.
+
+Use **Status upload** only when the assignment includes marking prior uploads
+or reopening them. Selection may mix production stages and upload states. Follow
+the [manual upload marking contract](../../ytfusion-operations/references/upload-workflow.md#manual-upload-marks-from-hds-batch):
+the Bulk actions preserve files, old history and YouTube videos. This capability
+does not authorize uploading videos or deleting media. Report changed, already
+matching, skipped and failed items separately; a failed history read is unknown,
+not proof that nothing was uploaded.
+
 ## Brief and Plan
 
 Use the installed brief builder and inspect the actual resulting brief. Confirm
