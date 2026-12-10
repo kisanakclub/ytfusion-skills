@@ -35,8 +35,9 @@ matching, skipped and failed items separately; a failed history read is unknown,
 not proof that nothing was uploaded.
 
 When a previously uploaded video is removed by the user for a new strategy,
-**Mark as Not Uploaded** reopens the project as **Belum upload** in Batch and
-Single. Old upload and settled cleanup facts stay in Detail. A remaining footage
+**Mark as Not Uploaded** returns Batch and Single to the same appearance as a
+project that has never uploaded: no upload-status badge and no third category.
+Old upload and settled cleanup facts stay in Detail. A remaining footage
 count describes files on disk; reopening upload status does not recreate media.
 
 ## Brief and Plan

@@ -172,9 +172,10 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   alone cannot reproduce the native Inbox status.
   Current upload status uses `activeHistories` after reopen events, with
   `uploadReopened` / `reopenedVideoIds` separating old accepted videos from
-  current work. Raw `histories` remain audit evidence. Reopened projects show
-  **Belum upload**; settled cleanup belongs in details, while live work and
-  pending/error cleanup remain visible. The accepted/prepared/package-deletion
+  current work. Raw `histories` remain audit evidence. Not Uploaded has the same
+  no-upload-badge appearance as a project that has never uploaded; do not add a
+  third status or replacement badge. Settled cleanup belongs in details, while
+  live work and pending/error cleanup remain visible. The accepted/prepared/package-deletion
   captures do not depict reopening or quiet cleanup, so those image baselines
   remain applicable; use the new native projection for that additional state.
 - `src/static/js/yt_channel_queue.js`, `yt_queue_schedule.js`,

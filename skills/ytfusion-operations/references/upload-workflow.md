@@ -45,7 +45,8 @@ separate existing flow. A manual mark is the user's assertion of prior delivery;
 it is not proof that this agent uploaded, processed or published a video.
 
 For a video the user deleted from YouTube to reuse the project under a new
-strategy, **Not Uploaded** makes the current status **Belum upload**. The old
+strategy, **Not Uploaded** restores the ordinary appearance with no upload badge,
+just like a project that has never uploaded. It adds no third status. The old
 facts remain in Detail; they must not restore a Previously uploaded badge or
 an Uploaded total after reopening. The native activity view exposes current
 `activeHistories`, `uploadReopened` and `reopenedVideoIds` separately from raw
