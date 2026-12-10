@@ -34,6 +34,11 @@ does not authorize uploading videos or deleting media. Report changed, already
 matching, skipped and failed items separately; a failed history read is unknown,
 not proof that nothing was uploaded.
 
+When a previously uploaded video is removed by the user for a new strategy,
+**Mark as Not Uploaded** reopens the project as **Belum upload** in Batch and
+Single. Old upload and settled cleanup facts stay in Detail. A remaining footage
+count describes files on disk; reopening upload status does not recreate media.
+
 ## Brief and Plan
 
 Use the installed brief builder and inspect the actual resulting brief. Confirm

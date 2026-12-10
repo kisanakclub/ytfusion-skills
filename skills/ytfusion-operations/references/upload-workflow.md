@@ -44,6 +44,16 @@ and supplies no cleanup plan. The per-project marking/cleanup dialog remains a
 separate existing flow. A manual mark is the user's assertion of prior delivery;
 it is not proof that this agent uploaded, processed or published a video.
 
+For a video the user deleted from YouTube to reuse the project under a new
+strategy, **Not Uploaded** makes the current status **Belum upload**. The old
+facts remain in Detail; they must not restore a Previously uploaded badge or
+an Uploaded total after reopening. The native activity view exposes current
+`activeHistories`, `uploadReopened` and `reopenedVideoIds` separately from raw
+`histories`; use the current projection for status and keep raw facts for audit.
+Completed/kept/cancelled footage cleanup belongs in Detail. Pending or failed
+cleanup and live jobs remain visible. Marking does not restore deleted footage;
+production readiness still follows the actual saved media.
+
 ## Resolve settings before transfer
 
 | Setting | Current YT Upload behavior to preserve |
