@@ -99,10 +99,22 @@ during ordinary setup. A connection change turns automatic alerts off.
   covers pre-publication ad checks. **Upload Failed** covers terminal failures
   or uncertain results. **System** covers only YT Upload, including pending
   publication and private or unlisted acceptance. Verify receipts separately.
-- **🚀 Startup** is a sixth topic with its own switch. An actual YtFusion
-  backend start can send the WIB timestamp, the installation label if shown
-  and the previous confirmed startup notification time when known. It omits
-  OS, IP address, user identity and counts. Upload alerts can stay off.
+- **🚀 Startup** has its own switch. The panel and preview show **Chat utama**
+  when the route is empty, or the assigned topic. Check existing IDs on the
+  original installation before provisioning. A topic belongs to the chat and
+  can be reused by installations with the same bot and recipient.
+  Both formats use two lines. The first shows online status, Private edition
+  and launch time in WIB. **Ringkas** is the default. The second line shows
+  the optional device name and previous confirmed report time when available.
+  Startup uses the valid name saved for this machine in **YT Upload → ••• →
+  Devices → Edit this device**, then its hostname. Check the name before
+  enabling Startup. Upload alerts keep their existing installation labels.
+  With the name enabled, the local owner can choose **Lengkap**
+  for a second line with hostname, OS and public IP. Explain the Telegram
+  audience and the HTTPS request to api.ipify.org before selecting this mode.
+  A failed IP lookup shows **Tidak tersedia**. Previews and example messages
+  use fictional details. Hiding the device name or changing the connection or Startup
+  topic resets the format to **Ringkas**. Upload alerts can stay off.
 - **Tayang terverifikasi** uses additional YouTube quota when alerts are on.
   It checks only due accepted uploads, up to 50 IDs per channel connection,
   independently of dashboard refreshes. After up to six attempts with backoff,
