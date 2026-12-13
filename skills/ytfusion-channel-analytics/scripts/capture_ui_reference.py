@@ -31,6 +31,7 @@ SOURCE_FILES = (
     'src/channel_insights.py', 'src/channel_reach.py',
     'src/channel_content.py', 'src/static/js/channel_content.js', 'src/static/js/agent_setup.js',
     'src/channel_activity.py', 'src/static/js/channel_activity.js',
+    'src/channel_managers.py', 'src/yt_publication.py',
     'docs/CHANNEL_STATISTICS_PRODUCT_PRINCIPLES.md', 'AGENTS.md',
 )
 NOW = datetime(2026, 11, 27, 5, tzinfo=timezone.utc)
@@ -91,6 +92,7 @@ def fixtures(source):
                     report[key] = [] if key.endswith(('labels', 'values')) else None
         channels.append(dict(internal_name=name, title=title, channel_id='UC_SYNTHETIC_' + str(index),
                              account_email=['example.creator@gmail.com','example-brand@pages.plusgoogle.com',None][index],
+                             manager_email='example.manager@gmail.com' if index == 1 else '',
                              google_project={'project_id':'example-studio-'+str(index),'owner':'owner@example.test'}, api_usage={'youtube':{'requests':1,'quota_units':1},'youtubeAnalytics':{'requests':2,'quota_units':2}}, custom_url='@' + name.lower(), thumbnail_url='/avatar-' + str(index) + '.svg',
                              subscriber_count=[12400, 5800, 740][index], video_count=[87, 42, 18][index],
                              is_monetized=[True, True, None][index], analytics=report))
@@ -166,7 +168,8 @@ async def capture(args):
             if path == '/api/channel-statistics/activity' and request.request.method == 'POST':
                 channel=next(row for row in channels if row['internal_name']==request.request.post_data_json['channel'])
                 events=[dict(id='youtube:'+str(i),video_id=f'{i:011d}',kind='published',day=day,
-                    at=day+'T18:00:00Z',title='A quiet home with warm natural materials',thumbnail='https://i.ytimg.com/vi/AbCdEf_1-23/mqdefault.jpg',timing='publish')
+                    at=day+('T19:35:00Z' if i == 3 else 'T18:00:00Z'),
+                    title='Morning in the garden' if i == 3 else 'A quiet home with warm natural materials',thumbnail='https://i.ytimg.com/vi/AbCdEf_1-23/mqdefault.jpg',timing='publish')
                     for i,day in enumerate(('2026-11-03','2026-11-08','2026-11-14','2026-11-14','2026-11-20','2026-11-24'))]
                 events.extend([dict(id='scheduled',video_id='00000000999',kind='scheduled',day='2026-11-29',at='2026-11-29T12:00:00Z',title='Upcoming on YouTube',timing='publish'),
                     dict(id='queue:shared-date',kind='queued',day='2026-11-29',at='2026-11-29T14:00:00Z',title='Queued on the same date',timing='publish',privacy='scheduled',state='queued',paused=False),
@@ -352,6 +355,7 @@ async def capture(args):
         assert await page.locator('#csStatisticsContent').evaluate("node=>node.getBoundingClientRect().top-document.querySelector('#mainWrapper > .container').getBoundingClientRect().top<320"), 'Compact controls should keep the table near the top'
         assert 'example.creator@gmail.com' in await page.locator('#statsTableBody').inner_text()
         assert 'pages.plusgoogle.com' not in await page.locator('#statsTableBody').inner_text()
+        assert 'Brand · Manager example.manager@gmail.com' in await page.locator('#statsTableBody').inner_text()
         await area.screenshot(path=str(output / 'statistics-desktop.png'))
         await page.locator('.cs-header-actions').screenshot(path=str(output/'statistics-header.png'))
         await page.set_viewport_size({'width':430,'height':1000})
@@ -374,6 +378,7 @@ async def capture(args):
         await page.set_viewport_size({'width':1600,'height':1000})
         await page.locator('#privacyBtn').click()
         assert await summary.locator('.earnings-summary-value').all_text_contents() == ['$$$$']*4
+        assert 'example.manager@gmail.com' not in await page.locator('#statsTableBody').inner_text()
         await area.screenshot(path=str(output/'statistics-privacy.png'))
         await page.locator('#privacyBtn').click()
         assert not detail_calls and not content_calls and not schedule_calls, 'Summary rendering and Privacy use existing cache only'
@@ -408,6 +413,8 @@ async def capture(args):
         assert await page.locator('#activityCanvasTooltip li').count()==2
         assert await page.locator('#activityCanvasTooltip img').count()==2
         assert 'A quiet home with warm natural materials' in await page.locator('#activityCanvasTooltip').inner_text()
+        assert await page.locator('#activityCanvasTooltip time').all_text_contents() == [
+            '15 Nov 2026, 01:00 WIB', '15 Nov 2026, 02:35 WIB']
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-publication-card.png'))
         await page.locator('#chartActivity').get_by_role('button',name='Close video activity details',exact=True).click()
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity.png'))
@@ -681,8 +688,8 @@ async def capture(args):
         assert len(detail_calls) == before, 'Reach period change must reuse the downloaded report'
         pending_reach = True
         await page.locator('#reportRefresh').click()
-        await page.wait_for_function("document.getElementById('reportRefresh').disabled && document.getElementById('insightsStatus').textContent.includes('Last checked')")
-        assert 'Check again after' in await page.locator('#insightsStatus').inner_text()
+        await page.wait_for_function("document.getElementById('reportRefresh').disabled && document.getElementById('insightsStatus').textContent.includes('Check again after')")
+        assert 'Reach checked' in await page.locator('#insightsStatus').inner_text()
         await page.locator('.chart-modal-content').screenshot(path=str(output / 'statistics-reach-pending.png'))
         before = len(detail_calls)
         await page.get_by_role('button', name='7d', exact=True).click()

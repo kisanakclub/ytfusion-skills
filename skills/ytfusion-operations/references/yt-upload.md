@@ -17,6 +17,91 @@ Those documents describe a dated implementation; confirm relevant behavior in
 when the installed version differs. Do not treat historical audit steps as new
 work to repeat.
 
+## Read completion and publication separately
+
+Expand **Completed** on a local or VPS queue for visibility and WIB times.
+Hover over a visibility label to distinguish upload settings from a saved
+YouTube observation. **Scheduled** can become **Awaiting confirmation** when
+the time passes. Claim **Published** only from saved public evidence. Use a
+Publishing refresh to check the dashboard again. Opening a queue adds no
+YouTube requests.
+
+## Optional Private YT Upload alerts
+
+Routine updates in the same checkout retain the bot connection, topic routes
+and notification choices. Skip Telegram setup during an update. Never derive
+a token from repository history.
+
+An owner may prepare an encrypted connection once in any configured Private
+source checkout. In **Atur koneksi**, enter the current password and open
+**Gunakan koneksi ini di VPS Private → Siapkan untuk VPS**. The action
+creates `release_admin/telegram/connection.json` locally. It does not publish
+or deploy anything. Anyone with that file and password can control the bot.
+Prepare it again after changing the password, bot, chat or topics. Earlier
+copies still exist. Never share the password or add local secrets to Git.
+
+A new independent Private backend with that file can offer **Hubungkan
+Telegram dan aktifkan Startup** on direct localhost or SSH tunnel login.
+Leave it unchecked during ordinary setup. The owner can choose it to unlock
+the bot, chat and topics with the same login password. The backend checks
+the bot and chat directly. No other device needs to be online. Startup then
+begins on the next launch and upload alerts stay off. No connection is
+installed by a pull alone. Existing settings, even after disconnection, and
+existing notification queues are left alone.
+
+On Private installations the owner signs in through direct localhost or a
+direct SSH tunnel and opens **YT Upload → Notifikasi → Atur koneksi**.
+Configure the bot connection once per backend. Clients and Spaces using
+that backend need no further setup. The panel shows **Telegram aktif** when
+either alert is enabled. Remote clients can view settings, while local access
+is required for changes and fictional previews. Adding only the Startup
+topic preserves existing upload reminders.
+Telegram upload alerts and startup alerts each default to off. Explain the
+recipient and shared fields to the people using that installation and obtain
+their agreement before enabling either. Keep the controls visible.
+
+Use **Pratinjau pesan** or **Pratinjau Startup** to inspect a fictional
+message locally, even before connecting a bot. The preview uses the current
+form choices. **Kirim contoh** sends a single example to the configured
+destination, even if automatic alerts are off. It needs separate permission
+to send. Examples never record ad confirmations or trigger reminders.
+
+When the owner saves a changed bot token or chat, the backend checks both
+with Telegram before replacing the connection. This check sends no message.
+If verification fails, the previous connection and reminders stay in place.
+Check **Belum terpisah** for routes still using the main chat or a duplicate
+topic. Save existing topic IDs first. Rotating a token for the same bot and
+chat preserves them. Initial setup can reuse pre-saved IDs matching both.
+**Buat topik yang belum terpisah** can create missing topics and separate
+duplicate routes. It can enable bot-wide topic mode and a sidebar in private
+chats. Forum groups require bot permission to manage topics. Confirm these
+changes separately. After an uncertain creation, check Telegram before retrying.
+Never transfer bot credentials, send tests, provision topics or enable alerts
+during ordinary setup. A connection change turns automatic alerts off.
+
+- **Published** requires a processed public video and publication time.
+  **Scheduled** covers schedules and ordinary reminders. **Monetization**
+  covers pre-publication ad checks. **Upload Failed** covers terminal failures
+  or uncertain results. **System** covers only YT Upload, including pending
+  publication and private or unlisted acceptance. Verify receipts separately.
+- **🚀 Startup** is a sixth topic with its own switch. An actual YtFusion
+  backend start can send the WIB timestamp, the installation label if shown
+  and the previous confirmed startup notification time when known. It omits
+  OS, IP address, user identity and counts. Upload alerts can stay off.
+- **Tayang terverifikasi** uses additional YouTube quota when alerts are on.
+  It checks only due accepted uploads, up to 50 IDs per channel connection,
+  independently of dashboard refreshes. After up to six attempts with backoff,
+  unresolved publication can prompt a Studio check via **System**.
+- Keep the backend awake. **Ingatkan sebelum tayang** starts checked with an
+  editable 30-minute lead. The optional private-chat **Iklan sudah dicek**
+  button records a manual check and never changes ads. Only one installation
+  may receive callbacks for a bot. Use no webhook or other update consumer.
+- Delivery rechecks [local manager and monetization choices](accounts.md)
+  against the upload connection. Unknown channels are excluded by the
+  monetized-only filter. **Salin Gmail** copies the manager or connected Gmail.
+  **Tagar** uses the visible channel and [device name](native-space.md).
+  A Drive suffix describes the route to the uploading device.
+
 ## Scheduled queue preparation
 
 While a scheduled video uploads, the native worker can download the next due

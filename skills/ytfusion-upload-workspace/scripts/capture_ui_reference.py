@@ -21,7 +21,7 @@ SOURCE_FILES = (
     'src/templates/base.html', 'src/templates/yt_upload.html',
     'src/static/js/hds_time.js', 'src/static/js/yt_drive_inbox.js',
     'src/static/js/yt_drive_jobs.js', 'src/static/js/yt_channel_queue.js',
-    'src/static/js/yt_drive_package_delete.js',
+    'src/static/js/yt_drive_package_delete.js', 'src/static/js/yt_publication.js',
     'src/static/js/yt_queue_schedule.js', 'src/static/js/yt_upload_clock.js',
     'src/static/js/yt_queue_order.js', 'src/static/js/yt_upload_progress.js',
     'src/static/js/yt_completed_groups.js', 'src/static/js/hds_upload_sync.js',
@@ -127,7 +127,9 @@ async def capture(args):
                         packages=[dict(title=row['manifest']['youtube']['title'], context='Example Collection · Home Design · Batch 1') for row in selected])))
                     return
                 # Native status-refresh is a read-like POST; fixtures never contact a backend.
-                if path.endswith(('/status_refresh', '/upload_sync')):
+                if path.endswith('/publications'):
+                    await request.fulfill(json=dict(success=True, rows=[], google_requests=0))
+                elif path.endswith(('/status_refresh', '/upload_sync')):
                     await request.fulfill(json=dict(success=True, state='done', parts={}, checkedAt=NOW.timestamp()))
                 else:
                     writes.append(path)
@@ -282,6 +284,35 @@ async def capture(args):
         assert 'Aurora Studio' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
         assert not await prepared_row.locator('.yu-inbox-queue-destination').count()
         await area.screenshot(path=str(output / 'drive-inbox-prepared-desktop.png'))
+        # Resolve two accepted schedules from the receipts alone. The second
+        # has already elapsed. The page must leave it unconfirmed.
+        await page.evaluate("""() => {
+            yuQueue.length=0;
+            yuShowWorkspace('queue');
+            yuChannelOpen.set('synthetic-private',false);
+            yuChannelOpen.set('synthetic-scheduled',true);
+            yuChannelSnapshot.jobs.forEach((job,i)=>{
+                const videoId='0000000000'+i;
+                const publish_at = new Date(Date.now()+(i?-1:1)*3600000).toISOString();
+                job.state='done';
+                job.queue_id='synthetic-scheduled';
+                job.channel='quiet';
+                job.run_at=(Date.now()-9000000)/1000;
+                job.updated=(Date.now()-7200000)/1000;
+                Object.assign(job.payload,{privacy:'scheduled',publish_at,channel_id:'quiet',channel_name:'Quiet Spaces'});
+                job.result={videoId,youtube:{video_id:videoId,channel_id:'UC_SYNTHETIC_1',privacy:'private',
+                    saved_at:new Date(job.updated*1000).toISOString(),publish_at}};
+            });
+            yuRenderQueue();
+        }""")
+        completed=page.locator('details.yu-channel-completed')
+        await completed.locator('summary').click()
+        assert await completed.locator('summary [data-yu-publication]').all_text_contents()==[
+            '1 Scheduled','1 Awaiting confirmation']
+        assert 'WIB' in await completed.inner_text()
+        await page.locator('.yu-workspace').screenshot(path=str(output/'upload-queue-completed-desktop.png'))
+        await page.set_viewport_size(dict(width=430,height=1000))
+        await page.locator('.yu-workspace').screenshot(path=str(output/'upload-queue-completed-mobile.png'))
         assert not errors, errors
         assert not writes, writes
         await browser.close()
@@ -291,6 +322,7 @@ async def capture(args):
                         ['git', '-C', str(source), 'diff', 'HEAD', '--name-only', '--', *SOURCE_FILES], text=True).strip()),
                     synthetic_data=True,
                     scenarios=dict(
+                        completed='Two completed upload jobs, one future schedule and one awaiting confirmation.',
                         accepted='Two accepted private queued jobs with recorded upload starts.',
                         prepared='One scheduled draft with source Extended settings; Prepared badge, no worker destination.',
                         package_deletion='Fictional confirmation and simulated progress lifecycle; all requests intercepted, no real deletion.',

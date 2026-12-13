@@ -144,6 +144,11 @@ Read the actual builder/validator; do not invent a boolean in the editable JSON.
 An accepted upload counts as previously uploaded whether private, unlisted,
 public, or scheduled for later publication. Do not wait for public visibility
 to record its receipt. Downloaded media or a held queue draft is not an upload.
+If an upload result includes `youtube`, preserve its saved visibility, timestamps
+and matching channel/video IDs. The native queue can also read matching local
+Publishing/Content observations. An acceptance alert or elapsed schedule
+never proves public availability. Even a verified publication alert leaves
+finishing, cleanup and shared receipt sync to be checked separately.
 When an earlier upload exists only in the private ledger, reconcile its saved
 YouTube video ID and source identity, then complete the missing shared-history
 leg for that same upload; never create another video to repair its Drive status.

@@ -97,6 +97,11 @@ missing/unknown inspection blocks instead of assuming idle. Never replay an
 upload or other mutation automatically after recovery. A Space interaction can
 wake this path; it does not run while the VM sleeps or promise 24/7 uptime.
 
+Opening or refreshing a Space must never emit a startup event. A cold
+recovery can start the backend, which owns the optional
+[Startup notification](yt-upload.md#optional-private-yt-upload-alerts).
+Keep the local administration form and bot secrets out of the Space bridge.
+
 A December 2026 instance proved a private Unix domain socket connection:
 Uvicorn `--uds` and privileged Node `http.request({socketPath, path, ...})`, with
 an owner-only directory (0700), socket (0600) and normal native session auth.

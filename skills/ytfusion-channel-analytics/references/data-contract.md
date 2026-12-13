@@ -39,6 +39,17 @@ convention is not proof of ownership. Mask the account and Studio link in Privac
 Reading saved metadata makes no userinfo/Google request and does not rewrite
 report retrieval times.
 
+An optional `manager_email` comes from an explicit **Channel Manager → Manager
+Email** assignment on this installation. Keep that label beside the connected
+account, including Brand. It is scoped to this login, channel and OAuth
+connection. Privacy hides it. Never derive it from a Google project owner,
+Drive account or channel title.
+
+[Channel Manager](../../ytfusion-operations/references/accounts.md) also allows
+a local monetization choice for YT Upload. Preserve Statistics' API-derived
+Monetization column and earnings state independently. A local choice does
+not change data grants or trigger report collection.
+
 For an independent executor, inventory actual assigned connections instead of
 assuming native folders exist. Keep credential loading/refresh in the trusted
 backend. Use `channels.list(mine=true)` to reconcile channel identity when needed;
@@ -538,9 +549,11 @@ late results for a different channel. Explain request cost in the button tooltip
 plans remain local to this executor. Do not advance any clock from a chat
 acknowledgement, local render or cache read.
 
-Marker cards show saved thumbnails/titles only (up to four rows, with full
-keyboard-accessible details on click); missing thumbnails do not trigger an API
-lookup. Privacy masks images/titles/links. Planned activity starts collapsed and
+Keep the Pacific day in the marker header. For up to four saved rows, show
+thumbnail, title and each event's own WIB date and time from `at`, including
+next-day times. Keep upload-start, planned publish and elapsed-schedule
+labels. A click or keyboard selection opens all rows. Missing thumbnails
+use a placeholder without an API lookup. Privacy masks images/titles/links. Planned activity starts collapsed and
 expands directly into event-time-ordered rows with WIB time, video and the exact
 YouTube schedule or local queue timing/state. These are presentation changes,
 not new collection, scheduling or refresh operations.

@@ -367,7 +367,10 @@ channel coverage visible and longer cutoff details in tooltips. Display the
 connected account beside channel identity in Statistics and report headers,
 with Studio links and full Privacy handling. Show Gmail/Googlemail values,
 other saved identities as Brand, and missing metadata as Email not saved.
-The project manager in API information is a separate field.
+Show an explicit local Manager Email beside the connected identity and mask
+both in Privacy. The project manager in API information is a separate field.
+On Overview marker hover, keep the Pacific date and display each saved video's
+WIB date and time. Reuse cached activity without refreshing schedules.
 
 Keep Refresh overview at page level and Refresh [current report] inside the
 modal. Detail caches survive channel/tab changes and overview refresh; old

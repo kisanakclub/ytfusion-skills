@@ -131,6 +131,14 @@ the next working steps; per-video **Edit metadata** remains optional. Show the
 connected target from assignment data, not a hardcoded pilot
 channel or a free-text ID that appears verified.
 
+![Completed uploads with saved schedule status](ui/upload-queue-completed-desktop.png)
+
+![Completed uploads on a narrow viewport](ui/upload-queue-completed-mobile.png)
+
+Keep visibility counts in the collapsed Completed group. Expanded Timing
+shows the saved WIB publication or schedule time. Preserve separate Status
+and Timing fields when the scheduled time passes without confirmation.
+
 ![Native timing and queue review](ui/queue-settings-desktop.png)
 
 Use this layout when timing is implemented: compact field groups, preview and
@@ -180,7 +188,9 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   remain applicable; use the new native projection for that additional state.
 - `src/static/js/yt_channel_queue.js`, `yt_queue_schedule.js`,
   `yt_upload_clock.js`, `yt_queue_order.js`: persistent groups, timing, ordering
-  and controls. Read corresponding CSS plus progress/completed helpers as needed.
+  and controls. Read `yt_completed_groups.js`, `yt_publication.js`,
+  `src/yt_publication.py` and `yt_drive_workspace.css` for the saved visibility
+  labels, local publications lookup and Completed counts.
 - `src/app.py`: inspect only the relevant `/api/hds/yt_upload/drive_inbox`,
   `channel_queue`, `status_refresh`, History/receipt and worker handlers. The
   native authenticated routes are not automatically available to a Space.

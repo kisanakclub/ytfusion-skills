@@ -95,6 +95,19 @@ tests/preview_channel_manager.py in the assigned app source. The fixture covers
 Desktop/Web/unknown labels from the actual local auth-info handler, project
 filtering and desktop/narrow layout; it does not verify a live grant.
 
+Use **Manager Email** and **Monetization** above the channel list for local
+bulk edits. Search by name or Gmail, choose **Select matches**, then review all
+selected channels before saving. Editing one field preserves the other. Scope
+is this login, installation, channel and OAuth connection. Recheck after a
+connection change. See `src/channel_managers.py` for the versioned assignments.
+
+- Assign a manager Gmail to Brand channels or choose **Use connected account**
+  to clear the override. Gmail Finder still searches by email.
+- For YT Upload, choose **Monetized**, **Not monetized** or **Unknown**. The
+  badge under a channel name shows an explicit local choice. **Unknown** takes
+  precedence over cached data. **Use statistics** restores the saved Statistics
+  fallback. This choice never changes YouTube ads, grants or reported metrics.
+
 If consent is cancelled or incomplete, inspect the native error and retry that
 login only after its cause is addressed. Preserve working credentials and data.
 For an existing channel requiring a new grant, use native re-authentication or

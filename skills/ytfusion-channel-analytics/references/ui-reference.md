@@ -81,8 +81,8 @@ Tips expands from the filter row,
 and earnings totals form a thin strip with per-channel coverage. Keep the table
 near the top instead of stacking large control cards. Connected Gmail addresses
 appear below channel names and in dialog headers. Non-Gmail saved identities
-display Brand; unknowns remain Email not saved. Mask them and Studio links in
-Privacy. Sample account identities in these images are synthetic.
+display Brand. Unknowns remain Email not saved. Show any local Manager Email
+next to that identity and hide both addresses and Studio links in Privacy. Sample account identities in these images are synthetic.
 
 ![Native chart dialog with period controls, dated series and metric selection](ui/statistics-chart.png)
 
@@ -364,9 +364,11 @@ Scroll the report without moving those controls; do not add data requests.
 
 ![Native compact header and visible range controls on a laptop](ui/statistics-overview-compact.png)
 
-Marker hover follows Studio's compact anchored card: count, date and saved
-thumbnail/title rows, without moving the graph. Reuse the native component and
-respect Privacy; missing thumbnails show a placeholder without Google lookups.
+The anchored marker card keeps the count and Pacific date above up to four
+saved title/thumbnail rows. Show each video's full WIB date and time under
+its title without moving the graph. Keep missing images and private identities
+masked. Read `src/channel_managers.py` for local email labels and
+`src/static/js/channel_activity.js` for the marker card.
 Planned activity starts collapsed. Expand it to a time-ordered table with WIB
 date/time, direct video titles and distinct schedule/queue timing, not date chips
 that require another click. Its bounded list adapts to a narrow viewport.
