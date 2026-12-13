@@ -32,6 +32,23 @@ Routine updates in the same checkout retain the bot connection, topic routes
 and notification choices. Skip Telegram setup during an update. Never derive
 a token from repository history.
 
+**Existing topics on another Private device.** After pulling the Private
+source, use the same bot and chat. Leave topic fields blank on first setup.
+For an existing connection the backend also fills empty routes on read.
+The map under `release_admin/telegram/topics.json` matches the numeric bot
+and chat via a fingerprint, including after token rotation for the same bot.
+Local choices take priority, then matching local defaults, then the Private
+map. This lookup needs no Telegram call or manual import. It cannot connect
+a bot, turn on notifications, or create a topic. Shared excludes the map.
+
+Check the six labels under **Atur koneksi** before creating anything.
+If any are missing or repeated, report the labels and check local overrides
+first. Save 0 for a route that should use the main chat. Older versions
+stored 0 and blank identically, so re-enter 0 once for such legacy routes.
+Never include bot credentials, passwords, raw chat IDs or secrets files in a
+topic-map commit. Only the recipient fingerprint and validated topic IDs
+belong there. Leave the existing notification settings intact.
+
 An owner may prepare an encrypted connection once in any configured Private
 source checkout. In **Atur koneksi**, enter the current password and open
 **Gunakan koneksi ini di VPS Private → Siapkan untuk VPS**. The action
@@ -69,11 +86,9 @@ to send. Examples never record ad confirmations or trigger reminders.
 When the owner saves a changed bot token or chat, the backend checks both
 with Telegram before replacing the connection. This check sends no message.
 If verification fails, the previous connection and reminders stay in place.
-Check **Belum terpisah** for routes still using the main chat or a duplicate
-topic. Save existing topic IDs first. Rotating a token for the same bot and
-chat preserves them. Initial setup can reuse pre-saved IDs matching both.
-**Buat topik yang belum terpisah** can create missing topics and separate
-duplicate routes. It can enable bot-wide topic mode and a sidebar in private
+Check **Belum terpisah** for missing or repeated IDs. Save any known IDs
+before considering **Buat topik yang belum terpisah**. Use that button only
+for genuinely new topics with separate authorization. It can enable bot-wide topic mode and a sidebar in private
 chats. Forum groups require bot permission to manage topics. Confirm these
 changes separately. After an uncertain creation, check Telegram before retrying.
 Never transfer bot credentials, send tests, provision topics or enable alerts
