@@ -28,6 +28,11 @@ YouTube requests.
 
 ## Optional Private YT Upload alerts
 
+For first use on a managed Private Muse with owner-assigned Startup, follow
+[Telegram for Muse](muse-telegram.md). Its native installation helper supports
+private sockets and a managed HTTPS proxy without changing browser access.
+The local browser procedure below remains available on Mac and VPS.
+
 Routine updates in the same checkout retain the bot connection, topic routes
 and notification choices. Skip Telegram setup during an update. Never derive
 a token from repository history.
@@ -91,8 +96,9 @@ before considering **Buat topik yang belum terpisah**. Use that button only
 for genuinely new topics with separate authorization. It can enable bot-wide topic mode and a sidebar in private
 chats. Forum groups require bot permission to manage topics. Confirm these
 changes separately. After an uncertain creation, check Telegram before retrying.
-Never transfer bot credentials, send tests, provision topics or enable alerts
-during ordinary setup. A connection change turns automatic alerts off.
+Ordinary setup without an explicit assignment leaves credentials and alerts
+alone. Test messages and creation of topics need separate authorization.
+A connection change turns automatic alerts off.
 
 - **Published** requires a processed public video and publication time.
   **Scheduled** covers schedules and ordinary reminders. **Monetization**

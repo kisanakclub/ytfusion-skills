@@ -165,6 +165,9 @@ or silently substitute a different hosting scheme.
    [first native login](muse-onboarding.md#first-native-login-on-a-fresh-private-muse-vm)
    for the isolated runtime. Verify socket ping, anonymous status 401,
    authenticated status 200, and an authenticated read through the Space bridge.
+   After saving the native device name, check
+   [Private Telegram Startup](muse-telegram.md). A preassigned host secret
+   works on launch without an agent. Leave unassigned alerts off.
 4. **Verify recovery separately.** Install the kit's gated cold-bootstrap
    overlay including `host/bootstrap-native.sh`. Use the contract's idle
    restart procedure and verify exactly one healthy engine and supervisor.

@@ -60,6 +60,7 @@ existing guides; they do not authorize editing or publishing either repository.
    | Update Mac/Ubuntu/Debian, repair GitHub access, or restart safely | [Maintenance](references/maintenance.md) | Installed platform updater and service |
    | New Muse instance or incomplete setup | [Muse onboarding](references/muse-onboarding.md) | Host skills, accounts and chosen executor |
    | Muse native service, private bridge, Space controls and recovery | [Native behind Space](references/native-space.md) | Existing native engine and maintained host adapter |
+   | New Private Muse with owner-assigned Telegram Startup | [Telegram for Muse](references/muse-telegram.md) | Native first launch or encrypted device pairing |
    | Muse Drive Inbox, persistent visual queue and upload History | [Upload Workspace](../ytfusion-upload-workspace/SKILL.md) | Private Space actions and the native engine |
    | Own GCP project, APIs, public branding pages, publishing, or clients | [Google project](references/google-project.md) | Google Cloud / site hosting / native client import |
    | Download a client or move a saved Google connection | [Connections](references/connections.md) | `/connections` |

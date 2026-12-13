@@ -131,6 +131,11 @@ draft dan pengaturan tanggal tidak otomatis mengizinkan upload.
 
 ## Mulai di Muse
 
+Untuk [Telegram Private di Muse](skills/ytfusion-operations/references/muse-telegram.md),
+YtFusion dapat memakai kredensial privat dari host saat mulai. Bila host belum
+menyediakannya, perangkat pemilik bisa memasangkan satu VM lewat paket terenkripsi.
+Setelah terhubung, YtFusion mengirim Startup sendiri tanpa agent tambahan.
+
 Copas perintah berikut ke chat **Muse Desktop** pada akun yang akan disetup. Ganti tugas awal bila instance ditujukan
 untuk Regular/Live. Akun, project, channel, sumber dan jadwal ditentukan dari
 penugasan instance itu; tidak ada data pilot yang perlu disalin.
@@ -157,6 +162,9 @@ di references/setup.md sebelum mengambil source privat
 https://github.com/kisanakclub/Yt_FusionX. Periksa transport sebelum membuat key
 atau memilih login; siapkan akses privat yang didukung dan jelaskan scope-nya.
 Jangan meminta token/password/kode OAuth di chat atau mengandalkan agent lain.
+Setelah nama perangkat tersimpan, ikuti references/muse-telegram.md untuk
+Startup Telegram Private bila ditugaskan. Pertahankan pilihan lama dan lanjutkan
+setup lain bila belum ditugaskan. Laporkan koneksi dan pengiriman secara terpisah.
 
 Siapkan Drive, channel YouTube, upload video final dan Channel Analytics bersama,
 dengan execution_mode native_app dan tiga Space privat memakai kit/aset native:

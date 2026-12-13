@@ -101,6 +101,10 @@ Opening or refreshing a Space must never emit a startup event. A cold
 recovery can start the backend, which owns the optional
 [Startup notification](yt-upload.md#optional-private-yt-upload-alerts).
 Keep the local administration form and bot secrets out of the Space bridge.
+For first use on an assigned Private VM, follow
+[native Telegram enrollment](muse-telegram.md). Check the deployed engine's
+proxy context. No separate bot worker, agent task or timer is required for
+delivery once the engine starts.
 
 A December 2026 instance proved a private Unix domain socket connection:
 Uvicorn `--uds` and privileged Node `http.request({socketPath, path, ...})`, with

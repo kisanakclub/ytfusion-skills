@@ -33,11 +33,12 @@ Use the prompt's privacy/timezone/cleanup defaults for future jobs, not permissi
 to execute them. Prepare any required approval with its actual scope at the point
 of action. Setup cannot remove the user's login/2FA or grant responsibilities.
 
-[Optional Private notifications](yt-upload.md#optional-private-yt-upload-alerts)
-are outside ordinary Muse setup. Leave existing choices intact. Never request
-bot credentials in a setup prompt or chat, copy them to another installation,
-or activate alerts for someone else. The local owner decides whether to
-configure Telegram separately.
+During native setup, after saving the device name, check
+[Telegram for Private Muse](muse-telegram.md). Reuse the owner's dedicated
+host credential or complete encrypted pairing for an approved VM. Native
+owns enrollment and Startup. Preserve existing choices and outboxes. Never
+request bot credentials in chat or expose them to a Space. If unassigned,
+continue setup without Telegram. Report configuration and delivery separately.
 
 ### Desktop for setup, browser for daily work
 

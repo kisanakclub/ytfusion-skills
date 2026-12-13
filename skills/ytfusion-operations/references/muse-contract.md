@@ -29,6 +29,9 @@ not a preference to reconsider when a setup step fails.
   A cloud browser unable to open VM localhost is a UI boundary, not a reason to
   replace the backend. A concrete host blocker stays a blocker; do not silently
   switch to an independent executor or ask AI to perform routine button refreshes.
+- For assigned [Telegram Startup](muse-telegram.md), use the Private native
+  engine and its deployment credential or encrypted pairing. Keep connection
+  material and controls outside every Space. Preserve a prior disconnect.
 - Keep accounts/project/channel/source, timezone and publication choices dynamic.
   Readiness tests do not authorize uploads, publication or source deletion. For
   assigned work follow [the upload workflow](upload-workflow.md) to receipt and
