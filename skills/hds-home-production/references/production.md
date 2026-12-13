@@ -65,6 +65,17 @@ Resolve assigned references from the active collection. The supported number of
 images per request can differ by provider; a larger moodboard library does not
 mean every reference is sent on every generation.
 
+On versions with separate visual tabs, check the
+[profile sources](preparation.md#midjourney-moodboard-codes) and the saved
+plan. Provider selection lives in Single or Batch. In Combined, **Follow
+image settings** may split thumbnail candidates across providers. Midjourney
+uses the plan's thumbnail code independently of the content section strategy.
+A dedicated thumbnail step can follow each title's plan, override with one
+code or explicitly disable personalization. Check previews for one content
+section and a thumbnail, including any override. Older plans may lack a
+separate thumbnail code. Do not assume a profile change updated old plans or
+a running attempt. Preserve manual selections on Resume.
+
 Honor the selected Combined recipe, storage quality and thumbnail provider.
 Keep the content split separate from the thumbnail recipe. Preserve native
 allocation, rounding and provenance; do not regenerate valid assets to make
