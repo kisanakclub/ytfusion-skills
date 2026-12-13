@@ -62,13 +62,17 @@ try {
         url: req.url,
         body,
         cookie: req.headers.cookie ?? null,
+        origin: req.headers.origin,
+        requestedWith: req.headers["x-requested-with"],
       });
       const send = (status, obj) => {
         res.writeHead(status, { "Content-Type": "application/json" });
         res.end(JSON.stringify(obj));
       };
       const base = "/api/hds/yt_upload/drive_package_delete";
-      if (req.method === "POST" && req.url === `${base}/preview`) {
+      if (req.method === "POST" && req.url === "/api/hds/yt_upload/publications") {
+        send(200, { success: true, rows: [], google_requests: 0 });
+      } else if (req.method === "POST" && req.url === `${base}/preview`) {
         send(200, {
           success: true,
           plan: {
@@ -236,8 +240,26 @@ try {
   check("ambiguous write is not replayed", seen.length === beforeLost + 1);
   check("transport error has a concrete message", JSON.parse(r.body).error.includes("request to the native backend failed"));
 
-  // 5) invalid args → structured 400, backend NOT called (post-patch)
+  // The publication lookup is a read with a POST body and host-set headers.
+  const pair = ["Fixture channel", "abcdef_-123"];
+  const lookup = { pairs: [pair] };
+  r = await call({ operation: "publications", args: lookup });
+  check("publication lookup reaches the fixed cache endpoint", r.status === 200 &&
+    JSON.parse(r.body).google_requests === 0 && seen.at(-1)?.body === JSON.stringify(lookup));
+  check("publication request has the native dashboard headers",
+    seen.at(-1)?.origin === "http://127.0.0.1" && seen.at(-1)?.requestedWith === "YtFusion");
+  check("publication headers are scoped to cache lookups", !seen[0].origin && !seen[0].requestedWith);
+
+  // Invalid args → structured 400, backend NOT called.
   const beforeInvalid = seen.length;
+  for (const args of [
+    { ...lookup, refresh: true },
+    { pairs: [ ["channel", "bad-id"] ] },
+    { pairs: Array(251).fill(pair) },
+  ]) {
+    r = await call({ operation: "publications", args });
+    check("invalid publication request is rejected", r.status === 400);
+  }
   r = await call({
     operation: "drive_package_delete_preview",
     args: { packages: [{ manifestPath: PKG.manifestPath }] },

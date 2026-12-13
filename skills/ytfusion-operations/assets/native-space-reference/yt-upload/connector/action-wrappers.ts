@@ -38,6 +38,7 @@ export const NativeYtUploadActions = {
         "parallel_settings_get",
         "youtube_upload_history_get",
         "recovery_get",
+        "publications",
         "device_profile_get",
         "status_refresh_post",
         "project_activity_refresh",

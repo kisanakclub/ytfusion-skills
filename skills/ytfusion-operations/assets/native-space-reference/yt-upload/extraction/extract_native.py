@@ -33,7 +33,7 @@ if actual_rev.lower() != REV.lower() or changed:
 # Offsets below are valid for this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-_expected_template_sha256 = "bbfdb86d70e64dc4552ddfebee2c1383aeb0f197fbcf17cac3f80e3279383e6e"
+_expected_template_sha256 = "586194642232db83e7897ebe0e45cea7a375d8e3a7695879748ff0bd49d7b09f"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
@@ -66,7 +66,7 @@ def copy_file(rel_src: str, rel_out: str):
 JS = [
     "hds_time.js",  # loaded by yt_upload.html head (line 6)
     "yt_title_tools.js", "yt_video_duration.js", "yt_thumbnail_hover.js",
-    "yt_completed_groups.js", "yt_upload_progress.js", "yt_drive_migration.js",
+    "yt_completed_groups.js", "yt_publication.js", "yt_upload_progress.js", "yt_drive_migration.js",
     "upload_sync_tooltip.js", "yt_drive_jobs.js", "yt_video_editor.js",
     "yt_queue_metadata.js", "yt_upload_clock.js", "yt_channel_queue.js",
     "yt_queue_schedule.js", "yt_drive_inbox.js", "yt_drive_package_delete.js",
@@ -116,9 +116,10 @@ help_script = re.findall(r"<script>(.*?)</script>", help_tpl, re.S)[0]
 emit("css/drive-help.css", (help_style + "\n").encode(), "src/templates/_drive_help.html <style>")
 emit("js/drive-help.js", (help_script + "\n").encode(), "src/templates/_drive_help.html <script>")
 
-# ---- skeleton: template content block, lines 599-977 (1-indexed) ----
-# line 599 = {% block content %}; content runs to line 978 ({% endblock %} area)
-body = "\n".join(tpl_lines[tpl_lines.index('{% block content %}')+1:tpl_lines.index('{% endblock %}',tpl_lines.index('{% block content %}'))])
+# ---- skeleton: template content block ----
+_body_start = tpl_lines.index("{% block content %}") + 1
+_body_close = tpl_lines.index("{% endblock %}", _body_start)
+body = "\n".join(tpl_lines[_body_start:_body_close])
 
 # inline the includes
 mig_html = re.sub(r"<style>.*?</style>", "", mig, flags=re.S)
@@ -137,6 +138,8 @@ body = body.replace('{% with hds_storage_guide_label="Storage Guide" %}{% includ
 
 # Jinja substitutions in the skeleton
 subs = [
+    ("{% if release_edition == 'private' %}{% include yu_telegram_panel %}{% endif %}", "",
+     "Telegram settings belong to the local Private dashboard and have no Space connector"),
     ('data-owner="{{ username }}"', 'data-owner=""',
      "cosmetic owner label on #yuProgressMonitor; the Space does not expose the native session user name"),
     ("{{ url_path('/gdrive-downloader?connection=1') }}", "#",
@@ -164,16 +167,12 @@ if leftover:
     print("LEFTOVER JINJA IN SKELETON:", leftover, file=sys.stderr)
     sys.exit(1)
 emit("skeleton.html", (body + "\n").encode(),
-     "src/templates/yt_upload.html lines 600-977 (content block) with _yt_drive_migration.html, partials/hds_collection_location.html and partials/hds_storage_guide.html inlined")
+     f"src/templates/yt_upload.html lines {_body_start + 1}-{_body_close} (content block) with _yt_drive_migration.html, partials/hds_collection_location.html and partials/hds_storage_guide.html inlined")
 
-# ---- inline script: inside the <script> at line 979 (1-indexed); the
-# closing </script> line is located dynamically so a growing inline
-# script (e.g. the bundled rev's yuConfirm/yuAlert/yuPrompt host-dialog
-# helpers) is never truncated by a stale line count ----
-_script_close = next(
-    i for i in range(979, len(tpl_lines)) if tpl_lines[i].strip() == "</script>"
-)
-script = "\n".join(tpl_lines[979:_script_close])
+# Extract only the inline code, even when the content block changes length.
+_script_start = tpl_lines.index("<script>", tpl_lines.index("{% block scripts %}")) + 1
+_script_close = tpl_lines.index("</script>", _script_start)
+script = "\n".join(tpl_lines[_script_start:_script_close])
 ssubs = [
     ('const YU_API = "{{ url_path(\'/api/hds/yt_upload\') }}";',
      'const YU_API = "/api/hds/yt_upload";',
@@ -190,13 +189,13 @@ for orig, repl, why in ssubs:
         print(f"WARN: script pattern not found: {orig[:60]}", file=sys.stderr)
         sys.exit(1)
     script = script.replace(orig, repl)
-    jinja("inline script (yt_upload.html lines 980-4629)", orig, repl, why)
+    jinja(f"inline script (yt_upload.html lines {_script_start + 1}-{_script_close})", orig, repl, why)
 leftover = re.findall(r"\{\{.*?\}\}|\{%.*?%\}", script)
 if leftover:
     print("LEFTOVER JINJA IN SCRIPT:", leftover, file=sys.stderr)
     sys.exit(1)
 emit("inline.js", (script + "\n").encode(),
-     f"src/templates/yt_upload.html inline <script> lines 980-{_script_close}")
+     f"src/templates/yt_upload.html inline <script> lines {_script_start + 1}-{_script_close}")
 
 jinja("base.html line 15 (used by the inline script)",
       'const rootPath = "{{ root_path }}";', 'const rootPath = "";',
@@ -204,7 +203,7 @@ jinja("base.html line 15 (used by the inline script)",
 
 manifest["notes"] = [
     "Load order follows yt_upload.html: hds_time.js (head), drive-help.js + inline.js (content block), then the block-scripts tags in template order, with the partial scripts (hds_collection_location.js, hds_storage_guide.js, hds_finder_check.js) in document order after the inline script. hds_upload_cleanup.js is bundled per the phase-2 brief; on this page it only defines window.HdsUploadCleanup.",
-    "The brief's enumerated JS list (15 files) and CSS list (5 files) are all bundled byte-for-byte; the template itself also loads hds_time.js, yt_title_tools.js, yt_video_duration.js, yt_thumbnail_hover.js, yt_completed_groups.js, upload_sync_tooltip.js, yt_extended_package.js, yt_flow_guide.js and the partial scripts — those original files are bundled too (hashes above) because the inline script and modules reference their globals (e.g. HdsTime).",
+    "The brief's enumerated JS list (15 files) and CSS list (5 files) are all bundled byte-for-byte; the template itself also loads hds_time.js, yt_title_tools.js, yt_video_duration.js, yt_thumbnail_hover.js, yt_completed_groups.js, yt_publication.js, upload_sync_tooltip.js, yt_extended_package.js, yt_flow_guide.js and the partial scripts — those original files are bundled too (hashes above) because the inline script and modules reference their globals (e.g. HdsTime).",
 ]
 manifest["gaps"] = [
     "drive_thumbnail: native GET /api/hds/yt_upload/drive_thumbnail returns binary JPEG; it is carried by the dedicated typed nativeYtUploadThumbnail operation (bounded bytes -> base64 -> blob objectURL in mount.ts), never by the text connector and never by a direct network load.",

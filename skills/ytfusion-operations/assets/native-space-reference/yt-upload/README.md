@@ -13,9 +13,16 @@ host-side connector to the native backend on its private Unix
 socket. A new Muse instance can rebuild this integration from this
 package without rewriting the adapter layer.
 
-This package is an **export of code already in production use** in
-the reference Space, scrubbed of instance specifics (see
-*Placeholders*). It deliberately does **not** contain:
+The extractor targets the reviewed YT Upload template at `a682c6e1`.
+Load `yt_publication.js` immediately after `yt_completed_groups.js`.
+The `publications` operation reads visibility and publication times from
+the local cache using up to 250 channel/video pairs within the request cap.
+Verify a read with `{"pairs":[]}` returns HTTP 200 and `google_requests: 0`.
+Keep Telegram setup on the local Private dashboard. The extraction omits
+its panel and the connector exposes no Telegram operations.
+
+This package uses placeholders for installation details (see
+*Placeholders*). It excludes the following items.
 
 - copies of the native CSS/JS/template assets — those are always
   regenerated from the YtFusion repo by `extraction/` (there is no

@@ -85,6 +85,7 @@ export const PrivilegedContracts = definePrivilegedContracts({
         "parallel_settings_get",
         "youtube_upload_history_get",
         "recovery_get",
+        "publications",
         "device_profile_get",
         "status_refresh_post",
         "project_activity_refresh",
@@ -383,7 +384,7 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     ];
 
     const OPS: Record<string, OpSpec> = {
-      // ---- READ (GET, 30s) ----
+      // ---- READ (30s) ----
       settings: get(`${BASE}/settings`, 64 * KiB),
       init: get(`${BASE}/init`, 1 * 1024 * KiB),
       status: get(`${BASE}/status`, 256 * KiB),
@@ -433,6 +434,26 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         },
       },
       recovery_get: get(`${BASE}/recovery`, 64 * KiB),
+      // Local cache lookup. POST carries the channel/video pairs, never a refresh flag.
+      publications: {
+        method: "POST",
+        timeoutMs: READ_TIMEOUT_MS,
+        capBytes: 1024 * KiB,
+        build: (a) => {
+          const pairs = a.pairs;
+          if (
+            Object.keys(a).length !== 1 || !Array.isArray(pairs) || pairs.length > 250 ||
+            pairs.some((pair) =>
+              !Array.isArray(pair) || pair.length !== 2 ||
+              typeof pair[0] !== "string" || !pair[0] || Array.from(pair[0]).length > 255 ||
+              typeof pair[1] !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(pair[1])
+            )
+          ) {
+            bad("publications expects only pairs of channel and video ID (maximum 250).");
+          }
+          return { path: `${BASE}/publications`, body: { pairs } };
+        },
+      },
       device_profile_get: get(`${BASE}/device_profile`, 64 * KiB),
       // ---- WRITE (POST unless noted, 120s) ----
       status_refresh_post: post(`${BASE}/status_refresh`, (a) => {
@@ -977,6 +998,10 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       Host: "127.0.0.1",
       Cookie: `session=${sessionValue}`,
     };
+    if (operation === "publications") {
+      headers.Origin = "http://127.0.0.1";
+      headers["X-Requested-With"] = "YtFusion";
+    }
     if (payload !== null) {
       headers["Content-Type"] = "application/json";
       headers["Content-Length"] = String(Buffer.byteLength(payload));

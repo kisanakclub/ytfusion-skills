@@ -217,6 +217,7 @@ const READ_OPERATIONS = new Set<NativeOperation>([
   "parallel_settings_get",
   "youtube_upload_history_get",
   "recovery_get",
+  "publications",
   "device_profile_get",
   "channel_queue_metadata_get",
   "storage_get",
@@ -1149,6 +1150,7 @@ function routeNative(
 
   if (method === "POST") {
     switch (seg) {
+      case "/publications": return { operation: "publications", args: body };
       case "/status_refresh": return { operation: "status_refresh_post", args: body };
       case "/project_activity/refresh": return { operation: "project_activity_refresh" };
       case "/device_reports/recover": return { operation: "device_reports_recover" };
@@ -2548,6 +2550,7 @@ const JS_ORDER = [
   "js/yt_video_duration.js",
   "js/yt_thumbnail_hover.js",
   "js/yt_completed_groups.js",
+  "js/yt_publication.js",
   "js/yt_upload_progress.js",
   "js/yt_drive_migration.js",
   "js/upload_sync_tooltip.js",
