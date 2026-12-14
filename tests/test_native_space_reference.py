@@ -2,6 +2,7 @@
 import os
 import json
 from pathlib import Path
+import re
 import signal
 import shutil
 import sqlite3
@@ -14,6 +15,15 @@ KIT = Path(__file__).resolve().parents[1] / "skills/ytfusion-operations/assets/n
 
 
 class NativeSpaceReferenceTests(unittest.TestCase):
+    def test_upload_extractor_accepts_the_reviewed_workspace_template(self):
+        reference = KIT.parents[2] / "ytfusion-upload-workspace/references/ui/source.json"
+        reviewed = json.loads(reference.read_text())["source_sha256"]["src/templates/yt_upload.html"]
+        extractor = (KIT / "yt-upload/extraction/extract_native.py").read_text()
+        # Keep an independent pin. Refreshing screenshots must never implicitly
+        # authorize new template offsets or Private markup in a Space bundle.
+        self.assertRegex(extractor, rf'(?m)^_expected_template_sha256 = "{re.escape(reviewed)}"$',
+                         "Review the Upload extraction anchors and rerun the native bundle smoke test.")
+
     def helper(self, state, *args, collection=None):
         env = {**os.environ, "BOOTSTRAP_STATE_DIR": str(state)}
         if collection is not None:

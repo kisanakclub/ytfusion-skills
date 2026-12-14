@@ -33,7 +33,7 @@ if actual_rev.lower() != REV.lower() or changed:
 # Offsets below are valid for this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-_expected_template_sha256 = "586194642232db83e7897ebe0e45cea7a375d8e3a7695879748ff0bd49d7b09f"
+_expected_template_sha256 = "a82f1ef52bba8b7a827f499fa7dd84388f431d7c4ae592e2a21d6b99f0f0d4cd"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
@@ -206,6 +206,7 @@ manifest["notes"] = [
     "The brief's enumerated JS list (15 files) and CSS list (5 files) are all bundled byte-for-byte; the template itself also loads hds_time.js, yt_title_tools.js, yt_video_duration.js, yt_thumbnail_hover.js, yt_completed_groups.js, yt_publication.js, upload_sync_tooltip.js, yt_extended_package.js, yt_flow_guide.js and the partial scripts — those original files are bundled too (hashes above) because the inline script and modules reference their globals (e.g. HdsTime).",
 ]
 manifest["gaps"] = [
+    "The Private Telegram panel and its setup and notification endpoints stay on the native installation. The Space has no Telegram operation.",
     "drive_thumbnail: native GET /api/hds/yt_upload/drive_thumbnail returns binary JPEG; it is carried by the dedicated typed nativeYtUploadThumbnail operation (bounded bytes -> base64 -> blob objectURL in mount.ts), never by the text connector and never by a direct network load.",
     "pick_file / pick_files / upload_file: host OS file-picker + multipart upload endpoints; the connector is JSON-only and the picker is a host-desktop interaction, so the adapter answers an explicit 501 JSON error and the native code shows its failure state.",
     "/api/hds/collection-location (GET/POST) and /api/hds/thumbnails (GET) + /api/hds/thumbnails/select (POST): HDS-side endpoints outside the YT Upload connector's fixed operation set; the adapter answers an explicit 501 JSON error.",
