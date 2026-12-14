@@ -135,9 +135,10 @@ channel or a free-text ID that appears verified.
 
 ![Completed uploads on a narrow viewport](ui/upload-queue-completed-mobile.png)
 
-Keep visibility counts in the collapsed Completed group. Expanded Timing
-shows the saved WIB publication or schedule time. Preserve separate Status
-and Timing fields when the scheduled time passes without confirmation.
+Show one total in the collapsed **Completed** group. Expanded **Timing**
+shows visibility or the saved schedule in WIB. The example pairs a future
+**Scheduled** row with an elapsed **Scheduled for** row. Keep **Status**
+separate. No action is due solely because a schedule has elapsed.
 
 ![Native timing and queue review](ui/queue-settings-desktop.png)
 
@@ -171,6 +172,9 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
 
 - `src/templates/yt_upload.html`: main composition, editor/defaults, Inbox and
   queue navigation, settings dialogs and referenced final scripts/styles.
+  The native header groups the title, role and storage beside compact
+  sync and other actions. Muse supplies its own shell. Keep the Private
+  Telegram controls on the native dashboard only.
 - `src/static/js/yt_drive_inbox.js`, `yt_drive_jobs.js`, `hds_upload_sync.js`:
   source facets, package/status/selection rendering and refresh contract.
 - `src/static/js/yt_project_activity.js`, `src/hds_shared_activity.py` and
@@ -190,7 +194,7 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   `yt_upload_clock.js`, `yt_queue_order.js`: persistent groups, timing, ordering
   and controls. Read `yt_completed_groups.js`, `yt_publication.js`,
   `src/yt_publication.py` and `yt_drive_workspace.css` for the saved visibility
-  labels, local publications lookup and Completed counts.
+  labels, local publications lookup, future agenda and Completed group.
 - `src/app.py`: inspect only the relevant `/api/hds/yt_upload/drive_inbox`,
   `channel_queue`, `status_refresh`, History/receipt and worker handlers. The
   native authenticated routes are not automatically available to a Space.

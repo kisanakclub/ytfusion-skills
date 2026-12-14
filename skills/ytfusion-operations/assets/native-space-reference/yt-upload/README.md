@@ -13,11 +13,16 @@ host-side connector to the native backend on its private Unix
 socket. A new Muse instance can rebuild this integration from this
 package without rewriting the adapter layer.
 
-The extractor targets the reviewed YT Upload template at `a682c6e1`.
+Regenerate from the assigned YT Upload source and record its revision and
+file hashes in the extraction manifest.
 Load `yt_publication.js` immediately after `yt_completed_groups.js`.
 The `publications` operation reads visibility and publication times from
 the local cache using up to 250 channel/video pairs within the request cap.
 Verify a read with `{"pairs":[]}` returns HTTP 200 and `google_requests: 0`.
+Use the native **Completed** count and per-video visibility or schedule.
+The elapsed **Scheduled for** label retains the saved WIB time. Only future
+schedules remain in the VPS agenda for completed uploads, including cleared
+cards. Keep this lookup local and avoid adding publication polling.
 Keep Telegram setup on the local Private dashboard. The extraction omits
 its panel and the connector exposes no Telegram operations.
 

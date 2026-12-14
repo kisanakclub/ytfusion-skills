@@ -98,16 +98,22 @@ expiry belongs in review/info, not as the upload stage or several repeated badge
 Private/public/unlisted/scheduled are publication policies, not execution states.
 Unknown historical completion details remain **Not recorded**.
 
-For completed YouTube jobs, summarize visibility inside **Completed** and
-show each video's timing in WIB. Use the latest matching saved YouTube result
-or a local Publishing/Content observation. Keep **Scheduled**, **Private**,
-**Unlisted** and **Published** distinct. An elapsed schedule or processing
-public upload stays **Awaiting confirmation** until supported by evidence.
-Opening a queue does not authorize a Google lookup. Optional
+For completed YouTube jobs, show one count in **Completed**. Expand it for
+per-video visibility or schedule. Prefer the newest matching saved YouTube
+result or local Publishing/Content observation and indicate the source on
+hover. **Public**, **Private** and **Unlisted** describe visibility.
+**Uploaded** is the fallback when visibility is missing or the observation
+has expired. Preserve **Processing failed**, **Rejected** and **Deleted**
+when observed. Report actual publication only with separate evidence.
+
+**Scheduled** includes a future time in WIB. **Scheduled for** retains the
+elapsed time without creating a task. Keep only future schedules of completed
+uploads in the VPS **Global schedule**, including cleared results. Apply
+matching schedule changes and cancellations without restoring hidden cards.
+Opening queues uses local data only. The optional
 [Private alerts](../../ytfusion-operations/references/yt-upload.md#optional-private-yt-upload-alerts)
-can run separate publication checks for due accepted videos. Keep that
-worker independent of Space polling, queue views and dashboard refreshes.
-Leave bot setup, credentials and update handling on the executing installation.
+report acceptance and reminders without polling YouTube for publication.
+Keep bot controls, credentials and update handling outside the Space.
 
 Browsing cached inventory must not initiate a scan. Stale source data can be
 saved as a draft with a pending source check; neither Add nor a saved time makes

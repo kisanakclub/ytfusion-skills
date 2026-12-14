@@ -19,12 +19,20 @@ work to repeat.
 
 ## Read completion and publication separately
 
-Expand **Completed** on a local or VPS queue for visibility and WIB times.
-Hover over a visibility label to distinguish upload settings from a saved
-YouTube observation. **Scheduled** can become **Awaiting confirmation** when
-the time passes. Claim **Published** only from saved public evidence. Use a
-Publishing refresh to check the dashboard again. Opening a queue adds no
-YouTube requests.
+**Completed** shows a single job count on local and VPS queues. Expand it
+for each video's result. Hover over the label to distinguish upload settings
+from a saved YouTube observation. **Public**, **Private** and **Unlisted**
+describe visibility. **Uploaded** is the fallback when visibility is missing
+or the observation has expired. Review **Processing failed**, **Rejected**
+or **Deleted** against the original job before retrying.
+
+**Scheduled** shows a future time in WIB. **Scheduled for** retains an
+elapsed time without creating a task. A public setting or elapsed schedule
+alone cannot establish that a video is live. For an assigned publication
+check, use Studio or **Refresh schedules** in the channel's Overview and
+inspect the result. Opening a queue adds no YouTube requests. **Clear
+completed** preserves receipts and future entries in the VPS **Global
+schedule**. Newer matching observations can move or remove those entries.
 
 ## Optional Private YT Upload alerts
 
@@ -36,6 +44,23 @@ The local browser procedure below remains available on Mac and VPS.
 Routine updates in the same checkout retain the bot connection, topic routes
 and notification choices. Skip Telegram setup during an update. Never derive
 a token from repository history.
+
+**Check a saved connection.** On localhost or through an SSH tunnel,
+**YT Upload → Telegram → Atur koneksi** opens a dialog. **Kembali** returns
+to the notification panel on the same page. Direct access through
+`/yt-upload/telegram/setup` remains available. **Koneksi tersimpan** shows
+the topic IDs, a masked chat ID and only the token suffix. **Lihat ID**
+reveals only the chat ID after password confirmation. Use **Ganti** only
+for an assigned change.
+
+**Transfer to another trusted Private device or VPS.** Under
+**Perangkat lain & VPS**, the owner selects **Ekspor koneksi** and transfers
+the encrypted JSON privately. Keep the password separate. The transfer
+requires no Git access or token disclosure. On the unconnected target, use
+**Impor koneksi** with the same Private login password. Import checks the bot
+and chat with Telegram without sending a message or overwriting a saved
+connection. Verify the destination and topics. Upload alerts and Startup
+both stay off until separately enabled on the target.
 
 **Existing topics on another Private device.** After pulling the Private
 source, use the same bot and chat. Leave topic fields blank on first setup.
@@ -54,10 +79,11 @@ Never include bot credentials, passwords, raw chat IDs or secrets files in a
 topic-map commit. Only the recipient fingerprint and validated topic IDs
 belong there. Leave the existing notification settings intact.
 
-An owner may prepare an encrypted connection once in any configured Private
-source checkout. In **Atur koneksi**, enter the current password and open
-**Gunakan koneksi ini di VPS Private → Siapkan untuk VPS**. The action
-creates `release_admin/telegram/connection.json` locally. It does not publish
+**Separate Private source workflow.** An owner may prepare an encrypted
+connection once in any configured Private
+source checkout. In **Atur koneksi**, enter the current password and select
+**Siapkan untuk VPS**. This creates the encrypted file
+`release_admin/telegram/connection.json` locally. It does not publish
 or deploy anything. Anyone with that file and password can control the bot.
 Prepare it again after changing the password, bot, chat or topics. Earlier
 copies still exist. Never share the password or add local secrets to Git.
@@ -71,40 +97,56 @@ begins on the next launch and upload alerts stay off. No connection is
 installed by a pull alone. Existing settings, even after disconnection, and
 existing notification queues are left alone.
 
-On Private installations the owner signs in through direct localhost or a
-direct SSH tunnel and opens **YT Upload → Notifikasi → Atur koneksi**.
-Configure the bot connection once per backend. Clients and Spaces using
-that backend need no further setup. The panel shows **Telegram aktif** when
-either alert is enabled. Remote clients can view settings, while local access
-is required for changes and fictional previews. Adding only the Startup
-topic preserves existing upload reminders.
-Telegram upload alerts and startup alerts each default to off. Explain the
-recipient and shared fields to the people using that installation and obtain
-their agreement before enabling either. Keep the controls visible.
+The Private dashboard header reads **Telegram · Upload mati** or
+**Telegram · Upload aktif** for the upload switch alone. Open the panel to
+check the connection and **Startup** separately. Both switches default to
+off. Discuss the recipient and shared fields before enabling either. Remote
+sessions can view settings. Changes, previews and tests require local access.
+Clients and Spaces sharing the backend use its existing connection.
 
-Use **Pratinjau pesan** or **Pratinjau Startup** to inspect a fictional
-message locally, even before connecting a bot. The preview uses the current
-form choices. **Kirim contoh** sends a single example to the configured
-destination, even if automatic alerts are off. It needs separate permission
-to send. Examples never record ad confirmations or trigger reminders.
+For an assigned new connection, the owner opens **YT Upload → Telegram → Atur koneksi**
+through direct localhost or an SSH tunnel. Use **How it works** for guidance.
+Enter the token from **@BotFather** only in the local
+form. Open the bot and press **Start**, or add it to the intended group.
+Enter the numeric chat ID manually. For a dedicated bot, **Cari ID** can
+look up the displayed command sent by the owner to one destination in the
+last ten minutes. Verify the match. Use manual entry if a webhook, ad
+confirmation receiver or another application reads updates. Confirm with
+the current app password and **Simpan koneksi**.
 
 When the owner saves a changed bot token or chat, the backend checks both
 with Telegram before replacing the connection. This check sends no message.
 If verification fails, the previous connection and reminders stay in place.
-Check **Belum terpisah** for missing or repeated IDs. Save any known IDs
-before considering **Buat topik yang belum terpisah**. Use that button only
-for genuinely new topics with separate authorization. It can enable bot-wide topic mode and a sidebar in private
-chats. Forum groups require bot permission to manage topics. Confirm these
-changes separately. After an uncertain creation, check Telegram before retrying.
-Ordinary setup without an explicit assignment leaves credentials and alerts
-alone. Test messages and creation of topics need separate authorization.
-A connection change turns automatic alerts off.
+A token or chat change disables automatic alerts and ad confirmation.
+Changing only the Startup topic preserves upload reminders.
 
-- **Published** requires a processed public video and publication time.
-  **Scheduled** covers schedules and ordinary reminders. **Monetization**
-  covers pre-publication ad checks. **Upload Failed** covers terminal failures
-  or uncertain results. **System** covers only YT Upload, including pending
-  publication and private or unlisted acceptance. Verify receipts separately.
+Save known IDs first. Use **Buat topik yang belum terpisah** only for
+genuinely new topics. It can enable bot-wide topic mode and a sidebar in
+private chats. Forum groups require bot permission to manage topics.
+After an uncertain creation, check Telegram before retrying. Ordinary setup
+leaves credentials and alerts alone. Test messages and creation of topics
+need separate authorization.
+
+In **YT Upload**, enable **Notifikasi YT Upload** to choose channels and
+events. Under **Isi pesan**, select the fields to share. **Nama perangkat**
+also affects Startup. **Tautan YouTube dan Studio** defaults to off and can
+share private and unlisted video links on acceptance and reminders. Check
+the audience first. **Pratinjau** follows unsaved choices locally, even
+without a bot. Choose a message type or open **Startup** for that preview.
+**Kirim contoh** sends one fictional message without saving, recording ad
+confirmation or triggering reminders, even when alerts are off. Use
+**Simpan** to apply the agreed choices before upload.
+
+- **Upload selesai** reports YouTube acceptance. Public uploads go to the
+  existing **Published** topic, scheduled uploads to **Scheduled**, and
+  private or unlisted uploads to **System**. Telegram performs no background
+  publication checks and sends no follow-up when a schedule passes. Check
+  processing, publication and receipts separately.
+- **Upload Failed** covers terminal failures and uncertain results.
+  **Masalah setelah upload** sends actual warnings, recording or cleanup
+  errors to **System**. This switch is independent of successful private and
+  unlisted uploads sent there. Review the accepted video and repair the
+  affected step without uploading it again.
 - **🚀 Startup** has its own switch. The panel and preview show **Chat utama**
   when the route is empty, or the assigned topic. Check existing IDs on the
   original installation before provisioning. A topic belongs to the chat and
@@ -121,12 +163,13 @@ A connection change turns automatic alerts off.
   A failed IP lookup shows **Tidak tersedia**. Previews and example messages
   use fictional details. Hiding the device name or changing the connection or Startup
   topic resets the format to **Ringkas**. Upload alerts can stay off.
-- **Tayang terverifikasi** uses additional YouTube quota when alerts are on.
-  It checks only due accepted uploads, up to 50 IDs per channel connection,
-  independently of dashboard refreshes. After up to six attempts with backoff,
-  unresolved publication can prompt a Studio check via **System**.
 - Keep the backend awake. **Ingatkan sebelum tayang** starts checked with an
-  editable 30-minute lead. The optional private-chat **Iklan sudah dicek**
+  editable 30-minute lead. Ordinary reminders go to **Scheduled**. With
+  **Pengingat iklan** on, those still needing ad review on monetized channels
+  go to **Monetization**. A confirmed Publishing update can move or cancel
+  reminders while preserving the original acceptance alert. Saving upload
+  alerts off cancels pending messages and reminders permanently.
+  The optional private-chat **Iklan sudah dicek**
   button records a manual check and never changes ads. Only one installation
   may receive callbacks for a bot. Use no webhook or other update consumer.
 - Delivery rechecks [local manager and monetization choices](accounts.md)

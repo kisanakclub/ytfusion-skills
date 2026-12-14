@@ -285,7 +285,7 @@ async def capture(args):
         assert not await prepared_row.locator('.yu-inbox-queue-destination').count()
         await area.screenshot(path=str(output / 'drive-inbox-prepared-desktop.png'))
         # Resolve two accepted schedules from the receipts alone. The second
-        # has already elapsed. The page must leave it unconfirmed.
+        # has elapsed. Show its saved time without a pending task.
         await page.evaluate("""() => {
             yuQueue.length=0;
             yuShowWorkspace('queue');
@@ -307,8 +307,10 @@ async def capture(args):
         }""")
         completed=page.locator('details.yu-channel-completed')
         await completed.locator('summary').click()
-        assert await completed.locator('summary [data-yu-publication]').all_text_contents()==[
-            '1 Scheduled','1 Awaiting confirmation']
+        assert await completed.locator('summary .yu-completed-count').inner_text() == '2'
+        assert not await completed.locator('summary [data-yu-publication]').count()
+        assert sorted(await completed.locator('[data-yu-publication]').evaluate_all(
+            'rows => rows.map(row => row.dataset.yuPublication)')) == ['Scheduled', 'Scheduled for']
         assert 'WIB' in await completed.inner_text()
         await page.locator('.yu-workspace').screenshot(path=str(output/'upload-queue-completed-desktop.png'))
         await page.set_viewport_size(dict(width=430,height=1000))
@@ -322,7 +324,7 @@ async def capture(args):
                         ['git', '-C', str(source), 'diff', 'HEAD', '--name-only', '--', *SOURCE_FILES], text=True).strip()),
                     synthetic_data=True,
                     scenarios=dict(
-                        completed='Two completed upload jobs, one future schedule and one awaiting confirmation.',
+                        completed='Two completed upload jobs, one future schedule and one elapsed schedule with its saved time.',
                         accepted='Two accepted private queued jobs with recorded upload starts.',
                         prepared='One scheduled draft with source Extended settings; Prepared badge, no worker destination.',
                         package_deletion='Fictional confirmation and simulated progress lifecycle; all requests intercepted, no real deletion.',
