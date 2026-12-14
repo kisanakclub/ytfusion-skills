@@ -121,11 +121,15 @@ asset-reuse Plans and other providers follow their own rules. Prompt savings
 depend on the missing narration and music slots. Review actual results before
 comparing their visual fit with a newly authored native Karmin Plan.
 
-- In Batch, open **Opsi gambar** beside **Jalankan Batch** or **Lanjut** and
-  enable **Adaptasi Karmin**. In Single, use the option in the Midjourney Images
-  panel beside the generation controls, or in the Combined Images controls.
-  With Combined, select a Midjourney content step to show the option. If the
-  option remains unavailable, check the build, provider and saved Plan mode.
+- In Batch, choose **Setup → Single provider → Midjourney** and enable
+  **Adaptasi Karmin** below the provider. The same setting is available under
+  **Jalankan → Opsi gambar** beside the run controls. Check its status there
+  before continuing. On earlier builds the checkbox may appear only there.
+  For **Combined providers**, select a Midjourney content step and use
+  **Opsi gambar**.
+- In Single, use the option in the Midjourney Images panel beside the generation
+  controls or in the Combined Images controls. If the option remains unavailable,
+  check the build, provider and saved Plan mode.
 - Use **Single provider → Midjourney Discord** when one provider is intended
   for the remaining content work. Its **Existing images** policy is fixed at
   **Keep**, including valid images from a previous provider. Use **Combined
