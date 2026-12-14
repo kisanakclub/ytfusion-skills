@@ -131,10 +131,14 @@ draft dan pengaturan tanggal tidak otomatis mengizinkan upload.
 
 ## Mulai di Muse
 
-Untuk [Telegram Private di Muse](skills/ytfusion-operations/references/muse-telegram.md),
-YtFusion dapat memakai kredensial privat dari host saat mulai. Bila host belum
-menyediakannya, perangkat pemilik bisa memasangkan satu VM lewat paket terenkripsi.
-Setelah terhubung, YtFusion mengirim Startup sendiri tanpa agent tambahan.
+**Telegram di Muse Private bersifat opsional.** Ikuti
+[panduan koneksi dan notifikasi](skills/ytfusion-operations/references/muse-telegram.md).
+Gunakan koneksi yang sudah tersimpan. Untuk VM kosong yang disetujui, gunakan
+kredensial host atau paket terenkripsi khusus VM tersebut. Pemasangan awal
+mengaktifkan **Startup**. Untuk menerima **Upload selesai**, tugaskan juga
+aktivasi YT Upload pada VM dan cakupan channel yang dimaksud. Pesan dipicu
+setelah YouTube menerima video dan ID-nya tercatat, termasuk untuk video
+terjadwal. Penerbitan video dan penyelesaian riwayat Drive diperiksa terpisah.
 
 Copas perintah berikut ke chat **Muse Desktop** pada akun yang akan disetup. Ganti tugas awal bila instance ditujukan
 untuk Regular/Live. Akun, project, channel, sumber dan jadwal ditentukan dari
@@ -162,9 +166,12 @@ di references/setup.md sebelum mengambil source privat
 https://github.com/kisanakclub/Yt_FusionX. Periksa transport sebelum membuat key
 atau memilih login; siapkan akses privat yang didukung dan jelaskan scope-nya.
 Jangan meminta token/password/kode OAuth di chat atau mengandalkan agent lain.
-Setelah nama perangkat tersimpan, ikuti references/muse-telegram.md untuk
-Startup Telegram Private bila ditugaskan. Pertahankan pilihan lama dan lanjutkan
-setup lain bila belum ditugaskan. Laporkan koneksi dan pengiriman secara terpisah.
+Setelah nama perangkat tersimpan, ikuti references/muse-telegram.md bila
+Telegram Private ditugaskan. Pakai koneksi tersimpan. Aktifkan hanya pilihan
+yang diminta untuk VM ini, termasuk Startup atau notifikasi YT Upload saat
+video diterima. Periksa cakupan channel dan isi pesan sebelum mengaktifkannya.
+Pertahankan pilihan lain. Laporkan koneksi, sakelar dan pengiriman secara
+terpisah. Lewati langkah ini bila tidak ditugaskan. Jangan kirim pesan contoh.
 
 Siapkan Drive, channel YouTube, upload video final dan Channel Analytics bersama,
 dengan execution_mode native_app dan tiga Space privat memakai kit/aset native:

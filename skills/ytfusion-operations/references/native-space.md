@@ -97,14 +97,20 @@ missing/unknown inspection blocks instead of assuming idle. Never replay an
 upload or other mutation automatically after recovery. A Space interaction can
 wake this path; it does not run while the VM sleeps or promise 24/7 uptime.
 
-Opening or refreshing a Space must never emit a startup event. A cold
-recovery can start the backend, which owns the optional
-[Startup notification](yt-upload.md#optional-private-yt-upload-alerts).
-Keep the local administration form and bot secrets out of the Space bridge.
-For first use on an assigned Private VM, follow
-[native Telegram enrollment](muse-telegram.md). Check the deployed engine's
-proxy context. No separate bot worker, agent task or timer is required for
-delivery once the engine starts.
+After the native device name is saved, follow
+[Telegram for Private Muse](muse-telegram.md) if assigned. Check the same
+managed runtime and its proxy context. Preserve a previous disconnect, disabled
+settings and any outbox. First enrollment enables compact Startup only. For
+separately authorized YT Upload notifications, follow the host-side procedure
+in that guide and read back both switches. Leave unassigned choices intact.
+Keep the token, destination, pairing files and notification controls outside
+all Spaces, bootstrap messages and artifacts. Shared skips this step.
+
+Only a real native launch, including a cold recovery, can trigger automatic
+Startup. Opening a healthy Space, polling or refreshing must never send it.
+An install on a running engine waits for the next full launch. Report
+configuration and confirmed delivery separately. Do not send a sample, add
+a bot worker, restart for a message or submit an upload for setup verification.
 
 A December 2026 instance proved a private Unix domain socket connection:
 Uvicorn `--uds` and privileged Node `http.request({socketPath, path, ...})`, with
@@ -196,7 +202,8 @@ Google access on every host.
   revoke temporary object URLs and keep session/Google credentials on the host.
   A missing thumbnail is a visible limitation, not proof of complete UI reuse.
 - Upload follows the native VPS flow: Upload Queues → Drive Inbox → supported
-  Server Files → YouTube History. Follow [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md)
+  Server Files → YouTube History. [Build and check the Upload Space](#build-and-check-the-upload-space)
+  and follow [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md)
   for behavior and visual references. Inventory, receipt and peer evidence use
   the native projector for rows, counts, filters, selection and admission.
 - Analytics uses native Statistics/Insights/Content/Publishing caches and
@@ -207,6 +214,34 @@ Google access on every host.
   [the workflow contract](upload-workflow.md). A pilot's private visibility is
   instance data, not the default product mode. Account, channel, workspace and
   project choices are dynamic private configuration, never skill constants.
+
+## Build and check the Upload Space
+
+1. Match the private runtime's installed UI to its assigned canonical source
+   commit. Use the [Upload extraction procedure](../assets/native-space-reference/yt-upload/README.md#extract-and-verify-the-upload-assets)
+   from the matching installed kit. Verify the generated manifest and mount
+   inputs in a fresh directory before replacing any deployed bundle. If the
+   template guard fails, check the source and installed skill revisions, then
+   report any remaining mismatch to the maintainer. Preserve the working Space
+   and continue independent setup. Never remove the guard or reuse stale assets.
+2. Apply the [required recovery overlay](../assets/native-space-reference/cold-bootstrap/README.md)
+   to the fixed connector, actions and mount. Preserve preferences, the shared
+   recovery claim and the original Space identity on updates. Typecheck and
+   build the consumer. Verify the deployed action can read `publications` with
+   `{"pairs":[]}`, HTTP 200 and `google_requests: 0`. No Telegram operation,
+   setup form or token belongs in the viewer.
+3. Compare the [native reference states](../../ytfusion-upload-workspace/references/ui-reference.md)
+   at desktop and narrow widths. Check the device header and compact Sync
+   status, queue navigation and a working menu. Use isolated examples for
+   **Prepared**, **Queued** and **Completed**. Expand Completed to verify one
+   count and each video's result. **Scheduled** is future, **Scheduled for**
+   retains elapsed WIB time, and **Uploaded** alone gives no visibility.
+   Follow the [result rules](yt-upload.md#read-completion-and-publication-separately).
+4. Open the deployed viewer afresh. Verify actual saved data, native controls,
+   and one assigned **Sync status** through durable readback in that same
+   viewer. A cache read or synthetic example cannot prove fresh collection.
+   Keep fixture data out of production. Record tested states and any missing
+   live evidence separately.
 
 ## Safely restart the same installation
 

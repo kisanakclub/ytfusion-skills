@@ -33,12 +33,20 @@ Use the prompt's privacy/timezone/cleanup defaults for future jobs, not permissi
 to execute them. Prepare any required approval with its actual scope at the point
 of action. Setup cannot remove the user's login/2FA or grant responsibilities.
 
-During native setup, after saving the device name, check
-[Telegram for Private Muse](muse-telegram.md). Reuse the owner's dedicated
-host credential or complete encrypted pairing for an approved VM. Native
-owns enrollment and Startup. Preserve existing choices and outboxes. Never
-request bot credentials in chat or expose them to a Space. If unassigned,
-continue setup without Telegram. Report configuration and delivery separately.
+For assigned Private Telegram setup, record the owner's choices for this VM
+separately. **Startup** reports a backend launch. **Upload selesai** alerts
+the owner as soon as YouTube accepts a video uploaded by this installation.
+Confirm the intended channels, other enabled events and shared fields with
+the other outstanding setup choices. Skip unassigned Telegram work and
+continue onboarding.
+
+After saving the device name, follow [Telegram for Private Muse](muse-telegram.md).
+Check existing settings first. New enrollment via the assigned host credential
+or encrypted pairing enables Startup only. For approved Upload alerts, check
+the channel scope and [enable Upload](muse-telegram.md#enable-assigned-alerts)
+before the first authorized upload. Preserve prior choices and pending messages.
+Keep credentials and controls out of chat and Spaces. Report saved settings,
+Startup delivery and Upload delivery separately.
 
 ### Desktop for setup, browser for daily work
 
@@ -107,7 +115,10 @@ user-facing version is **Agent Setup → Muse → How it works → Overview**.
 ```mermaid
 flowchart TD
     S["Muse Desktop → same Muse account → Computer Control and private transfer ready"] --> A["GitHub access → install native YtFusion and skills on Muse"]
-    A --> B["Assigned Google project → enable APIs → branding on Firebase → production consent → Desktop client"]
+    A --> F["One native engine → persistent identity → device name → private bridge"]
+    F --> B["Assigned Google project → enable APIs → branding on Firebase → production consent → Desktop client"]
+    F -.->|Private Telegram assigned| T["Check saved connection → enroll only if empty and approved → verify Startup settings"]
+    T -.->|Upload alerts assigned| R["Check saved channel scope → preview switches → apply and read back on the VM"]
     B --> C{"Working grant for the assigned YouTube channel?"}
     C -->|Yes| V["Verify project, scopes and exact channel ID on Muse"]
     C -->|No| H["Muse helper starts OAuth → select channel in assigned Chrome profile"]
@@ -118,14 +129,16 @@ flowchart TD
     I --> W
     D -->|New connection| L["Sign in to assigned Drive account"]
     L --> W
-    V --> N["One native YtFusion engine on Muse VM"]
+    V --> N["Verify the connected native engine on the same VM"]
     W --> N
     N --> U["YT Upload Space → Sync status → verify Inbox and queue"]
-    N --> S["Channel Analytics Space → Refresh overview → verify channel and update time"]
+    N --> Y["Channel Analytics Space → Refresh overview → verify channel and update time"]
     N --> K["Connections Space → compare native inventory → verify repeatable owner downloads"]
 ```
 
-The account branches can progress independently. For exact commands and Brand
+The account branches can progress independently. If Upload alerts use a saved
+selection, complete channel verification before applying them. Unassigned
+alerts can be skipped. For exact commands and Brand
 Account checks, follow [Add Channel](#youtube-channel-on-a-new-native-muse-instance).
 For device registration and private imports, follow [Join a Drive workspace](#join-an-existing-drive-workspace-on-a-fresh-vm).
 

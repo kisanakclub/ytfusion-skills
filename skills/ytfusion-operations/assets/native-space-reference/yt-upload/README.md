@@ -1,10 +1,9 @@
 # YT Upload — generic integration package (Fase 4, part A)
 
-**Current recovery contract:** apply [the required cold-bootstrap overlay](../cold-bootstrap/README.md)
-before deployment. It supersedes this base extraction/transport reference's
-older detached-launcher revival sections. The legacy launcher is read-only;
-healthy native operation maps/assets stay in this base. See ../STATUS.md for
-verified scope and limits.
+Apply [the required cold-bootstrap overlay](../cold-bootstrap/README.md)
+before deployment. It replaces the legacy launch and retry branches in
+the base code. Follow [the setup checks](../../../references/native-space.md#build-and-check-the-upload-space)
+and see [verified scope](../STATUS.md).
 
 The reusable supporting code behind a Muse Space that embeds the
 original YtFusion **YT Upload** workspace: the native frontend bundled
@@ -23,8 +22,10 @@ Use the native **Completed** count and per-video visibility or schedule.
 The elapsed **Scheduled for** label retains the saved WIB time. Only future
 schedules remain in the VPS agenda for completed uploads, including cleared
 cards. Keep this lookup local and avoid adding publication polling.
-Keep Telegram setup on the local Private dashboard. The extraction omits
-its panel and the connector exposes no Telegram operations.
+The [Private engine](../../../references/muse-telegram.md) owns authorized
+notifications. First enrollment enables Startup only. Upload alerts require
+their own assignment. Exclude the Telegram panel, tokens, pairing files and
+all Telegram operations from the Space and its bootstrap tasks.
 
 This package uses placeholders for installation details (see
 *Placeholders*). It excludes the following items.
@@ -51,19 +52,39 @@ This package uses placeholders for installation details (see
 | Placeholder | Meaning |
 |---|---|
 | `<SOURCE_REPO>` | Path of the YtFusion source repo checkout on the build host. |
-| `<OUTPUT_DIR>` | Where the extraction writes the bundled native assets (the consumer's `client/src/native/`). |
+| `<OUTPUT_DIR>` | Fresh private staging directory for this extraction. |
 | `<GIT_REV>` | Full git revision of the repo being bundled. |
-| `<STATE_DIR>` | Per-installation host state directory holding the three paths below. |
+| `<STATE_DIR>` | Private host state shared by this installation’s Spaces. |
 | `<SOCKET_PATH>` | `<STATE_DIR>/native.sock` — the native backend's Unix domain socket. |
 | `<COOKIE_JAR>` | `<STATE_DIR>/cookies.txt` — the native session cookie jar (Netscape format). |
-| `<LAUNCHER_PATH>` | `<STATE_DIR>/ensure-native.sh` — the fixed engine launcher (see *Host prerequisites*). |
+| `<LAUNCHER_PATH>` | Legacy placeholder only. Remove its launch branch when applying the overlay. |
 
 In `extract_native.py` the first three are read from the environment
 (`YTFUSION_SRC`, `NATIVE_OUT`, `YTFUSION_REV`) with the placeholders
 as defaults, so a scrubbed checkout fails loudly instead of silently
 reading the wrong tree.
 
-## Part 1 — extraction/
+## Extract and verify the Upload assets
+
+Set `YTFUSION_SRC` to the verified canonical checkout, `YTFUSION_REV` to the
+full assigned commit matching the installed UI, and `KIT` to this installation's
+`native-space-reference` directory. Run from a private shell.
+
+```sh
+export YTFUSION_SRC YTFUSION_REV
+NATIVE_OUT=$(mktemp -d) && export NATIVE_OUT &&
+python3 "$KIT/yt-upload/extraction/extract_native.py"
+```
+
+Continue only on exit zero. Match `manifest.json` → `git_rev` to the assigned
+commit. Check each file's size and SHA-256, including the source template
+against the checkout. Verify each generated `assets.ts` value matches its
+bundled bytes and every mount JS/CSS key resolves. Keep the manifest private
+because it contains the source path. Install the verified assets beside
+the consumer's mount. Preserve its SDK wiring and recovery overlay.
+If the reviewed template hash differs, check installed skill and source
+versions and report unresolved drift. Never edit the pin to force a build.
+
 
 `extract_native.py` reads the page template, its partials, and the
 static JS/CSS from `<SOURCE_REPO>` at `<GIT_REV>` and emits:
@@ -75,7 +96,7 @@ static JS/CSS from `<SOURCE_REPO>` at `<GIT_REV>` and emits:
 - `css/*.css`, `js/*.js` — byte-for-byte copies, in the template's
   own load order;
 - `manifest.json` — provenance + adaptations + gaps
-  (see `manifest-format.md`);
+  (see [manifest format](extraction/manifest-format.md));
 - `assets.ts` — the generated string module the client imports.
 
 Rules that keep the bundle honest:
@@ -120,16 +141,11 @@ contract, `nativeYtUploadThumbnail`. Security shape:
   `http.request({ socketPath })` — no TCP, no tunnel, no proxy. The
   cookie is never returned, logged, or part of any result. A missing
   jar or session is a hard failure: never anonymous, never forged.
-- **Engine revive + `engine_starting`.** A connection-level failure
-  (socket ENOENT / ECONNREFUSED *before any response*) runs
-  `<LAUNCHER_PATH>` once via `execFile` (no shell, no caller input;
-  20 s wait budget) and retries the operation once. A native
-  response — success or error — is returned untouched and never
-  retried; timeouts and mid-response errors are never revived. If
-  the retry also fails at connection level, the caller gets HTTP
-  503 with `{success:false, error:"native engine starting",
-  engine_starting:true}` so the mount can keep the native loading
-  state and re-check (see Part 3).
+- **Cold socket.** Replace the base launcher and retry branch. Only a
+  missing or refused socket before any response (ENOENT/ECONNREFUSED)
+  returns 503 with `engine_starting: true`. The action claims recovery
+  once across Spaces. Preserve native responses and structured 400/502
+  failures. Lost responses and timeouts can follow an accepted request.
 - **Binary thumbnail path.** `nativeYtUploadThumbnail` performs ONE
   GET of the native `drive_thumbnail` endpoint over the same
   socket/session. The caller names only what the native UI's
@@ -166,18 +182,12 @@ frontend; it contains no native business logic.
   operation + args; the native status + body text are handed back as
   a standard `Response`, so the native code's `.json()` calls and
   NDJSON stream reader work unchanged.
-- **Resilience.** Read operations coalesce identical in-flight
-  calls and retry a bounded number of times with backoff when the
-  *action call itself* throws (the native request never ran);
-  native HTTP errors are normal results and are never retried, and
-  mutations are never auto-retried. On the connector's 503
-  `engine_starting`, reads retry up to 5 more times at ~10 s gaps
-  while the native loading state stays on screen; writes return the
-  503 immediately so the user retries explicitly. Connector failures
-  surface in a small adapter-owned chip (operation + concrete error
-  + Retry) instead of leaving only the native generic offline
-  states. No timers exist outside these bounded loops; nothing
-  polls while idle.
+- **Recovery.** Coalesce matching reads and refreshes. On a cold socket
+  the overlay checks shared state every three seconds for up to five
+  minutes. Surface Blocked and timeout. After Ready, replay only a safe
+  read once. A failed replay ends that request. Never replay writes or
+  explicit refreshes, including Drive Inbox and schedule refresh GETs.
+  Check the original result before retrying an uncertain operation.
 - **Binary/blob handling.** Thumbnail `<img>`s are intercepted two
   ways — a patched `HTMLImageElement.src` setter for programmatic
   sets, and a `MutationObserver` for parser/innerHTML-inserted
@@ -234,14 +244,11 @@ frontend; it contains no native business logic.
   session established in `<COOKIE_JAR>` (a `session` cookie for
   `127.0.0.1`, Netscape format). The connector never logs in and
   never creates a session.
-- `<LAUNCHER_PATH>`: a fixed, host-owned launcher that starts the
-  engine and nothing else. Required properties: flock-guarded (no
-  double starts), idempotent (a no-op when the engine is already
-  up), no arguments, no shell interpretation of caller input. The
-  connector invokes it at most once per failed call.
-- A service manager for the engine's normal lifecycle (see
-  *Per-runtime instructions*). The launcher path is a
-  service-on-request revive, not a supervisor.
+- Start one [supervisor](../host/supervise-native.sh) from the approved
+  agent context for initial installation. Cold recovery uses the fixed
+  task and host claim helper. `ensure-native.sh` only checks health.
+  Preserve the same managed identity, session, active-work guards and
+  private state directory across Spaces.
 
 ## Per-runtime instructions — Muse Space runtime
 
@@ -262,7 +269,7 @@ frontend; it contains no native business logic.
   Space runtime's privileged-handler mechanism
   (`definePrivilegedContracts` / `definePrivilegedHandlers`,
   invoked from actions via `ctx.executePrivileged`). The host side
-  must provide `execFile` (for the launcher) and Node-style
+  must provide `execFile` (for the fixed claim helper) and Node-style
   `http.request` with `socketPath` (UDS) — both are used without a
   shell and without caller-supplied paths. The action/contract
   timeout chain must cover the longest operation: contract 200 s.
@@ -276,25 +283,11 @@ frontend; it contains no native business logic.
   connector instead of the native endpoint, declare that connector
   capability (`google_drive` `files.get`, read-only) in the Space's
   capability manifest; nothing in this package needs it.
-- **systemd / launcher expectations.** Keep `<LAUNCHER_PATH>` as the
-  on-demand start path the connector calls when the socket is
-  absent (VM resume, service stopped), and run the engine under
-  the lifecycle in `../host/`. **On the reference host, systemd is
-  rejected** as the engine's service manager — the evidence is in
-  `../host/systemd-unit-template.md`. Readiness limit, stated
-  plainly: in the supported configuration (agent-lineage
-  supervisor from `../host/` + the host CA bundle at the I/O
-  boundary), the shared engine's Google-touching actions are
-  **proven working** end-to-end (2026-12-02); a cold revive from
-  the artifact-host daemon-spawn lineage remains 407-limited for
-  Google hosts and serves the cached/native-local UI only until
-  the supervisor owns the engine again. The single source for
-  this status is `../STATUS.md`; this package does not restate
-  it differently. It is also **not** a
-  24/7 guarantee: if the host itself is hibernated or down, the
-  first call waits out the revive budget (~20 s launcher wait per
-  connector call, plus the mount's read retries) and then shows the
-  native offline state honestly.
+- **Recovery verification.** Check the supervisor and authenticated
+  native engine on the assigned host. After recovery verify one approved
+  bounded Google read through the deployed action. Record any untested
+  VM replacement separately. Use a disposable local test for replay
+  behavior with `node --experimental-strip-types "$KIT/yt-upload/fixtures/recovery-replay-fixture.mjs"`.
 - **What not to add.** No scheduled refresh, no shadow collector, no
   second store: the native backend and its cache are the single
   source of truth, and every routine control in the UI talks to it

@@ -36,14 +36,15 @@ schedule**. Newer matching observations can move or remove those entries.
 
 ## Optional Private YT Upload alerts
 
-For first use on a managed Private Muse with owner-assigned Startup, follow
-[Telegram for Muse](muse-telegram.md). Its native installation helper supports
-private sockets and a managed HTTPS proxy without changing browser access.
-The local browser procedure below remains available on Mac and VPS.
+On a managed Private Muse, follow [Telegram for Muse](muse-telegram.md).
+New pairing enables compact Startup. For assigned Upload notifications,
+[preview the saved switches on that VM](muse-telegram.md#enable-assigned-alerts)
+and verify the result. Use the local browser procedure below on Mac and VPS.
 
 Routine updates in the same checkout retain the bot connection, topic routes
-and notification choices. Skip Telegram setup during an update. Never derive
-a token from repository history.
+and notification choices. Skip enrollment during updates. If the owner also
+asks for activation, reuse the saved connection and change only the requested
+switches. Never derive a token from repository history.
 
 **Check a saved connection.** On localhost or through an SSH tunnel,
 **YT Upload → Telegram → Atur koneksi** opens a dialog. **Kembali** returns

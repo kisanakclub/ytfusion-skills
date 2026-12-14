@@ -7,6 +7,19 @@ operation set, all stored data, the held job, and
 stopped or restarted for this patch (deployed onto the running
 engine), no Sync was clicked, and **zero Google calls** were made.
 
+## Install with the current Upload adapter
+
+Use the [shared overlay instructions](../README.md). Preserve the current
+`nativeYtUploadCall` operation schema, including `publications`, and its
+dispatch error handler. Include `bootstrapStateClaim` and
+`bootstrapStateMarkBlocked` alongside `nativeYtUpload` in that action's
+privileged declarations. Use `bootstrapStateGet` for `getbootstrapstate`.
+Remove the connector's legacy launcher and immediate retry. Keep the
+mount's current coalescing and safe-read checks when merging the poller
+and cold branch. Explicit refreshes and writes must never auto-replay.
+Run the [replay fixture](../../yt-upload/fixtures/recovery-replay-fixture.mjs)
+against the reference files, then verify the assembled viewer separately.
+
 ## Host contract coded against (already fixed host-side)
 
 A single host helper `<STATE_DIR>/bootstrap-claim.py` owns ALL

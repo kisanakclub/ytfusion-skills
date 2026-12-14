@@ -21,7 +21,9 @@ not a preference to reconsider when a setup step fails.
 - Native owns Google connections, Drive inventory/coordination, queues, schedules,
   transfers, accepted video IDs, finishing, receipts, cleanup and Analytics caches.
   Space calls the supported authenticated native APIs through the private bridge.
-- Extract current native renderers/CSS/JS using the maintained adapter kit. Adapt
+- [Build and check the Upload Space](native-space.md#build-and-check-the-upload-space)
+  from the assigned source with the reviewed extractor and required shared
+  recovery overlay. Verify the manifest, consumer build and deployed viewer. Adapt
   host transport, mounting and dialogs only; do not build a second collector,
   uploader, queue database, status projector or snapshot-refresh workflow.
 - Follow the [native setup and proof](native-space.md), including one engine,
@@ -29,8 +31,9 @@ not a preference to reconsider when a setup step fails.
   A cloud browser unable to open VM localhost is a UI boundary, not a reason to
   replace the backend. A concrete host blocker stays a blocker; do not silently
   switch to an independent executor or ask AI to perform routine button refreshes.
-- For assigned [Telegram Startup](muse-telegram.md), use the Private native
-  engine and its deployment credential or encrypted pairing. Keep connection
+- For assigned [Telegram notifications](muse-telegram.md), use the Private
+  native engine after saving the device name. First enrollment enables
+  Startup only. Enable upload alerts only when assigned. Keep connection
   material and controls outside every Space. Preserve a prior disconnect.
 - Keep accounts/project/channel/source, timezone and publication choices dynamic.
   Readiness tests do not authorize uploads, publication or source deletion. For
@@ -120,6 +123,7 @@ path that the user will actually invoke, not only an isolated replacement helper
 | Refresh action | Click the real control once; follow its scoped request/task through actual collection, validated durable commit and readback to the same already-open viewer. Task acknowledgement is not running; task done alone is not successful collection. Source success dates come from collection, not dispatch/import/view clocks. Verify duplicate clicks share the in-flight request and failures retain the last success. |
 | Queue/executor connection | A held job survives reload and the actual adapter reads that exact ID, revision, settings and dates. Verify supported claim/control semantics with isolated transport and unchanged production authorization. Prepared and worker-accepted Queued remain distinct. Export/dry-run alone proves preparation, not an operational queue. |
 | Native Space integration | A fresh real viewer reads the native service and its controls work without AI dispatch. Verify iframe/mount/transport and session recovery, not only direct action invocation. Native confirmations must actually ask and respect the answer; a sandbox silently cancelling them is an incomplete action, not safe parity. Keep binary assets on a bounded authenticated host path. |
+| Assigned Private notifications | Read back the native connection and separate Startup and YT Upload choices. Report actual delivery only with corresponding native confirmation. An unassigned notification setup does not block other work. |
 | Connections Space | Inventory matches that same native installation. An explicit synthetic export reaches the owner's browser with the intended filename/bytes through supported private download transport. Do not expose credentials or export a real grant just to test the download. Local inventory does not prove Google grant validity. |
 | Authorized real upload | Persist YouTube acceptance before finishing. Verify the same video's settings, thumbnail/playlist, recognized Drive receipt readback and assigned cleanup. Resolve uncertain outcomes before another insert; finishing failure resumes that video. Unassigned live transfer stays untested. |
 

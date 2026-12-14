@@ -1,11 +1,19 @@
-# Telegram on a new Private Muse installation
+# Telegram on a Private Muse installation
 
-YtFusion owns the connection and sends Startup itself. The native engine can
-enroll on launch without an AI task, browser, localhost form or second login.
-Muse may still need its existing [cold recovery](native-space.md) to start
-the engine after VM replacement. Opening a Space alone never sends a message.
+The native engine owns the connection, alerts and delivery. Keep credentials
+and controls outside every Space. A launch can send **YtFusion Startup**.
+**Upload selesai** reports a new upload accepted by YouTube on this installation.
+Neither alert needs an agent task or timer. A sleeping VM may still need
+[cold recovery](native-space.md) to start the engine.
 
 ## Decide once during native setup
+
+Use the owner's instructions for this VM. If Telegram is unassigned, continue
+other setup. For assigned Telegram work, resolve only missing choices with
+the other onboarding questions. Record which notifications, recipient,
+channel scope and shared fields the owner approved. Keep secrets out of
+the assignment. Setup grants no permission to run a sample upload or send
+a test message.
 
 1. Check the assigned **Private** runtime, its own persistent managed identity,
    and the saved [device name](native-space.md) such as `Muse · Demo`. Use the
@@ -19,20 +27,25 @@ the engine after VM replacement. Opening a Space alone never sends a message.
    export YTFUSION_HOST_IDENTITY=managed-vm
    venv/bin/python -m private_features.yt_muse status
    ```
-   If `configured` or `preserved` is true, leave it alone. An intentional
-   disconnect, disabled switch or existing outbox survives updates and recovery.
-   An unreadable store is a blocker. Do not delete or replace it. With an
-   empty installation, `source` reports `host`, `sealed` or `none` in this
-   process. A credential mounted only in the supervisor may be unavailable
-   in a separate shell. Check the deployment assignment before pairing.
+   - `configured=true` means reuse the existing connection. Skip enrollment.
+     Change switches only for an explicit assignment using
+     [Enable assigned alerts](#enable-assigned-alerts).
+   - `preserved=true` or an unreadable store requires review. Preserve a
+     disconnect, owner mismatch or existing outbox. Never overwrite, delete
+     or reconnect it during setup, update or recovery.
+   - On an empty installation, `source` reports `host`, `sealed` or `none`
+     in this process. A credential mounted only in the supervisor may be
+     unavailable in a separate shell. Check the deployment before pairing.
 3. A dedicated credential provisioned by the owner for this VM or an approved
    VM-specific sealed response authorizes Startup Ringkas in the owner's
    private chat. It shares the saved device name, Private status and WIB launch
    time, plus the last confirmed time when available. The VM obtains full bot
    access. Never infer permission from repository access, a label or the topic
    map. If pairing was assigned but this VM lacks approval, include this one
-   choice with the existing onboarding questions. If unassigned, skip the
-   transfer and continue other setup. Never ask for a token in chat.
+   choice with the existing onboarding questions. Never ask for a token in chat.
+   Enrollment always enables Startup and leaves Upload off. If a fresh VM
+   is assigned Upload alone, resolve permission for Startup before enrolling.
+   An existing connection can enable Upload while leaving Startup off.
 
 ## Unattended launch with a managed credential
 
@@ -94,22 +107,103 @@ The example uses fresh private working directories outside both repositories.
    location. If a request expires, create a new request and seal again for
    that VM. Never copy the VM key, the Mac's configuration or login secrets.
 
-## Verify the outcome
+## Verify enrollment
 
-- Validation uses `getMe` and `getChat` through the managed engine's normal
-  HTTPS proxy and TLS. All six distinct routes must match the Private map.
-  A mismatch or network failure leaves the connection unwritten. Inspect the
-  saved label, identity, owner-only permissions, proxy availability and topic
-  map. Keep setup active for other tasks. Never force a write or create topics.
-- Run `status` again and check the authenticated native panel read from the
-  host. Expect `configured`, `startup` and `device` true, `routes` 6,
-  `details`, `confirm_ads` and `upload` false. Confirm the saved device label and mode 0600.
-  Leave all Telegram operations outside the Space bridge.
-- Launch-time enrollment can send the first real Startup on that same launch.
-  CLI installation on a running engine waits for the next full start.
-  Check the local `startup_notice.confirmed` against that launch if available.
-  Report delivery as pending until confirmed. No test message, resend, extra
-  production restart or schedule is part of first-use verification.
-- See [Private notifications](yt-upload.md#optional-private-yt-upload-alerts)
-  for later owner changes. Keep notifications for uploads and ad confirmation
-  disabled unless separately assigned.
+Native enrollment uses `getMe` and `getChat` through the managed engine's
+normal HTTPS proxy and TLS. All six distinct routes must match the Private
+map. On a mismatch or network failure, check the label, identity, permissions,
+proxy and topic map. Never force a write or create topics.
+
+Run `venv/bin/python -m private_features.yt_muse status` again. Immediately
+after new enrollment expect `configured`, `startup` and `device` true,
+`routes` 6, and `details`, `confirm_ads` and `upload` false. Confirm the
+assigned device label and mode 0600 on the saved connection. Stop here for
+Startup-only enrollment. Preserve existing settings on ordinary updates.
+
+## Enable assigned alerts
+
+Use this procedure after enrollment or with an existing approved connection.
+Work as the app owner from the actual Private VM runtime root, in the same
+managed environment. Set `ops` to the absolute directory of the installed
+`ytfusion-operations` skill. Verify the [helper](../scripts/muse_telegram.py)
+is present in that copy. If missing, synchronize the assigned skill first.
+The native panel requires direct loopback for writes. Keep an existing
+Unix socket private and use the helper on the host. Do not add a listener,
+forge a local request or edit the connection or outbox directly.
+
+1. Read the saved settings without changing them.
+   ```sh
+   venv/bin/python -I "$ops/scripts/muse_telegram.py"
+   ```
+   Check the active owner and expected private destination with six routes.
+   Read `events` and `fields` for enabled event and visibility preferences.
+   Use the existing authenticated host session to inspect the full panel
+   settings if needed. Send `POST /api/hds/yt_upload/telegram` with JSON
+   `{"action":"get"}`, the matching `Origin` and `X-Requested-With: YtFusion`.
+   Keep the session, response and channel list private. Inspect
+   `settings.success` for **Upload selesai**. Top-level `success` on the
+   panel only confirms the request.
+2. Review scope and content before turning on **Notifikasi YT Upload**.
+   A new connection defaults to `scope=all`. For `selected`, verify the saved
+   IDs against the current native channel list after connecting those channels.
+   For `monetized`, unknown or unmonetized channels are excluded at delivery.
+   Preserve the assigned scope. If the owner wants a different selection,
+   resolve that change in the supported
+   [native settings](yt-upload.md#optional-private-yt-upload-alerts) before
+   enabling alerts. Never widen a failed selection.
+
+   The master switch also activates other saved choices. New defaults include
+   failures, post-upload issues, 30-minute reminders and monetization guidance.
+   Messages can include the manager email, title, channel, device and time.
+   Video links, thumbnails and ad confirmation start off. Review existing
+   choices, especially links to private or unlisted videos. If the request
+   covers only acceptance and other events would be unwanted, resolve the
+   settings first.
+3. For approved Upload alerts, preview changes before the first authorized
+   upload. The helper sets `enabled=true` and `success=true` and keeps Startup
+   unchanged.
+   ```sh
+   venv/bin/python -I "$ops/scripts/muse_telegram.py" --enable-upload
+   ```
+   For Startup alone use `--enable-startup` instead. For both, include both
+   flags. Preview reports the current switches and proposed `changes`.
+   A blocked command exits with code 2. Resolve the reported condition
+   before retrying. If already active, skip the
+   write. Otherwise repeat the approved preview command with `--apply`.
+   For example, to apply Upload alone and read it back, run
+   ```sh
+   venv/bin/python -I "$ops/scripts/muse_telegram.py" --enable-upload --apply
+   venv/bin/python -I "$ops/scripts/muse_telegram.py"
+   ```
+   Expect `upload=true`, `success=true`, the assigned `startup` value and
+   unchanged scope and unrelated choices. A write reports `applied=true`.
+   An unchanged repeat reports `applied=false` with an empty `changes` list.
+   The helper sends no message.
+   Do not use an off/on cycle for verification. Disabling Upload cancels
+   pending messages and reminders.
+4. If activation would start ad callbacks (`confirm_ads`) or expose full
+   Startup details (`startup_details`), the helper refuses that change.
+   Preserve the settings. One installation per bot may receive callbacks.
+   Full Startup shares hostname, OS and public IP. Review these separately
+   with the owner. Resolve a missing connection with native `yt_muse status`
+   first. Never repeat enrollment to clear a settings error.
+
+## Verify delivery separately
+
+- **Startup** can send on the launch that enrolled this VM. A CLI install or
+  later enablement waits for the next full launch. Check the local
+  `startup_notice` row for the same destination and launch. Its `confirmed`
+  time must have advanced to that launch or later, at whole-second precision.
+  A reserved launch can still carry the previous confirmation.
+- **Upload selesai** is queued as soon as YouTube returns the accepted
+  video ID and the uploader records it, before optional finishing work.
+  Public uploads go to **Published**, scheduled uploads to **Scheduled**,
+  and private or unlisted uploads to **System**. No second alert follows
+  when a schedule passes. Check publication, receipt and cleanup separately.
+  On the next authorized upload, verify the matching native outbox entry
+  (`kind=success`, `state=sent`) read-only for that destination, channel
+  and video. A queued alert or accepted video ID alone cannot confirm delivery.
+- Report missing delivery evidence as pending. Keep any diagnostic read
+  local and omit raw event data, tokens, IDs and addresses from reports.
+  Never resend a message, restart production, schedule work or upload a
+  video solely to verify setup.

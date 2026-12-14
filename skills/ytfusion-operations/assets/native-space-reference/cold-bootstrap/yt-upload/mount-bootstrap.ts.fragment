@@ -1,10 +1,7 @@
 // FRAGMENT — client/src/native/mount.ts (bootstrap sections only)
 // Fase 4 cold-bootstrap patch (3-bug fix), YT Upload Space adapter.
-// The mount is UNCHANGED by this patch: it already keeps the local
-// Starting/Ready/Blocked behavior, surfaces blocked reasons, retries
-// a READ exactly once on ready, and never replays a mutation. These
-// excerpts are included so the polling contract that consumes
-// getbootstrapstate is reviewable alongside the server changes.
+// Merge with the current base bridge's coalescing and safe-read checks.
+// Preserve the base error handler after the shared retry branch.
 
 // ---- Fase 4 bootstrap status + polling ------------------------------
 //
@@ -157,8 +154,8 @@ function pollBootstrapState(): Promise<BootstrapOutcome> {
           // the bootstrap state until ready / blocked / timeout.
           const outcome = await pollBootstrapState();
           if (outcome === "ready" && isRead) {
-            // Retry the original READ exactly once; whatever it
-            // answers now is final for this call.
+            // An SDK exception during this one replay is also final.
+            throwRetries = RETRY_DELAYS_MS.length;
             const retryRes = await api.nativeYtUploadCall({ operation, args });
             const retryResult: NativeCallResult = {
               status: retryRes.status,

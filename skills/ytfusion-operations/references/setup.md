@@ -140,10 +140,11 @@ or silently substitute a different hosting scheme.
 ## Muse VM foundation
 
 1. **Register the skills.** Use the host's custom-skill registration for the
-   assigned account. Adel reported `~/workspace/custom-skills/` on its VM:
-   confirm the active host directory before copying each complete skill folder.
-   Compare installed files to the checked-out skill revision, then find and
-   open the installed operations skill through host discovery. If only the
+   assigned account. Confirm the active directory on this VM. Install the
+   complete assigned folders, including helpers and the native kit. Compare
+   them to the checked-out revision. For a full setup, find and open
+   `ytfusion-operations`, `ytfusion-upload-workspace` and
+   `ytfusion-channel-analytics` through host discovery. If only the
    checkout is readable, record discovery as pending and diagnose registration.
 2. **Prepare the runtime.** Record the source revision and persistent private
    runtime and state paths. Inspect the current checkout's installer for its
@@ -165,9 +166,13 @@ or silently substitute a different hosting scheme.
    [first native login](muse-onboarding.md#first-native-login-on-a-fresh-private-muse-vm)
    for the isolated runtime. Verify socket ping, anonymous status 401,
    authenticated status 200, and an authenticated read through the Space bridge.
-   After saving the native device name, check
-   [Private Telegram Startup](muse-telegram.md). A preassigned host secret
-   works on launch without an agent. Leave unassigned alerts off.
+   After saving the native device name, follow
+   [Private Telegram](muse-telegram.md) when assigned. Check the saved
+   destination first. New enrollment enables compact Startup only.
+   For assigned Upload alerts, verify the saved scope after channel setup
+   and [preview the switches](muse-telegram.md#enable-assigned-alerts)
+   before applying them. Keep these controls on the VM. Skip unassigned
+   notification work without blocking other setup.
 4. **Verify recovery separately.** Install the kit's gated cold-bootstrap
    overlay including `host/bootstrap-native.sh`. Use the contract's idle
    restart procedure and verify exactly one healthy engine and supervisor.

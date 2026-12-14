@@ -1,6 +1,6 @@
 # Update and maintain an existing installation
 
-Use this reference for local-device/VPS updates and GitHub access repair. Reuse
+Use this reference for device, VPS and Muse updates and GitHub access repair. Reuse
 the installed app, its edition and dependency profile. For a new installation,
 start with [setup](setup.md); for DNS/HTTPS and Google clients use the sibling
 [domain/VPS skill](../../ytfusion-domain-vps/SKILL.md).
@@ -10,6 +10,29 @@ If assigned to change source/skills, follow the
 compare relevant workflow changes with its executor/artifact after syncing
 source and installed skills/discovery; fetching repositories alone does not
 apply those changes. Preserve the existing assignment and account connections.
+
+## Update an existing Muse
+
+1. Match the account, persistent VM, saved device name, execution mode and
+   existing Space identity. Work on the assigned VM through its supported
+   private agent. Do not assume the Mac or a VPS shares its runtime. If the
+   host has disconnected this account, report the host's recovery step and
+   continue on other assigned instances.
+2. Check native activity, future jobs and local changes before updating.
+   Follow the installed Git channel and dependency profile. For a managed
+   native VM, use the existing [supervisor and recovery contract](native-space.md).
+   The standard VPS systemd steps below apply only to actual VPS services.
+3. Sync assigned skill folders including scripts and metadata. Preserve host
+   policy. Compare the installed files with the fetched revision and reopen
+   the skills through discovery. For changes to the YT Upload template,
+   scripts, styles or mount, update the existing Space from the matching
+   [Upload kit](../assets/native-space-reference/yt-upload/README.md).
+   Verify its manifest, a native read and the viewer. Guide-only changes
+   require neither an engine restart nor rebuilding unrelated Spaces.
+4. Keep Telegram choices on ordinary updates. If activation is also assigned,
+   [check the saved connection and preview the requested switches](muse-telegram.md#enable-assigned-alerts).
+   Report startup and upload delivery evidence separately. Preserve queues,
+   OAuth and pairing. Do not trigger a test upload, restart or message for proof.
 
 ## Find the target
 

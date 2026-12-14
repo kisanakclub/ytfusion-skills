@@ -24,7 +24,7 @@ installation path. Instance specifics are replaced by placeholders
 |---|---|
 | `yt-upload/` | Part A — the YT Upload Space's extraction script + manifest format, fixed UDS connector (JSON surface + binary thumbnail path), action wrappers, and mount adapter. See `yt-upload/README.md`. |
 | `channel-analytics/` | Part B — the Channel Analytics Space's extraction script + manifest format, fixed UDS connector (`nativeChannelStats`: statistics/insights/content/activity/publishing surface, start-and-poll refresh) plus the fixed `googleEgressProbe` capability-probe contract, action wrappers, and mount adapter (+ engine-starting retry). See `channel-analytics/README.md`. |
-| `host/` | The engine lifecycle references (apply the required cold-start overlay): `ensure-native.sh` (flock-guarded, idempotent service-on-request launcher the connectors call on a connection-level failure), `supervise-native.sh` (within-boot supervisor), `systemd-unit-template.md` (the standard unit shape, with the evidence note for hosts where it does not apply). |
+| `host/` | One within-boot supervisor, shared claim helper and guarded bootstrap script. The legacy `ensure-native.sh` only checks health. |
 | `STATUS.md` | Verified scope, lifecycle constraints and untested first-run boundaries. |
 | `cold-bootstrap/` | Required claim/dispatch/status overlay and UI fragments for both Spaces. |
 | `DEPENDENCIES.md` | Observed SDK/toolchain versions and external build inputs. |
@@ -78,7 +78,7 @@ Normal TERM is forwarded by the supervisor; verify its child/socket are down
 before replacement. No delete-lock or second-engine workaround is allowed.
 
 The Upload template extractor deliberately rejects template drift because it
-contains reviewed offsets. Update it when that template changes. Run extraction
+contains reviewed offsets. Maintainers must review changes before updating its pin. Run extraction
 into a new temporary output directory and use it only after exit 0 and matching
 manifest hashes. Failed or partial output must never replace a deployed bundle.
 The assets are verified against the assigned source, not a second skill CSS copy.
@@ -91,7 +91,7 @@ The assets are verified against the assigned source, not a second skill CSS copy
    `<LAUNCHER_PATH>` refers only to the read-only compatibility health hook;
    cold startup comes from the fixed agent task. Neither Space logs in or
    creates a session.
-2. **Extract.** Run the part's `extraction/extract_native.py`
+2. **Extract.** Follow the [Upload asset checks](yt-upload/README.md#extract-and-verify-the-upload-assets). Run the part's `extraction/extract_native.py`
    against the YtFusion repo at the pinned `<GIT_REV>` to generate
    the native bundle + `manifest.json` + `assets.ts`. Never
    hand-carry native assets from another project.
@@ -122,7 +122,7 @@ The assets are verified against the assigned source, not a second skill CSS copy
 The source extractors verify the committed source before writing output. The
 Upload extractor additionally checks its reviewed template hash because its
 current offsets are template-specific. The supervisor reference refuses a
-second healthy engine and serializes startup with the Space launcher. These
+second healthy engine and serializes startup with the shared recovery path. These
 packaging guards were added after export; the live instance remains separately
 verified. Do not redeploy or restart it merely to synchronize reference files.
 

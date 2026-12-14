@@ -175,22 +175,11 @@ function describeActionError(err: unknown): string {
 // failed, Sync "View unavailable", monitoring disconnected,
 // "Couldn't load workspace") without retrying. The bridge therefore:
 //
-//   - retries READ operations (native GETs) a bounded number of
-//     times with backoff when the ACTION CALL ITSELF throws (the
-//     native request never ran, so a retry cannot duplicate work);
-//     a native HTTP error is a normal { status, body } result and is
-//     never retried. Mutations are never auto-retried.
-//   - Fase 4 service-on-request: when the connector answers a call
-//     with its 503 engine_starting body (the native engine was down;
-//     the connector already ran the host launcher once and retried
-//     once), READ operations retry up to 5 more times with ~10 s
-//     gaps. The native caller is still awaiting this bridge call, so
-//     the native loading state stays on screen throughout; the loop
-//     stops on any real native response, and after the budget the
-//     last 503 is handed to the native code as-is. Writes are never
-//     retried here — their 503 goes straight back so the native UI
-//     shows its own error and the user clicks again. No timers exist
-//     outside this bounded loop; nothing polls while idle.
+//   - retries safe reads only on an SDK exception. The outcome of a
+//     dispatched write or explicit refresh can be unknown.
+//   - requires the cold-bootstrap/yt-upload overlay before deployment.
+//     Replace the legacy engine-starting loop below with that overlay's
+//     shared poller and single replay of a safe read after Ready.
 //   - coalesces identical in-flight read calls (the native modules
 //     poll several of the same endpoints concurrently at boot).
 //   - surfaces the concrete connector error in a small adapter-owned
@@ -332,8 +321,12 @@ const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const bridge: Bridge = async (operation, args) => {
-  const isRead = READ_OPERATIONS.has(operation);
-  const key = isRead ? `${operation}:${JSON.stringify(args ?? {})}` : null;
+  // Refresh GETs can start collection. Concurrent callers share one request,
+  // but neither an SDK exception nor a cold recovery may repeat it.
+  const coalesce = READ_OPERATIONS.has(operation);
+  const isRead = coalesce && operation !== "drive_inbox_refresh" &&
+    !(operation === "schedule_reference_get" && args?.refresh === true);
+  const key = coalesce ? `${operation}:${JSON.stringify(args ?? {})}` : null;
   if (key) {
     const existing = inflightReads.get(key);
     if (existing) return existing;

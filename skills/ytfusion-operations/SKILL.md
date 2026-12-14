@@ -1,6 +1,6 @@
 ---
 name: ytfusion-operations
-description: Set up or maintain YtFusion on a local device, VPS or Muse; configure GitHub update access and Google connections, and operate assigned final-video uploads, Regular Studio or Live. Use for installation, updates, first-run onboarding, existing queues, upload finishing and authorized recurring work. Reuse the instance assignment instead of repeating setup.
+description: Set up or maintain YtFusion on a local device, VPS or Muse. Configure GitHub access, Google connections and assigned Private Telegram alerts. Operate assigned uploads, Regular Studio or Live. Use for onboarding, updates, existing queues, upload finishing and authorized recurring work. Reuse the instance assignment.
 ---
 
 # YtFusion Operations
@@ -46,7 +46,7 @@ existing guides; they do not authorize editing or publishing either repository.
    Read its `AGENTS.md` and inspect the relevant native connection, channel, queue,
    and worker status. Do not start a second installation or worker to find status.
 2. For a new host or installation request, read [setup](references/setup.md).
-   For updating an existing local device/VPS, repairing GitHub access, or
+   For updating an existing device, VPS or Muse, repairing GitHub access, or
    restarting a service, read [maintenance](references/maintenance.md).
    The app repository is
    `https://github.com/kisanakclub/Yt_FusionX`; this skill repository does not
@@ -60,7 +60,8 @@ existing guides; they do not authorize editing or publishing either repository.
    | Update Mac/Ubuntu/Debian, repair GitHub access, or restart safely | [Maintenance](references/maintenance.md) | Installed platform updater and service |
    | New Muse instance or incomplete setup | [Muse onboarding](references/muse-onboarding.md) | Host skills, accounts and chosen executor |
    | Muse native service, private bridge, Space controls and recovery | [Native behind Space](references/native-space.md) | Existing native engine and maintained host adapter |
-   | New Private Muse with owner-assigned Telegram Startup | [Telegram for Muse](references/muse-telegram.md) | Native first launch or encrypted device pairing |
+   | Private Muse Telegram setup or owner-requested Startup and Upload alerts | [Telegram for Muse](references/muse-telegram.md) | Check the saved destination first, then preview assigned switches on the VM |
+   | Private Mac/VPS Telegram setup, transfer or alerts | [Private notifications](references/yt-upload.md#optional-private-yt-upload-alerts) | YT Upload → Telegram on direct localhost |
    | Muse Drive Inbox, persistent visual queue and upload History | [Upload Workspace](../ytfusion-upload-workspace/SKILL.md) | Private Space actions and the native engine |
    | Own GCP project, APIs, public branding pages, publishing, or clients | [Google project](references/google-project.md) | Google Cloud / site hosting / native client import |
    | Download a client or move a saved Google connection | [Connections](references/connections.md) | `/connections` |
