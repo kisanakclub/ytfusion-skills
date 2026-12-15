@@ -74,6 +74,13 @@ file/version/hash, and thumbnail identity. Do not silently substitute an image o
 another channel when a declared resource is missing. Have the agent resolve and
 save this; do not make the user complete a technical checklist for every video.
 
+For native HDS projects, reopen the thumbnail gallery to see newly processed
+images. A **Post** badge marks an additional variant. Review its headline and
+save the selected candidate ID with the job. Generating a variant leaves the
+existing selection intact, including **None**. Drive packages still use their
+own thumbnail file. A Space without HDS gallery access must preserve that
+boundary.
+
 ## Original, Extend and measured duration
 
 Keep the saved duration choice with the admitted job and receipt. Original uses
