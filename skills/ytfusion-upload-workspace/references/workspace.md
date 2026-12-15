@@ -46,6 +46,8 @@ Inbox picker and Review & queue source, not just a pilot screenshot.
   selects source packages for that queue. Channel/mode are inherited rather than
   reselected for each video. Reuse an existing channel/mode queue by default.
   Retain explicit private/unlisted queues without silently converting them.
+  An explicit visibility change while editing a Drive draft moves it to a
+  separate queue for that mode. Review its timing there before admission.
 - **Review queue** shows the batch timing and a per-video preview. Resolve the
   recorded package, assignment and workflow defaults once. Use **Edit metadata**
   only for overrides or genuinely missing choices; do not force the user through
@@ -312,6 +314,14 @@ Save the complete reviewed snapshot with an expected revision; do not reconstruc
 different settings from package defaults after handoff. Legacy minimal drafts
 remain unreviewed, with their identity/state/history unchanged until saved.
 Changing reviewed settings invalidates the old validation without erasing it.
+
+Keep explicit thumbnail removal and replacement choices when refreshing a
+Drive draft. Use the current package revision for thumbnail previews. If an
+edit conflicts with a newer package, refresh the Inbox and select the video
+again. Preserve the exact publication time on thumbnail-only saves. The
+standard Muse connector reads Drive thumbnails but has no Finder or multipart
+upload operation. For a local file replacement, use the native YT Upload app
+and verify the updated package before reviewing it in the Space.
 
 Validate modes/dates and channel readiness at the server boundary. A scheduled
 review requires a valid future publication timestamp with an explicit timezone;

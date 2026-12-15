@@ -81,6 +81,19 @@ existing selection intact, including **None**. Drive packages still use their
 own thumbnail file. A Space without HDS gallery access must preserve that
 boundary.
 
+On Mac, YT Upload copies the file chosen in Finder into the active HDS collection.
+Wait for the saved selection before submitting. Removing an image keeps that
+video without a custom thumbnail until another choice succeeds. A replacement
+file applies to that video. Choosing a candidate inline also updates the project
+default for rows that follow it. In the full editor, use **Save** to commit it.
+
+For Local → Drive, **Update Metadata** includes the thumbnail. Use **Select**
+to restrict it to the intended videos. Outside selection mode it applies to all
+eligible rows. Check the transfer result before retrying. A queued transfer
+keeps its submitted image while waiting or running. If another device changed
+the package, refresh Drive Inbox and select the current package again before
+reviewing the draft. A thumbnail-only edit preserves the publication time.
+
 ## Original, Extend and measured duration
 
 Keep the saved duration choice with the admitted job and receipt. Original uses
