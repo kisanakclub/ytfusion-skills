@@ -229,13 +229,20 @@ frontend; it contains no native business logic.
   is recorded on every write, persisted to the Space's durable
   preferences through its actions, and restored once on mount
   through the native tab controller itself. No `popstate` is
-  fabricated. (Other native `localStorage` uses are already
-  try/catch-guarded in the native sources and simply no-op.)
+  fabricated. The Space skips the native base page. Its prelude must expose
+  `hdsCollectionKey` before the queue scripts run, including when storage is
+  unavailable. Keep an existing host key function. The fallback uses the
+  isolated Upload viewer's own namespace. It grants no HDS access or durable
+  storage. A failed draft save must remain visible.
 - **Mount sequence.** Base theme variables → native CSS in template
-  cascade order → `rootPath = ""` prelude → skeleton → inline-handler
+  cascade order → `rootPath = ""` and `hdsCollectionKey` prelude → skeleton → inline-handler
   probe → native scripts in template load order → scope-probe
   script → a single re-fired `DOMContentLoaded` so the native boot
   sequence runs exactly as on the native page.
+  On upgrades, check the installed prelude even if every extracted hash
+  matches. Verify the server role, Drive Inbox, Upload Queues and History
+  in the active viewer. A successful settings request alone cannot prove
+  the workspace opened.
 
 ## Host prerequisites
 

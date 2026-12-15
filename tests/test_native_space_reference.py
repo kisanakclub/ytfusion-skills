@@ -15,6 +15,27 @@ KIT = Path(__file__).resolve().parents[1] / "skills/ytfusion-operations/assets/n
 
 
 class NativeSpaceReferenceTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "requires Node to execute the browser prelude")
+    def test_upload_prelude_supplies_queue_keys_before_storage_access(self):
+        mount = (KIT / "yt-upload/mount/mount.ts").read_text()
+        prelude = re.search(r"prelude\.textContent = `(.*?)`;", mount, re.S).group(1)
+        subprocess.run(["node", "-e", """
+            const vm = require("node:vm"), assert = require("node:assert/strict");
+            const host = key => "existing:" + key;
+            for (const binding of [undefined, host]) {
+                const ctx = vm.createContext({hdsCollectionKey: binding});
+                ctx.window = ctx;
+                const run = source => vm.runInContext(source, ctx);
+                run(process.argv[1]);
+                assert.equal(run("rootPath"), "");
+                const draft = run("hdsCollectionKey('yuPendingQueue:v3:vps')");
+                assert.equal(draft, run("hdsCollectionKey('yuPendingQueue:v3:vps')"));
+                assert.notEqual(draft, run("hdsCollectionKey('yuQueueExpanded:v1')"));
+                assert.notEqual(draft, "yuPendingQueue:v3:vps");
+                if (binding) assert.equal(ctx.hdsCollectionKey, host);
+            }
+        """, prelude], check=True)
+
     def test_upload_extractor_accepts_the_reviewed_workspace_template(self):
         reference = KIT.parents[2] / "ytfusion-upload-workspace/references/ui/source.json"
         reviewed = json.loads(reference.read_text())["source_sha256"]["src/templates/yt_upload.html"]

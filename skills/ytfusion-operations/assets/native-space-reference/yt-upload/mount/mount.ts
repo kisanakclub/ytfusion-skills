@@ -2642,10 +2642,16 @@ export function mountNativeWorkspace(root: HTMLElement) {
     document.head.appendChild(style);
   }
 
-  // base.html defines rootPath for the inline script; the native app
-  // is root-mounted on the VM, so the value is "".
+  // The Space omits base.html and its hds_collection_context.js. Queue
+  // revision checks need a key even before trying to read localStorage.
+  // Preserve an existing host binding. No HDS path or credentials are needed.
   const prelude = document.createElement("script");
-  prelude.textContent = 'const rootPath = "";';
+  prelude.textContent = `
+    const rootPath = "";
+    if (typeof hdsCollectionKey !== "function") {
+      window.hdsCollectionKey = key => "muse:yt-upload:" + key;
+    }
+  `;
   document.body.appendChild(prelude);
 
   root.innerHTML = NATIVE_ASSETS["skeleton.html"] ?? "";
