@@ -193,7 +193,10 @@ frontend; it contains no native business logic.
   sets, and a `MutationObserver` for parser/innerHTML-inserted
   images — validated against the native asset forms, fetched
   through the typed thumbnail action, and swapped to blob
-  objectURLs. A placeholder is set synchronously so the browser
+  objectURLs. In the read-only viewer, the connector supplies a
+  preview JPEG only. The native fallback displays **Preview only**
+  and disables **Download**. The viewer waits for real bytes before
+  firing its load handler. For list images a placeholder is set so the browser
   never fires the native `onerror` for the unroutable origin URL;
   on a native error the adapter reproduces the native fallback
   exactly (parent gets `.preview-missing`, the img is removed).

@@ -10,7 +10,9 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlparse
 
 from jinja2 import Environment, FileSystemLoader
@@ -19,7 +21,9 @@ from playwright.async_api import async_playwright
 NOW = datetime(2026, 11, 27, 5, tzinfo=timezone.utc)
 SOURCE_FILES = (
     'src/templates/base.html', 'src/templates/yt_upload.html',
+    'src/static/css/hds_gallery_controls.css', 'src/static/js/hds_gallery_controls.js',
     'src/static/js/hds_time.js', 'src/static/js/yt_drive_inbox.js',
+    'src/static/js/yt_video_editor.js', 'src/static/js/yt_queue_metadata.js',
     'src/static/js/yt_drive_jobs.js', 'src/static/js/yt_channel_queue.js',
     'src/static/js/yt_drive_package_delete.js', 'src/static/js/yt_publication.js',
     'src/static/js/yt_queue_schedule.js', 'src/static/js/yt_upload_clock.js',
@@ -46,13 +50,17 @@ def fixtures():
                         original_duration_seconds=720 + index * 85,
                         youtube=dict(title=title, description='Fictional reference video.', tags=['design'],
                                      category='22', privacy='private'))
+        if index % 2 == 0:
+            manifest.update(thumbnailFile='thumbnail.png', uploadMetadataRevision='example-v2')
         if index == 4:
             manifest['extended_duration'] = dict(minutes=120, musicCount=3)
         row = dict(manifest=manifest, manifestPath=f'Studio/Metadata/{index}.json',
                    driveCreatedAt=(NOW - timedelta(hours=index)).isoformat(),
                    root='Synthetic Drive', matchCount=1,
                    video=dict(id=f'synthetic-file-{index}', name=f'{title}.mp4',
-                              size=(index + 2) * 320000000), thumbnail=dict(id=f'thumb-{index}'))
+                              size=(index + 2) * 320000000))
+        if manifest.get('thumbnailFile'):
+            row['thumbnail'] = dict(id=f'thumb-{index}')
         if index == 2:
             row['uploadHistory'] = dict(videoId='synthetic-upload', channel='Aurora Studio',
                                         url='https://www.youtube.com/watch?v=synthetic-upload')
@@ -72,6 +80,11 @@ def fixtures():
                        _drive_source=dict(root='Synthetic Drive', manifestPath=rows[index]['manifestPath'],
                                           videoPath=f'Studio/Videos/{index}.mp4'),
                        collectionName='Studio Collection', collectionId='synthetic-collection')
+        if rows[index]['manifest'].get('thumbnailFile'):
+            payload.update(thumbnail_mode='source', _drive_metadata_revision='example-v2',
+                           thumbnail_path=f'drive-thumbnail://synthetic-package-{index}/thumbnail.png')
+        else:
+            payload.update(thumbnail_mode='none', thumbnail_path='')
         jobs.append(dict(id=f'synthetic-job-{index}', queue_id=queues[0]['id'], channel='aurora', state='queued',
                          position=index, created=NOW.timestamp(), updated=NOW.timestamp(),
                          run_at=NOW.timestamp() + (index + 2) * 86400, estimate_minutes=25,
@@ -82,7 +95,8 @@ def fixtures():
                         projectId=f'synthetic-project-{index}', projectName=f'project-{index}',
                         projectRef=dict(projectType='batch', batchKey='Quiet Spaces', projectKey=f'project-{index}'),
                         youtube=dict(rows[0]['manifest']['youtube'], title=title))
-        rows.append(dict(rows[0], manifest=manifest, manifestPath=f'Studio/Metadata/{index}.json',
+        rows.append(dict(rows[0], manifest=manifest, thumbnail=dict(id=f'thumb-{index}'),
+                         manifestPath=f'Studio/Metadata/{index}.json',
                          driveCreatedAt=(NOW - timedelta(hours=index)).isoformat(),
                          video=dict(id=f'synthetic-file-{index}', name=f'{title}.mp4', size=320000000)))
     return rows, dict(jobs=jobs, queues=queues, paused=[], reservations=[])
@@ -144,6 +158,8 @@ async def capture(args):
                     await request.fulfill(status=404, body='')
             elif path.endswith('/drive_thumbnail'):
                 svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#213f43"/><path d="M20 72V37L80 9l60 28v35H20m20 0V44h80v28" fill="#a1b5a1"/><rect x="65" y="42" width="30" height="30" fill="#526d65"/></svg>'
+                if parse_qs(parsed.query).get('full') == ['true']:
+                    svg = svg.replace('width="160" height="90"', 'viewBox="0 0 160 90" width="1280" height="720"', 1)
                 await request.fulfill(content_type='image/svg+xml', body=svg)
             else:
                 data = dict(success=True)
@@ -215,6 +231,26 @@ async def capture(args):
         assert not await page.locator('#yuDriveMsg').inner_text()
         area = page.locator('.yu-page')
         await area.screenshot(path=str(output / 'drive-inbox-desktop.png'))
+        # Inbox previews are on demand. The same read-only viewer opens for a
+        # queued server job. It must not toggle selection or expose editor actions.
+        first = page.locator('#yuDriveRows .yu-library-row').first
+        assert not await page.locator('#yuDriveRows .yu-library-row').nth(1).locator('.yu-inbox-preview').count()
+
+        async def preview(trigger, viewport):
+            # The default center hit must stay clear of the edit/remove actions.
+            await trigger.click(timeout=5000)
+            await page.wait_for_function("!document.getElementById('yuThumbViewerDownload').disabled", timeout=5000)
+            image_url = await page.locator('#yuThumbPreviewImage').get_attribute('src')
+            assert parse_qs(urlparse(image_url).query) == dict(
+                manifestPath=[rows[0]['manifestPath']], v=['example-v2'], full=['true'])
+            for suffix in ('Select', 'Default', 'Thumbs', 'Filters'):
+                assert await page.locator('#yuThumbViewer' + suffix).is_hidden()
+            await page.locator('#yuThumbPreviewOverlay').screenshot(path=str(output / f'thumbnail-preview-{viewport}.png'))
+            await page.keyboard.press('Escape')
+            await page.locator('#yuThumbPreviewOverlay').wait_for(state='hidden')
+
+        await preview(first.locator('.yu-inbox-preview'), 'desktop')
+        assert not await page.locator('#yuDriveRows .yu-drive-select:checked').count()
         await page.locator('.yu-drive-select[data-selectable="true"]').first.check()
         await page.locator('#yuDeleteSelectedPackages').click()
         await page.wait_for_function("document.getElementById('yuPackageDeleteConfirm').textContent === 'Move 1 to Trash'")
@@ -243,6 +279,7 @@ async def capture(args):
         await area.screenshot(path=str(output / 'upload-queue-desktop.png'))
         await page.set_viewport_size(dict(width=430, height=1100))
         await page.locator('.yu-workspace').screenshot(path=str(output / 'upload-queue-mobile.png'))
+        await preview(page.locator('.yu-channel-thumb-frame[role=button]').first, 'mobile')
         await page.set_viewport_size(dict(width=1440, height=1100))
         await page.evaluate("yuOpenQueueSchedule('synthetic-private')")
         await page.locator('#yuQueueScheduleDialog').wait_for(state='visible')
@@ -262,6 +299,9 @@ async def capture(args):
             video_path='drive://synthetic-file-4', video_name=rows[4]['video']['name'],
             original_duration_seconds=1060, extended_duration=dict(minutes=120, musicCount=3),
             _drive_job_id='synthetic-package-4',
+            thumbnail_path='drive-thumbnail://synthetic-package-4/thumbnail.png',
+            _drive_thumbnail_path='drive-thumbnail://synthetic-package-4/thumbnail.png',
+            _drive_metadata_revision='example-v2',
             _drive_source=dict(root='Synthetic Drive', manifestPath=rows[4]['manifestPath'],
                                videoPath='Studio/Videos/4.mp4'),
             _filename_match_checked=True, _filename_match_version=2,
@@ -321,11 +361,12 @@ async def capture(args):
     manifest = dict(source_repository='https://github.com/kisanakclub/Yt_FusionX',
                     source_commit=subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip(),
                     source_has_local_changes=bool(subprocess.check_output(
-                        ['git', '-C', str(source), 'diff', 'HEAD', '--name-only', '--', *SOURCE_FILES], text=True).strip()),
+                        ['git', '-C', str(source), 'status', '--porcelain', '--', *SOURCE_FILES], text=True).strip()),
                     synthetic_data=True,
                     scenarios=dict(
                         completed='Two completed upload jobs, one future schedule and one elapsed schedule with its saved time.',
                         accepted='Two accepted private queued jobs with recorded upload starts.',
+                        thumbnail_preview='Inbox and server queue with and without a declared thumbnail. The read-only viewer opens a synthetic revisioned image.',
                         prepared='One scheduled draft with source Extended settings; Prepared badge, no worker destination.',
                         package_deletion='Fictional confirmation and simulated progress lifecycle; all requests intercepted, no real deletion.',
                         limitations='Offline UI fixtures only; no upload, scheduler or executor proof.'),
@@ -336,9 +377,32 @@ async def capture(args):
                           page_errors=errors, write_requests=writes)))
 
 
+def thumbnail_preview(source, output):
+    """Save only the review images. Keep the approved extraction manifest intact."""
+    manifest = json.loads((source / 'source.json').read_text())
+    manifest['review_status'] = 'Preview for review only. Check source revision and the native Space kit before promotion.'
+    manifest['images'] = [f'{scope}-{screen}.png' for scope in ('drive-inbox', 'upload-queue', 'thumbnail-preview')
+                          for screen in ('desktop', 'mobile')]
+    manifest['scenarios'] = {key: manifest['scenarios'][key] for key in ('accepted', 'thumbnail_preview', 'limitations')}
+    output.mkdir(parents=True, exist_ok=True)
+    for name in manifest['images']:
+        shutil.copyfile(source / name, output / name)
+    (output / 'source.json').write_text(json.dumps(manifest, indent=2) + '\n')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--browser', type=Path)
     parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'references/ui')
-    asyncio.run(capture(parser.parse_args()))
+    parser.add_argument('--thumbnail-preview', action='store_true',
+                        help='Keep only Inbox, Queue and thumbnail previews under the preview/ subfolder.')
+    args = parser.parse_args()
+    if args.thumbnail_preview:
+        preview_dir = args.output / 'preview'
+        with TemporaryDirectory() as temporary:
+            args.output = Path(temporary)
+            asyncio.run(capture(args))
+            thumbnail_preview(args.output, preview_dir)
+    else:
+        asyncio.run(capture(args))

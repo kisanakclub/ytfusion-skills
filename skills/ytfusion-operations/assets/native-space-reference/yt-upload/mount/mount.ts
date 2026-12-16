@@ -625,7 +625,7 @@ function parseThumbParams(rawUrl: string): ThumbParams | null {
   if (url.pathname !== THUMB_PATH) return null;
   const jobId = url.searchParams.get("jobId") ?? undefined;
   const manifestPath = url.searchParams.get("manifestPath") ?? undefined;
-  const v = url.searchParams.get("v") ?? undefined;
+  const v = url.searchParams.get("v") || undefined;
   if (jobId !== undefined) {
     if (!/^[0-9a-f]{12}$/.test(jobId)) return null;
     return { jobId, v };
@@ -762,6 +762,23 @@ function installThumbnailAdapter() {
           typeof value === "string" ? parseThumbParams(value) : null;
         if (!params) {
           originalSet.call(this, value);
+          return;
+        }
+        // The viewer owns a new image element per selection. Its onload enables
+        // Download for original bytes, so never load a placeholder or treat the
+        // connector's bounded JPEG as the original. Let native onerror retry
+        // with the preview URL and show the actual result.
+        if (this.id === "yuThumbPreviewImage") {
+          const failed = () => {
+            if (this.isConnected) this.dispatchEvent(new Event("error"));
+          };
+          if (parseRouteUrl(value)?.searchParams.get("full") === "true") {
+            queueMicrotask(failed);
+          } else {
+            void loadThumbObjectUrl(params).then((url) => {
+              if (this.isConnected) originalSet.call(this, url);
+            }, failed);
+          }
           return;
         }
         originalSet.call(this, THUMB_PLACEHOLDER);
@@ -2519,6 +2536,7 @@ const BASE_THEME_CSS = `
 `;
 
 const CSS_ORDER = [
+  "css/hds_gallery_controls.css",
   "css/template-inline.css",
   "css/drive-help.css",
   "css/yt_drive_workspace.css",
@@ -2533,6 +2551,7 @@ const CSS_ORDER = [
 // Template load order (yt_upload.html): head script, content-block
 // scripts, then the block-scripts tags in document order.
 const JS_ORDER = [
+  "js/hds_gallery_controls.js",
   "js/hds_time.js",
   "js/drive-help.js",
   "inline.js",

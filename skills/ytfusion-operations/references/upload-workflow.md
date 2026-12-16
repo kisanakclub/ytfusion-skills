@@ -74,18 +74,33 @@ file/version/hash, and thumbnail identity. Do not silently substitute an image o
 another channel when a declared resource is missing. Have the agent resolve and
 save this; do not make the user complete a technical checklist for every video.
 
-For native HDS projects, reopen the thumbnail gallery to see newly processed
-images. A **Post** badge marks an additional variant. Review its headline and
-save the selected candidate ID with the job. Generating a variant leaves the
-existing selection intact, including **None**. Drive packages still use their
-own thumbnail file. A Space without HDS gallery access must preserve that
-boundary.
+For native HDS projects, reopen the row gallery or editor to see newly
+processed images. A single viewer covers that video's available candidates,
+**Processed** variants, content assets and selected file. Use **All** to see
+all sources together. Review the headline and save the selected image
+identity with the job. Previewing or generating a variant leaves the existing
+choice intact, including **None**. Imported Drive packages keep their own
+thumbnail file. A Space without HDS gallery access must preserve that boundary.
+
+On current builds, click a tile to preview it. The check button or **Use for
+this video** changes only that video. In the full editor, **Use in editor**
+stages the selection until **Save**. **Set as project default** in the row
+viewer explicitly changes the HDS default, the target video and other eligible
+drafts following that default. Use it only when that wider change is intended.
+On older builds without this separate action, use the editor for single-video
+edits because inline candidates may also change the project default.
+
+For Drive thumbnails, native full preview and **Download** request the
+original from the package manifest and its current revision. A legacy job
+without a manifest or a failed original lookup may only show a small preview.
+Download stays unavailable in that state. The Space thumbnail connector
+currently supplies previews only. Use the native dashboard for originals.
+An image preview alone does not verify delivery to YouTube.
 
 On Mac, YT Upload copies the file chosen in Finder into the active HDS collection.
 Wait for the saved selection before submitting. Removing an image keeps that
 video without a custom thumbnail until another choice succeeds. A replacement
-file applies to that video. Choosing a candidate inline also updates the project
-default for rows that follow it. In the full editor, use **Save** to commit it.
+file applies to that video.
 
 For Local → Drive, **Update Metadata** includes the thumbnail. Use **Select**
 to restrict it to the intended videos. Outside selection mode it applies to all

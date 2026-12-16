@@ -30,10 +30,10 @@ except subprocess.CalledProcessError as error:
 if actual_rev.lower() != REV.lower() or changed:
     raise SystemExit("Native UI source differs from YTFUSION_REV; preserve local changes and choose a verified committed source before extracting.")
 
-# Offsets below are valid for this reviewed template only. Static modules may
+# The extraction anchors apply to this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-_expected_template_sha256 = "ed67d621cd2aa43903ed0bde86255d310b153d835e363843838d5ca3491ceff3"
+_expected_template_sha256 = "427eebfccc157ddf490cfb55cde36ccff74bf29243cd070577cc529dc97db1a2"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
@@ -64,7 +64,7 @@ def copy_file(rel_src: str, rel_out: str):
     return data
 
 JS = [
-    "hds_time.js",  # loaded by yt_upload.html head (line 6)
+    "hds_gallery_controls.js", "hds_time.js",
     "yt_title_tools.js", "yt_video_duration.js", "yt_thumbnail_hover.js",
     "yt_completed_groups.js", "yt_publication.js", "yt_upload_progress.js", "yt_drive_migration.js",
     "upload_sync_tooltip.js", "yt_drive_jobs.js", "yt_video_editor.js",
@@ -79,6 +79,7 @@ for name in JS:
     copy_file(f"src/static/js/{name}", f"js/{name}")
 
 CSS = [
+    "hds_gallery_controls.css",
     "yt_drive_workspace.css", "yt_channel_queue.css", "yt_queue_schedule.css",
     "yt_drive_inbox.css", "yt_project_activity.css",
     "hds_collection_location.css", "hds_storage_guide.css",
@@ -100,14 +101,14 @@ def jinja(where, original, replacement, handling):
     manifest["jinja"].append({"where": where, "original": original,
                                "replacement": replacement, "handling": handling})
 
-# ---- inline <style> blocks from the template head (lines 7-583, 585-595) ----
-style1 = "\n".join(tpl_lines[7:582])          # inside first <style> … </style>
-style2 = "\n".join(tpl_lines[585:594])        # second <style> block content
+# Extract the two style blocks from the reviewed head, independent of asset tags.
+head = tpl.split("{% block head_styles %}", 1)[1].split("{% endblock %}", 1)[0]
+style1, style2 = re.findall(r"<style>(.*?)</style>", head, re.S)
 mig = (SRC / "src/templates/_yt_drive_migration.html").read_text(encoding="utf-8")
 mig_styles = "\n".join(re.findall(r"<style>(.*?)</style>", mig, re.S))
 inline_css = style1 + "\n" + style2 + "\n" + mig_styles + "\n"
 emit("css/template-inline.css", inline_css.encode(),
-     "src/templates/yt_upload.html <style> blocks (lines 7-583, 585-595) + _yt_drive_migration.html <style> blocks")
+     "src/templates/yt_upload.html head_styles blocks + _yt_drive_migration.html <style> blocks")
 
 # ---- _drive_help.html: split style + script + (no body markup) ----
 help_tpl = (SRC / "src/templates/_drive_help.html").read_text(encoding="utf-8")
@@ -202,14 +203,14 @@ jinja("base.html line 15 (used by the inline script)",
       "root_path is empty when the native app is root-mounted (the VM deployment); the mount glue defines rootPath=\"\" before the inline script runs")
 
 manifest["notes"] = [
-    "Load order follows yt_upload.html: hds_time.js (head), drive-help.js + inline.js (content block), then the block-scripts tags in template order, with the partial scripts (hds_collection_location.js, hds_storage_guide.js, hds_finder_check.js) in document order after the inline script. hds_upload_cleanup.js is bundled per the phase-2 brief; on this page it only defines window.HdsUploadCleanup.",
+    "Load hds_gallery_controls.js and hds_time.js before drive-help.js and inline.js. Load the partial scripts and the remaining upload modules in mount order.",
     "The brief's enumerated JS list (15 files) and CSS list (5 files) are all bundled byte-for-byte; the template itself also loads hds_time.js, yt_title_tools.js, yt_video_duration.js, yt_thumbnail_hover.js, yt_completed_groups.js, yt_publication.js, upload_sync_tooltip.js, yt_extended_package.js, yt_flow_guide.js and the partial scripts — those original files are bundled too (hashes above) because the inline script and modules reference their globals (e.g. HdsTime).",
 ]
 manifest["gaps"] = [
     "The Private Telegram panel and its setup and notification endpoints stay on the native installation. The Space has no Telegram operation.",
-    "drive_thumbnail: native GET /api/hds/yt_upload/drive_thumbnail returns binary JPEG; it is carried by the dedicated typed nativeYtUploadThumbnail operation (bounded bytes -> base64 -> blob objectURL in mount.ts), never by the text connector and never by a direct network load.",
+    "The nativeYtUploadThumbnail operation returns a bounded JPEG preview. The viewer falls back to Preview only for Drive images. Original downloads are unavailable through this connector.",
     "pick_file / pick_files / upload_file: host OS file-picker + multipart upload endpoints; the connector is JSON-only and the picker is a host-desktop interaction, so the adapter answers an explicit 501 JSON error and the native code shows its failure state.",
-    "/api/hds/collection-location (GET/POST) and /api/hds/thumbnails (GET) + /api/hds/thumbnails/select (POST): HDS-side endpoints outside the YT Upload connector's fixed operation set; the adapter answers an explicit 501 JSON error.",
+    "HDS collection-location, load_state, thumbnails and thumbnails/select are outside the YT Upload connector. The adapter returns a 501 error.",
     "Links to other native pages (/gdrive-downloader?connection=1) are replaced with '#' — those pages are not served through the Space.",
 ]
 

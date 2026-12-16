@@ -321,22 +321,32 @@ never infer codes from filenames or invent a storage format.
    configured order. Follow an explicit Master mapping when it assigns MJ
    codes differently. Preserve the profile's chosen Personalize Strategy unless
    the user requests a change. Report missing, stale or ambiguous mappings.
-2. On versions with **Channel Profile → References & Style**, use the
-   independent **Content Visual** and **Thumbnail Visual** tabs. The file pool
-   and Midjourney codes are both optional. Keep **Narration References**
-   separate from the narrator's voice and both visual roles.
-   - For content, turn **Personalize/Moodboard** on and choose **Ikuti Image
+2. In **Channel Profile**, click the channel name, ID or row. In **Select**
+   mode the row selects channels for bulk actions. The pencil edits the name.
+   **Strategy**, **Content Refs**, **Thumbnail Refs**, **Narration Refs**,
+   **Music & Voice** and **Title Templates** are peers. On older builds look
+   under **References & Style** for **Content Visual** and **Thumbnail Visual**.
+   The file pool and Midjourney codes are both optional. Keep narration
+   references separate from the narrator's voice and both visual roles.
+   - Click a reference image or **+N** to inspect the assigned boards in one
+     gallery. Use the arrows, group selector or side panel to move between
+     content and thumbnail examples. Drag the divider or use its arrow keys.
+     Double-click to reset the panel. **XS** through **XL** control thumbnail
+     size. The device remembers these preferences. Browsing leaves assignments
+     intact. To change the source images, open the corresponding board in
+     Moodboards.
+   - For content, turn **Personalize/Moodboard** on and choose **Follow Image
      References** to follow current board codes. A stale or missing signature
      gives no `--p`. Skip variations without a current code. Check each
      displayed code, the order and **Personalize Strategy** before saving.
-   - **Kustom** accepts pasted codes without a file assignment. **Pustaka**
+   - **Custom** accepts pasted codes without a file assignment. **Library**
      copies a code without changing files. Returning to linked mode preserves
      the manual values. Honor existing manual edits. Before bulk linking, match
      the entire pool in order and keep any intentional exceptions. The account
      option deliberately requests bare `--p`. **Style Ref** uses `--sref`.
-   - For thumbnails choose **Ikuti Thumbnail References**, **Kustom** for
-     one code, **Pakai Signature konten** for the first active content code,
-     or **Nonaktif**. The signature choice ignores random section draws.
+   - For thumbnails choose **Follow Thumbnail References**, **Custom** for
+     one code, **Use Content Signature** for the first active content code,
+     or **Off**. The signature choice ignores random section draws.
      Image assignments can autosave. Use **Save Changes** for profile fields.
    - On older versions with only **Midjourney Style**, set **Signature Code**
      and **Variation Codes** manually and check whether a dedicated Combined

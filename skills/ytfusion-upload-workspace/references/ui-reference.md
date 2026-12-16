@@ -157,12 +157,39 @@ videos; keep detailed metadata/default explanations behind Edit/info controls.
 Wrap filters, keep video identity/status readable and actions reachable. Prefer
 the native stacked treatment or a contained scroll region over page overflow.
 Do not reproduce unrelated navigation or a native layout defect in a Muse Space.
-The narrow captures crop the native app-shell header; Muse supplies its own
-compact header. The native Inbox currently uses text rows; a declared thumbnail
-preview may be added without replacing the compact title/source/status layout.
+The narrow captures crop the native app-shell header. Muse supplies its own
+compact header. See the [thumbnail preview](#thumbnail-preview) for the
+updated image controls on compact rows.
 Adapt bottom spacing/sticky controls to the actual Muse navigation overlay on
 narrow screens. Test the end of the list and expanded details in the real viewer;
 a full-page builder screenshot does not prove controls are unobstructed.
+
+## Thumbnail preview
+
+The [capture manifest](ui/source.json) records the committed native UI and
+its file hashes. The desktop and mobile examples below use synthetic data.
+The native dashboard can load originals. The Space connector supplies a
+small JPEG, so show **Preview only** with **Download** disabled there.
+
+| Surface | Desktop | Narrow |
+| --- | --- | --- |
+| Drive Inbox | [Preview buttons](ui/drive-inbox-desktop.png) | [Compact rows](ui/drive-inbox-mobile.png) |
+| Upload Queues | [With and without thumbnails](ui/upload-queue-desktop.png) | [Stacked rows](ui/upload-queue-mobile.png) |
+| Read-only viewer | [From Inbox](ui/thumbnail-preview-desktop.png) | [From a queued video](ui/thumbnail-preview-mobile.png) |
+
+In **Drive Inbox**, show **Preview thumbnail** beside the title when the
+package declares a thumbnail and the host supports preview. Open it on demand.
+The checkbox keeps its own action. In **Upload Queues**, clicking the thumbnail
+of a server job opens the same read-only viewer. Keep the center of the image
+clear of edit and remove controls, including on narrow screens. Show
+**No thumbnail** for a queued video with no image.
+
+For one image, show the video title, filename and close control. Hide the
+candidate strip, source filters and selection actions. Offer **Download** only
+if the host supports it and the original is available. When only a small preview
+loads, label it **Preview only** and disable download. A failed image read
+leaves the package, video availability, queue selection and schedule unchanged.
+See the [workspace contract](workspace.md) for host permissions and media access.
 
 ## Current source map
 
@@ -177,6 +204,17 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   Telegram controls on the native dashboard only.
 - `src/static/js/yt_drive_inbox.js`, `yt_drive_jobs.js`, `hds_upload_sync.js`:
   source facets, package/status/selection rendering and refresh contract.
+  The updated `yuDriveLibraryRow` checks `manifest.thumbnailFile` and
+  `manifestPath`, excluding `identityConflict` and `reviewOnly` rows.
+  `yuPreviewInboxThumbnail` requests the image with `uploadMetadataRevision`.
+- In `src/templates/yt_upload.html`, follow `yuReadOnlyThumbnail`,
+  `yuViewerOriginalUrl` and `yuRenderViewerImage` for the original request
+  (`full=true`), preview fallback and download state. Read
+  `src/static/js/yt_queue_metadata.js` for job and History preview sources,
+  `yt_queue_order.js` for reorder previews and `yt_video_editor.js` for the
+  separate edit controls. The viewer uses `src/static/js/hds_gallery_controls.js`
+  and `src/static/css/hds_gallery_controls.css` alongside the template styles,
+  `yt_drive_workspace.css` and `yt_channel_queue.css`.
 - `src/static/js/yt_project_activity.js`, `src/hds_shared_activity.py` and
   `src/hds_drive_system.py`: peer queue observations, package matching and the
   registered `_Device Status` location. Follow the
@@ -204,6 +242,13 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   to this repo or fabricate native state for an independent executor.
 
 ## Refresh captures
+
+For thumbnail work in progress, run
+`scripts/capture_ui_reference.py --source /path/to/Yt_FusionX --thumbnail-preview`.
+This keeps the six preview images and their manifest under `ui/preview/`.
+Before promoting them, capture from the committed app source, review the
+native Upload extraction anchors and Private exclusions, then verify the
+Space bundle and its independent template hash check.
 
 Maintainers run `scripts/capture_ui_reference.py --source /path/to/Yt_FusionX`
 from this skill, using installed Jinja2, Playwright and Chromium/Chrome. Optional

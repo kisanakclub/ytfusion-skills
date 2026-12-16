@@ -85,42 +85,125 @@ Follow the native sequence: complete the selected work for the current title
 before moving on when HDS requires that order. Use its available worker settings;
 do not assume a fixed worker count per browser profile.
 
+In Single, open **View all** in Image References to browse the current
+content groups and thumbnail examples together. A project override supplies
+its own content groups. Use **Manage project references** to rearrange them.
+In Batch, click a reference count in the channel summary to inspect its boards.
+The arrows and group selector work across boards without closing the gallery.
+
 ### Optional thumbnail post-processing
 
-Open **Thumbnail Post** in Images or Batch **Opsi gambar** only
-when authorized to send the originals, headlines and selected style examples
-to ChatGPT Web.
-The row shows Manual or Auto with the saved scope. Open **How it works** for
-the example or use **Pengaturan** to select a scope. It starts in Manual.
-Saving automatic mode runs it after the image queue, before
-audio, when thumbnails are in scope. In Single this uses a Combined recipe
-even for one provider. Midjourney can then leave space for the headline on
+Use **Thumbnail Post-processing** only when authorized to send originals,
+headlines and selected style examples to ChatGPT Web. Click the feature name
+or the sliders icon on its right to open settings. The switch on the left
+and **Automatic processing** at the top of the dialog control the same
+setting. It starts off. Both switches save the On/Off state immediately.
+Turning it off preserves the last saved choices. Turning it on reuses them.
+
+Use **Save changes** to keep edits to candidates, replacement text, style
+references, design prompt and profile, even when automatic processing is
+off. Switching On or Off leaves pending edits unsaved. Neither switching
+nor saving starts a job.
+
+- **Single → Images** controls one project. **Process once** uses the current
+  edits on existing artwork with Auto on or off. It leaves saved settings
+  unchanged.
+- **Batch → Setup** or **Image options** configures future Batch runs.
+- For existing Batch artwork, including a finished Batch, use **Pilih judul**,
+  select the rows, then choose **Aksi lain → Thumbnail Post-processing**.
+  This one-time dialog has no Auto switch. **View titles** lists the titles,
+  candidate counts and reasons for skips, such as **On hold**, **No plan**
+  or **No match**. **Process selected (N)**
+  counts eligible titles. The thumbnail estimate is an upper bound. Switching
+  the title in **Preview** only changes the example. Processing the selection
+  leaves automatic settings unchanged and does not resume video production.
+
+Under **Choose candidates**, select the scope. Beside the heading, open
+**Diagram** for an example with sample artwork or **Preview** for project
+images. Both start closed. Click the active button again to hide its view.
+**Style references** is available directly below the cards when both views
+are closed. In Single, the numbers
+come from the project plan. Batch settings show **Standard plan** example
+counts. Each title's own plan determines the candidates at run time.
+**Custom** shows the numbers you select. The looping **Before**, **Processing**
+and **After** example illustrates the default prompt's request to replace a
+previous headline or add text to a clean image. Post preserves the original
+file. This is a local demonstration. Check the job status separately. The
+animation can be paused and respects reduced motion. Open the information
+icon next to the dialog title for **How it works**, then **Back** to return.
+Hover over a candidate or setting for help in Indonesian. Tap the information
+icon beside a label to keep its explanation open. Press Escape to dismiss
+it. The **Automatic processing** tooltip explains the timing for the current
+workflow. **How it works** includes the setup details.
+
+With automatic processing enabled in Single, **Generate** or **Continue** runs the
+Combined image queue with **Thumbnails** included, then processes the selected
+candidates. Automatic mode uses Combined even for one provider. In automatic Batch runs,
+**Jalankan Batch** or **Lanjutkan** runs the image queue for the participating
+titles first. HDS then processes thumbnails by title at the end of phase 2
+(Images), before phase 3 (Audio), even for an Images-only target. Include
+**Thumbnails** when selecting steps. Midjourney can leave space for the headline on
 new targeted artwork. Respect the normal provider holds and Stop controls.
 
-**Semua** covers all original candidates. **Typography** and **Clean** follow
-the plan flags. **Pilih sendiri** selects plan numbers. Clean candidates reuse
-the available headlines in order. **Ubah teks per kandidat** overrides a
-position across all targeted titles. Check the scope before submitting.
+**All** covers all original candidates. **Typography** and **Clean** follow
+the plan flags. **Custom** selects plan numbers. Clean candidates reuse the
+available headlines in order. Open **Text on thumbnails** to change a
+candidate's wording. An empty replacement field keeps each video's own
+planned text. In Batch, a replacement applies to the same candidate number
+across all targeted titles. Check the scope before submitting.
 
-Check **Thumbnail References** separately. **Semua aktif** sends all unique
+In **Preview**, use the arrows to browse candidates or click the candidate
+number to jump to one. Click the Batch
+title to switch projects. In **Text on thumbnails**, **Planned text for
+this video** is a read-only example for that title. **Original** shows the
+source image. **Text preview** simulates the headline locally and turns on
+when you enter replacement text. It can overlap lettering already
+in the original. Click the large image to enlarge the current view. Switching
+views leaves the text and processing settings intact. Check the actual output
+after processing. Open **Style references** to choose the examples.
+**All active** sends all unique
 enabled examples from each channel's thumbnail moodboard by default. The first
 file is the original. Later attachments guide typography only. HDS can combine
 examples into contact sheets to fit the worker's file limit. The headline goes
 in the instructions. Content references stay separate.
 
-**Auto** selects one example per candidate. **Beberapa** selects up to the
-chosen count (2–5). **Nomor tetap** counts active unique examples starting at
-1 in each channel's board order. If that number is unavailable, report the
-affected title. **Tanpa referensi** sends only the original and instructions.
+**Auto** selects one example per candidate. **Multiple** selects up to the
+chosen count (2–5). **Fixed number** counts active unique examples starting at
+1 in each channel's board order. Check the **#** label in the **Thumbnail
+Refs** gallery. Duplicates share a number and disabled images have none.
+If the chosen number is unavailable, report the affected title.
+**No references** sends only the original and instructions.
 A changed selection can produce a new variant even with the same headline.
 
-Use **Proses saja** for existing artwork, including a finished Batch, or to
-resume an interrupted pass. For specific Batch titles, select their rows and
-use **Aksi lain → Thumbnail post-processing**. Missing sources or headlines
+Open **Design prompt** to edit the instructions.
+**Final prompt** shows the final wording for the selection. Check whether
+it is labeled as an example. Open the image previews to inspect the original
+and the chosen style examples in order, before any contact sheets are made.
+The default asks for the lettering style of the closest example while keeping
+the original scene. In a custom prompt, `{headline}` inserts the exact text
+and `{references}` adds style guidance when examples are available. Omitting
+`{headline}` appends the text. **Restore default** resets the draft. Save the change to keep it for the
+project or Batch.
+
+Under **ChatGPT profile**, **Same as image generation** follows the ChatGPT
+thumbnail step, then the first ChatGPT image step, then the main settings.
+**Use all available profiles** distributes work across ready profiles.
+A fixed profile waits if it goes offline. **Thumbnails at once per profile**
+inherits the generator setting or accepts 1–10 jobs.
+Each job runs in a background tab of the chosen profile. Respect the user's
+profile and capacity choices. Changing workers alone preserves valid variants.
+
+For both Single and Batch, candidates with missing sources or headlines
 are skipped. Unchanged valid variants are reused. Report Post progress
-separately from image readiness. Review spelling and composition. A **Post**
-variant is an additional choice in HDS and yt_upload. Keep the user's upload
-selection unless asked to change it.
+separately from image readiness. In Single, the **Thumbnail Post-processing** row in generated
+images is for review and stays outside required image totals and bulk asset
+actions. In Images and Export use **All**, **Candidates**, **Processed** and
+**Assets** to compare the available sources. Click an image to inspect it.
+Only the check button or **Use as thumbnail** selects a new image. **No
+thumbnail** explicitly clears it. In the metadata dialog, clicking the selected
+image opens the same project's gallery for review only. Check spelling and
+composition. A variant is an additional choice in HDS and YT Upload. Keep
+the user's upload selection unless asked to change it.
 
 ### Verify image readiness
 
@@ -136,7 +219,7 @@ creating a finished file is distinct from publishing it.
 ## Switch image production to Midjourney Discord
 
 Use this procedure when the user chooses Midjourney Discord and wants to retain
-existing work. Confirm the destination HDS build has **Adaptasi Karmin** and
+existing work. Confirm the destination HDS build has **Karmin adaptation** and
 Midjourney Discord. Use the collection holding the actual results, which can be
 on another device or drive. Count titles by saved Plan and valid image state in
 that collection. Read its effective Batch and channel settings. If the user
@@ -145,12 +228,12 @@ before changing setup.
 
 | Title state | Action |
 | --- | --- |
-| Saved non-Karmin Plan with some images | Keep the Plan and valid images. Enable **Adaptasi Karmin** for the missing content images assigned to Midjourney Discord. |
-| Saved non-Karmin Plan with no images | Reuse the Plan with **Adaptasi Karmin**. Replace a valid Plan only if the user chooses to reauthor it. |
+| Saved non-Karmin Plan with some images | Keep the Plan and valid images. Enable **Karmin adaptation** for the missing content images assigned to Midjourney Discord. |
+| Saved non-Karmin Plan with no images | Reuse the Plan with **Karmin adaptation**. Replace a valid Plan only if the user chooses to reauthor it. |
 | No saved Plan | Set **Mode Karmin** in the effective Plan setup and **Midjourney Discord** as the image provider before creating the Plan. Preserve the selected Plan authoring provider unless the user asks to change it. |
-| Saved native Karmin Plan | Use its native image flow. **Adaptasi Karmin** is ignored for those titles even when enabled on the same Batch. |
+| Saved native Karmin Plan | Use its native image flow. **Karmin adaptation** is ignored for those titles even when enabled on the same Batch. |
 
-**Adaptasi Karmin** applies at image generation to saved ordinary Plans. It
+**Karmin adaptation** applies at image generation to saved ordinary Plans. It
 keeps their prompts, timeline and required slots. It uses the original prompt
 for each missing narration image and uses spare frames from the new grid in
 music-only slots in the same chapter. HDS chooses additional music prompts when
@@ -158,7 +241,7 @@ more frames are needed and spreads frames from different grids when possible.
 Combined keeps this grouping within one Midjourney step. Hooks, thumbnails,
 asset-reuse Plans and other providers follow their own rules. Prompt savings
 depend on the missing narration and music slots. Open the info button beside
-**Adaptasi Karmin** for an example. Two missing narration slots plus eight
+**Karmin adaptation** for an example. Two missing narration slots plus eight
 music-only slots in one chapter and step take three prompts. Six music slots
 use spare frames from the two narration grids. HDS sends the fifth music
 prompt for the remaining two images. All ten prompts remain in the Plan.
@@ -173,15 +256,17 @@ slots. Review actual results before
 comparing their visual fit with a newly authored native Karmin Plan.
 
 - In Batch, choose **Setup → Single provider → Midjourney** and enable
-  **Adaptasi Karmin** below the provider. The same setting is available under
-  **Jalankan → Opsi gambar** beside the run controls. Check its status there
+  **Karmin adaptation** below the provider. The small number counts saved
+  Non-Karmin plans, including titles on hold. Hover over the number or the
+  info button for details. The same setting is available under
+  **Jalankan → Image options** beside the run controls. Check its status there
   before continuing. On earlier builds the checkbox may appear only there.
   For **Combined providers**, select a Midjourney content step. The switch is
-  available in Setup and **Opsi gambar**.
+  available in Setup and **Image options**.
 - With Midjourney selected, open the info button in Images. In Single the
   guide opens on the current plan mode. Only **Non-Karmin** exposes the
-  adaptation switch. **Karmin bawaan** follows the saved scenes. **Reuse**
-  uses existing assets. **Belum ada plan** explains the channel and preset
+  adaptation switch. **Native Karmin** follows the saved scenes. **Reuse**
+  uses existing assets. **No plan yet** explains the channel and preset
   settings used when authoring a new Plan.
 - For a mixed Batch, check the mode beside each title and the counts on the
   four guide tabs. These describe the report, including titles on hold.
