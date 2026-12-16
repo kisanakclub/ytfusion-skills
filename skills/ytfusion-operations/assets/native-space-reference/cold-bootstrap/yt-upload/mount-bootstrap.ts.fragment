@@ -114,6 +114,7 @@ function pollBootstrapState(): Promise<BootstrapOutcome> {
         return "ready";
       }
       if (state === "blocked") {
+        if (reason === "auth_not_ready") document.dispatchEvent(new Event("muse-health-check"));
         showBootstrapStatus(`Blocked: ${reason ?? "native engine blocked"}`);
         return "blocked";
       }
@@ -141,6 +142,8 @@ function pollBootstrapState(): Promise<BootstrapOutcome> {
         const res = await api.nativeYtUploadCall({ operation, args });
         const result: NativeCallResult = { status: res.status, body: res.body };
         const blockedReason = engineBlockedReason(result);
+        if (result.status === 401 || blockedReason === "auth_not_ready")
+          document.dispatchEvent(new Event("muse-health-check"));
         if (blockedReason !== null) {
           // Terminal cold-bootstrap failure (this call claimed the
           // slot and its agent-task dispatch failed): show it and
@@ -162,6 +165,8 @@ function pollBootstrapState(): Promise<BootstrapOutcome> {
               body: retryRes.body,
             };
             const retryBlocked = engineBlockedReason(retryResult);
+            if (retryResult.status === 401 || retryBlocked === "auth_not_ready")
+              document.dispatchEvent(new Event("muse-health-check"));
             if (retryBlocked !== null) {
               showBootstrapStatus(`Blocked: ${retryBlocked}`);
             }

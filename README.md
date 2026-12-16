@@ -131,6 +131,20 @@ draft dan pengaturan tanggal tidak otomatis mengizinkan upload.
 
 ## Mulai di Muse
 
+**Sudah pernah masuk?** Buka status YtFusion di Quick Actions atau Space yang
+terhubung. Pilih **Check now**. Jika muncul **Sign in required**, pilih
+**Sign in again** dan ikuti [panduan login ulang](skills/ytfusion-operations/references/muse-relogin.md).
+Jika tombol belum tersedia, tulis “Pulihkan sesi YtFusion di perangkat ini”
+di chat Muse pada akun yang sama. Jangan kirim kata sandi ke chat.
+
+Di **Agent Setup → Muse → Commands for an existing Muse**, pilih
+**Check & restore session** atau **Manage daily check**, lalu **Copy command**.
+Tempel di chat Muse yang sesuai. Tidak perlu mengisi ulang data channel.
+
+**Daily check** bersifat opsional. Tinjau jam, zona waktu dan pemakaian kuota
+sebelum menyetujui [pemeriksaan harian](skills/ytfusion-operations/assets/native-space-reference/health/README.md).
+Jadwal yang tersimpan dan hasil pemeriksaan terakhir ditampilkan terpisah.
+
 **Telegram di Muse Private bersifat opsional.** Ikuti
 [panduan koneksi dan notifikasi](skills/ytfusion-operations/references/muse-telegram.md).
 Gunakan koneksi yang sudah tersimpan. Untuk VM kosong yang disetujui, gunakan
@@ -182,6 +196,10 @@ callback Mac dan pengiriman privat sesuai runbook. Jika perangkat atau transfer
 belum siap, lanjutkan task yang sama dari Muse Desktop setelah koneksinya pulih.
 Di Quick Actions, siapkan command receiver resmi siap salin untuk Terminal Mac,
 kolom alamat receiver pada task yang sama, lalu lanjutkan consent Google.
+Ikuti references/muse-relogin.md dan assets/native-space-reference/health/README.md
+untuk pemeriksaan Mac dan status YtFusion di keempat Space. Pertahankan
+pengaturan yang ada. Tunggu persetujuan pemilik untuk jadwal dan perpanjangan
+sesi otomatis, termasuk jam, zona waktu, durasi izin dan kuota.
 Pasang skill terkait dan verifikasi discovery. Kumpulkan sekali data yang belum
 ada: akses GitHub, pemilik GCP/profil browser, channel, Drive/sumber dan branding.
 Akun boleh berbeda; jangan menebak akun atau memakai data pilot. Buat project

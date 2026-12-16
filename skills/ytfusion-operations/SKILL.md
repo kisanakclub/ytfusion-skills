@@ -1,6 +1,6 @@
 ---
 name: ytfusion-operations
-description: Set up or maintain YtFusion on a local device, VPS or Muse. Configure GitHub access, Google connections and assigned Private Telegram alerts. Operate assigned uploads, Regular Studio or Live. Use for onboarding, updates, existing queues, upload finishing and authorized recurring work. Reuse the instance assignment.
+description: Set up or maintain YtFusion on a local device, VPS or Muse. Recover a Muse session, configure approved daily checks, GitHub access, Google connections and Private Telegram alerts. Operate assigned uploads, Regular Studio or Live. Use for onboarding, updates, existing queues, upload finishing and authorized recurring work. Reuse the instance assignment.
 ---
 
 # YtFusion Operations
@@ -59,6 +59,8 @@ existing guides; they do not authorize editing or publishing either repository.
    | Install a local device/VPS and prove independent update access | [Setup](references/setup.md) | Installed platform setup and GitHub access guide |
    | Update Mac/Ubuntu/Debian, repair GitHub access, or restart safely | [Maintenance](references/maintenance.md) | Installed platform updater and service |
    | New Muse instance or incomplete setup | [Muse onboarding](references/muse-onboarding.md) | Host skills, accounts and chosen executor |
+   | Muse session expired, login again, or “pulihkan sesi YtFusion” | [Sign in again](references/muse-relogin.md) | Check the existing managed VM and resume the original task |
+   | Muse Daily check, status on open or renewal | [Service panel and daily checks](assets/native-space-reference/health/README.md) | Owner-only host checks and the assigned scheduler |
    | Muse native service, private bridge, Space controls and recovery | [Native behind Space](references/native-space.md) | Existing native engine and maintained host adapter |
    | Private Muse Telegram setup or owner-requested Startup and Upload alerts | [Telegram for Muse](references/muse-telegram.md) | Check the saved destination first, then preview assigned switches on the VM |
    | Private Mac/VPS Telegram setup, transfer or alerts | [Private notifications](references/yt-upload.md#optional-private-yt-upload-alerts) | YT Upload → Telegram on direct localhost |

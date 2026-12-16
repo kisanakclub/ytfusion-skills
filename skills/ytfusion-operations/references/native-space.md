@@ -263,6 +263,12 @@ protections; do not try detached daemon variants to bypass a host boundary.
 
 ## Routine availability and recovery
 
+Install the [service panel, private checks and daily runner](../assets/native-space-reference/health/README.md)
+on the same managed VM as the supervisor. Use [Sign in again](muse-relogin.md)
+for confirmed native authentication loss. Preserve the existing first-login
+procedure and any intentional owner pause. A scheduled check and the
+on-demand recovery below share one claim.
+
 Check the existing engine locally when a native-backed Space opens or becomes
 visible again, before an accepted Quick Actions worker uses native, and before a
 bound continuation resumes. Reuse the connector's lightweight health/session

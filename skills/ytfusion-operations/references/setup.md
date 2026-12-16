@@ -10,6 +10,11 @@ A new Muse must install/run native YtFusion and use Space as its UI, following
 [Native behind Space](native-space.md) and the [required architecture](muse-contract.md#required-architecture-for-a-new-muse).
 Do not replace the native engine with a generated uploader or separate queue.
 
+After [first native login](muse-onboarding.md#first-native-login-on-a-fresh-private-muse-vm),
+install [shared session checks](../assets/native-space-reference/health/README.md).
+Use [Sign in again](muse-relogin.md) for a previously configured Private VM.
+Initial setup grants no recurring task or renewal permission.
+
 ## Pre-clone access for a new Muse
 
 This procedure is available in the skill package before the private app can be

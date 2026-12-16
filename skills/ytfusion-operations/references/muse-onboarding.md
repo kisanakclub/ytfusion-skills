@@ -249,6 +249,21 @@ from the canonical clone into the isolated runtime while preserving its local
 policy, identity, session material and data, then repeat the status checks.
 Updating the clone alone does not update this runtime.
 
+### Keep the same session across Spaces
+
+During native setup, install the [service panel and host checks](../assets/native-space-reference/health/README.md).
+Verify the first login before enabling any upkeep. For an existing VM, follow
+[Sign in again](muse-relogin.md) if the native check confirms a rejected or
+expired session. Preserve its local policy. Distinguish Muse account login from
+the YtFusion session and Google grants. Show the one required owner action on
+the current task. Desktop availability must come from a paired-device check.
+
+During viewer QC, inspect Quick Actions, Upload, Analytics and Connections on
+the same assignment. Verify the service notice, Add channel Mac guidance and
+the absence of unsupported buttons. Keep a new Daily check off until approved.
+Record existing schedule, next run, renewal permission and actual scheduled
+run separately. Missing background permission does not block ordinary setup.
+
 ## Discover once, save the decisions
 
 For a new instance the execution mode is fixed: `native_app`, with Space as its

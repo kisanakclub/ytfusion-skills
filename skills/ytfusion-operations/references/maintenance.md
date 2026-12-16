@@ -13,6 +13,13 @@ apply those changes. Preserve the existing assignment and account connections.
 
 ## Update an existing Muse
 
+For a session issue start with the [host health check](../assets/native-space-reference/health/README.md).
+Only a confirmed native sign-in problem follows [Sign in again](muse-relogin.md).
+Retain the owner stop marker, cookie jar, policy, managed identity, existing
+schedule and task receipts across updates. Update the host helpers together
+with their matching private bridge. Recheck all mounted panels without
+enabling a schedule, resetting credentials or creating a second task.
+
 1. Match the account, persistent VM, saved device name, execution mode and
    existing Space identity. Work on the assigned VM through its supported
    private agent. Do not assume the Mac or a VPS shares its runtime. If the

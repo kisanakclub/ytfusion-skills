@@ -312,6 +312,7 @@ const bridge: Bridge = async (operation, args) => {
       for (let attempt = 0; attempt < attempts; attempt++) {
         try {
           const res = await api.nativeChannelStatsCall({ operation, args });
+          if (res.status === 401) document.dispatchEvent(new Event("muse-health-check"));
           hideConnectorError();
           return { status: res.status, body: res.body };
         } catch (err) {
@@ -347,6 +348,7 @@ const bridge: Bridge = async (operation, args) => {
         showBootstrapStatus("Engine ready — please retry");
       },
       onBlocked: (reason) => {
+        if (reason === "auth_not_ready") document.dispatchEvent(new Event("muse-health-check"));
         bootstrapTerminalNote = true;
         showBootstrapStatus(`Blocked: ${reason}`);
       },

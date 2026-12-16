@@ -10,7 +10,12 @@ a stale bootstrap can never overwrite a newer recovery.
 
 Usage:
   bootstrap-claim.py claim <source>
+  bootstrap-claim.py claim_daily
+  bootstrap-claim.py cancel_daily
+  bootstrap-claim.py fail_start <claim_id>
+  bootstrap-claim.py resume
   bootstrap-claim.py mark_blocked <claim_id> <reason>
+  bootstrap-claim.py confirm_auth <claim_id>
   bootstrap-claim.py publish <claim_id> <state> <reason> <interrupted_jobs>
   bootstrap-claim.py read
   bootstrap-claim.py inspect
@@ -24,6 +29,7 @@ import fcntl, json, os, sqlite3, sys, time, uuid
 STATE_DIR = os.environ.get("BOOTSTRAP_STATE_DIR") or os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(STATE_DIR, "bootstrap-state.json")
 LOCK_FILE = os.path.join(STATE_DIR, ".bootstrap-state.lock")
+STOP_FILE = os.path.join(STATE_DIR, "native-health.stopped")
 TTL = int(os.environ.get("BOOTSTRAP_CLAIM_TTL", "600"))
 APP_DIR = os.environ.get("BOOTSTRAP_APP_DIR", "<APP_DIR>")
 COLLECTION_ROOT = os.environ.get("BOOTSTRAP_COLLECTION_ROOT") or os.path.join(APP_DIR, "user_data", "hds")
@@ -62,26 +68,49 @@ def write_state(doc):
 def emit(doc, code=0):
     print(json.dumps(doc)); sys.exit(code)
 
-def cmd_claim(source):
+def cmd_claim(source, daily=False):
     if source not in SOURCES: emit({"result": "error", "reason": "bad_source"}, 2)
     with Locked():
+        if os.path.lexists(STOP_FILE):
+            emit({"result": "blocked", "state": "blocked", "reason": "owner_stopped"})
         cur = read_state()
         if cur and cur.get("state") == "starting":
             t = parse_iso(cur.get("claimed_at") or cur.get("started_at") or "")
             if t is not None and (time.time() - t) < TTL:
                 emit({"result": "coalesced", "claim_id": cur.get("claim_id"),
                       "state": "starting", "source": cur.get("source")})
+        # A scheduled check may not supersede a failed/timed-out recovery.
+        # Re-read here under the claim lock in case a Space just finished one.
+        if daily and cur is not None and (
+                cur.get("interrupted_jobs") != 0 or
+                (cur.get("state") not in ("idle", "ready") and
+                 (cur.get("state"), cur.get("reason")) != ("blocked", "auth_not_ready"))):
+            emit({"result": "blocked", "state": "blocked", "reason": "recovery_blocked"})
         claim_id = str(uuid.uuid4())
         doc = {"state": "starting", "reason": "dispatch_claimed", "source": source,
                "claim_id": claim_id, "claimed_at": now_iso(), "started_at": now_iso(),
                "finished_at": None, "interrupted_jobs": 0}
+        if daily:
+            doc["daily"] = True
         write_state(doc)
         emit({"result": "claimed", "claim_id": claim_id, "state": "starting", "source": source})
 
-def cmd_mark_blocked(claim_id, reason):
+def cmd_cancel_daily():
+    # The session lock prevents a new daily reservation during cancellation.
+    # Retire only its pending dispatch. Leave other starts, jobs and results intact.
     with Locked():
         cur = read_state()
-        if not cur or cur.get("claim_id") != claim_id:
+        if (cur and cur.get("daily") is True and cur.get("state") == "starting"
+                and cur.get("interrupted_jobs") == 0):
+            write_state({"state": "idle", "reason": "daily_cancelled",
+                         "claim_id": None, "interrupted_jobs": 0})
+        emit({"result": "cancelled"})
+
+def cmd_mark_blocked(claim_id, reason, only_starting=False):
+    with Locked():
+        cur = read_state()
+        if (not cur or cur.get("claim_id") != claim_id
+                or (only_starting and cur.get("state") != "starting")):
             emit({"result": "stale_claim", "state": (cur or {}).get("state")})
         cur.update(state="blocked", reason=reason[:200], finished_at=now_iso())
         write_state(cur)
@@ -98,8 +127,36 @@ def cmd_publish(claim_id, state, reason, interrupted):
         write_state(cur)
         emit({"result": "published", "claim_id": claim_id, "state": state, "reason": cur["reason"]})
 
+def cmd_confirm_auth(claim_id):
+    # Private native_health only, after identity, supervisor and session checks.
+    with Locked():
+        cur = read_state()
+        if (not cur or cur.get("state") != "blocked" or cur.get("reason") != "auth_not_ready"
+                or cur.get("claim_id") != claim_id or cur.get("interrupted_jobs") != 0
+                or os.path.lexists(os.path.join(STATE_DIR, "native-health.stopped"))):
+            emit({"result": "stale_claim"})
+        cur.update(state="ready", reason="session_verified", finished_at=now_iso())
+        write_state(cur)
+        emit({"result": "published", "state": "ready"})
+
+def cmd_resume():
+    # Called under native_health's session lock. Retire only the startup
+    # interrupted by this pause. Old dispatches must no longer own a claim.
+    with Locked():
+        if os.path.lexists(STOP_FILE):
+            cur = read_state()
+            if (cur and cur.get("interrupted_jobs") == 0 and
+                    (cur.get("state") == "starting" or
+                     (cur.get("state"), cur.get("reason")) == ("blocked", "owner_stopped"))):
+                write_state({"state": "idle", "reason": "resumed",
+                             "claim_id": None, "interrupted_jobs": 0})
+            os.unlink(STOP_FILE)
+        emit({"result": "resumed"})
+
 def cmd_read():
     with Locked():
+        if os.path.lexists(STOP_FILE):
+            emit({"state": "blocked", "reason": "owner_stopped", "claim_id": None})
         cur = read_state()
         if cur is None: emit({"state": "idle", "reason": "no_state", "claim_id": None})
         if cur.get("state") == "starting":
@@ -183,7 +240,12 @@ if __name__ == "__main__":
     if not args: emit({"result": "error", "reason": "usage"}, 2)
     op = args[0]
     if op == "claim" and len(args) == 2: cmd_claim(args[1])
+    elif op == "claim_daily" and len(args) == 1: cmd_claim("manual", daily=True)
+    elif op == "cancel_daily" and len(args) == 1: cmd_cancel_daily()
+    elif op == "fail_start" and len(args) == 2: cmd_mark_blocked(args[1], "bootstrap_failed", True)
+    elif op == "resume" and len(args) == 1: cmd_resume()
     elif op == "mark_blocked" and len(args) == 3: cmd_mark_blocked(args[1], args[2])
+    elif op == "confirm_auth" and len(args) == 2: cmd_confirm_auth(args[1])
     elif op == "publish" and len(args) == 5: cmd_publish(args[1], args[2], args[3], args[4])
     elif op == "read" and len(args) == 1: cmd_read()
     elif op == "inspect" and len(args) == 1: cmd_inspect()

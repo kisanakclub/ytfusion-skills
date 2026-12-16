@@ -4,9 +4,20 @@ export function installConnectionsTransport(page, actions) {
     if (typeof actions.inventory !== 'function' || typeof actions.exportConnection !== 'function') {
         throw new Error('Private Connections actions are unavailable.');
     }
+    // Ask the shared service panel to recheck. Never resend the original call.
+    async function invoke(call) {
+        try {
+            return await call();
+        } catch (error) {
+            if (error?.status === 401 || error?.code === 'auth_not_ready') {
+                page.ownerDocument?.dispatchEvent(new Event('muse-health-check'));
+            }
+            throw error;
+        }
+    }
     page.connectionsTransport = async (path, options) => {
         if (path === '/api/connections' && !options.method) {
-            return actions.inventory();
+            return invoke(() => actions.inventory());
         }
         if (path === '/api/connections/export' && options.method === 'POST') {
             const {kind, id} = JSON.parse(options.body);
@@ -14,7 +25,7 @@ export function installConnectionsTransport(page, actions) {
                 typeof id !== 'string' || !id || new TextEncoder().encode(id).length > 1024) {
                 throw new Error('Select one saved connection.');
             }
-            return actions.exportConnection({kind, id});
+            return invoke(() => actions.exportConnection({kind, id}));
         }
         throw new Error('Unsupported Connections action.');
     };

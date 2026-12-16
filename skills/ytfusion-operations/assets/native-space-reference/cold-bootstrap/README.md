@@ -7,6 +7,11 @@ old revival path by itself. No native backend, CSS or business logic is copied.
 
 ## Wiring
 
+Install the [service panel and host helpers](../health/README.md) alongside
+this overlay. The mount changes signal a check on native 401 or
+`auth_not_ready`. Only the host probe can confirm a sign-in problem.
+Do not turn this event into another dispatch of the user's operation.
+
 1. Configure one private state directory for both Spaces (0700). Install the
    canonical host/bootstrap-claim.py, bootstrap-native.sh, supervise-native.sh
    and pyhooks/ from the parent kit there. Fill host placeholders. Set the

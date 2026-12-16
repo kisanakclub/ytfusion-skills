@@ -142,6 +142,13 @@ success; retain the request identity and resume verification or report pending.
 
 ## Owner input across Spaces
 
+Use the [shared health panel](../assets/native-space-reference/health/README.md)
+for native connection state across Spaces. Keep this distinct from individual
+task outcomes. Continue a confirmed [sign-in request](muse-relogin.md) on the
+same owner task. Give one immediate action and the required device. Preserve
+existing replies while waiting. The viewer never receives a credential field.
+Daily checks require explicit approval of recurrence, quota and renewal scope.
+
 The same distinction applies to Quick Actions, Upload, Connections and Analytics:
 queued/running describe work, needs-action describes an unresolved owner step,
 and success requires the feature's actual readback evidence. Missing data may be

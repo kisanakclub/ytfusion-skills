@@ -1,4 +1,4 @@
 interface:
   display_name: "YtFusion Operations"
   short_description: "Set up and maintain YtFusion on devices, VPSs and Muse"
-  default_prompt: "Use $ytfusion-operations to set up or maintain this YtFusion instance, or continue its assigned upload, Studio or Live workflow."
+  default_prompt: "Use $ytfusion-operations to set up or maintain YtFusion, check a Muse session or continue the assigned upload, Studio or Live workflow."

@@ -61,6 +61,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 backoff=3
 while true; do
+  if [ -e "$STATE/native-health.stopped" ] || [ -L "$STATE/native-health.stopped" ]; then exit 0; fi
   "$APP/venv/bin/python" -m uvicorn src.hds_startup:create_app \
     --factory --uds "$STATE/native.sock" >>"$STATE/server-uds.log" 2>&1 &
   engine_pid=$!

@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""Fixed managed-VM health probe, optional session upkeep and private login.
+
+Install beside bootstrap-claim.py and substitute APP as for supervise-native.sh.
+The privileged bridge may expose only check/use; daily is the trusted scheduler.
+Policy changes are host-only operations after owner confirmation. The helper
+never launches a process for cold recovery; the caller uses the shared claim.
+login() is an in-process function for the private receiver only, never a CLI.
+"""
+from __future__ import annotations
+
+import contextlib
+import errno
+import fcntl
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import stat
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+from http.cookies import SimpleCookie
+from urllib.parse import urlencode
+
+STATE = Path(__file__).resolve().parent
+APP = Path("<APP_DIR>")
+DAY = 86400
+WINDOW = 90 * DAY
+RENEW_INTERVAL = 23 * 3600  # tolerate scheduling drift
+POLICY = "health-policy.json"
+JAR = "cookies.txt"
+STOP = "native-health.stopped"
+ENABLE = {"enable-use": "use", "enable-daily": "daily"}
+COMMANDS = ("check", "use", "daily", "stop", "resume", "disable", *ENABLE)
+
+
+class Outcome(Exception):
+    """Only fixed labels can cross the host boundary."""
+
+
+def _iso(epoch):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch)) if epoch else None
+
+
+def _hash(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def _private(info):
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+            or info.st_mode & 0o077 or info.st_nlink != 1 or info.st_size > 65536):
+        raise ValueError
+
+
+def _read(path):
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, "rb") as f:
+        _private(os.fstat(fd))
+        data = f.read(65537)
+        if len(data) > 65536:
+            raise ValueError
+        return data
+
+
+def _replace(name, data):
+    fd, tmp = tempfile.mkstemp(dir=STATE)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, STATE / name)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
+
+@contextlib.contextmanager
+def _lock():
+    info = STATE.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise ValueError
+    fd = os.open(STATE / ".native-session.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "r+b") as f:
+        _private(os.fstat(fd))
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Outcome("blocked", "check_in_progress") from None
+        yield
+
+
+def installation():
+    """Same binding as native hds_host_identity.managed_vm_signature, no init."""
+    try:
+        if not APP.is_absolute() or (APP / "secrets").is_symlink():
+            raise ValueError
+        raw = _read(APP / "secrets/managed_vm_identity.json")
+        if not raw or len(raw) > 4096:
+            raise ValueError
+        data = json.loads(raw)
+        key = data["instanceId"]
+        schema = "ytfusion-managed-vm-identity/v1"
+        if data["schema"] != schema or not re.fullmatch("[0-9a-f]{32}", key):
+            raise ValueError
+        return _hash(f"{schema}:{APP.resolve()}:{key}")
+    except (ValueError, KeyError, TypeError, OSError):
+        raise Outcome("blocked", "identity_unverified") from None
+
+
+def _policy(instance):
+    content = _read(STATE / POLICY)
+    if content is None:
+        return {"instance": instance, "mode": "off"}
+    doc = json.loads(content)
+    if doc["instance"] != instance:
+        raise Outcome("blocked", "identity_unverified")
+    if doc["mode"] not in ENABLE.values() or not re.fullmatch("[0-9a-f]{64}", doc["binding"]):
+        raise ValueError
+    for field in ("approved", "lastDaily", "renewed"):
+        stamp = doc.get(field, 0)
+        if type(stamp) is not int or not 0 <= stamp <= time.time():
+            raise ValueError
+    if not doc["approved"]:
+        raise ValueError
+    return doc
+
+
+def _supervisor():
+    path = STATE / "supervisor.pid"
+    try:
+        if path.is_symlink():
+            raise ValueError
+        pid = int(path.read_text().strip())
+        if pid <= 1:
+            raise ValueError
+        proc = Path("/proc") / str(pid)
+        if proc.stat().st_uid != os.getuid():
+            raise ValueError
+        if os.fsencode(STATE / "supervise-native.sh") not in (proc / "cmdline").read_bytes().split(b"\0"):
+            raise ValueError
+        return pid
+    except FileNotFoundError:
+        if Path("/proc/self/cmdline").is_file():
+            return None
+    except (OSError, ValueError):
+        pass
+    raise Outcome("blocked", "supervisor_unverified")
+
+
+def _verify_peer(sock, pid):
+    # Check ownership of each new connection *before* sending a credential.
+    peer, uid, _ = struct.unpack("3i", sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    proc = Path("/proc") / str(peer)
+    if (not pid or uid != os.getuid() or (proc / "cwd").resolve() != APP.resolve()
+            or f"PPid:\t{pid}" not in (proc / "status").read_text().splitlines()
+            or b"src.hds_startup:create_app" not in (proc / "cmdline").read_bytes().split(b"\0")
+            or b"YTFUSION_HOST_IDENTITY=managed-vm" not in (proc / "environ").read_bytes().split(b"\0")):
+        raise Outcome("blocked", "engine_not_identified")
+
+
+def _request(pid, path, session=None, form=None):
+    # Never use a proxy, follow redirects, forward headers, or print response bodies.
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    with sock, contextlib.closing(http.client.HTTPConnection("127.0.0.1")) as client:
+        sock.settimeout(3)
+        try:
+            sock.connect(str(STATE / "native.sock"))
+        except OSError as e:
+            if path == "/ping" and e.errno in (errno.ENOENT, errno.ECONNREFUSED):
+                if pid:
+                    raise Outcome("starting", "starting") from None
+                raise Outcome("cold", "engine_cold") from None
+            raise
+        _verify_peer(sock, pid)
+        client.sock = sock
+        headers = {"Connection": "close"}
+        if session:
+            headers["Cookie"] = "session=" + session
+        if form:
+            headers.update({"Origin": "http://127.0.0.1", "Content-Type": "application/x-www-form-urlencoded"})
+        client.request("POST" if form else "GET", path, form, headers)
+        with client.getresponse() as response:
+            if path != "/login" and response.status == 200:
+                if response.headers.get_content_type() != "application/json":
+                    raise Outcome("blocked", "engine_not_identified")
+                value = json.loads(response.read(2 * 1024 * 1024 + 1))
+                if not isinstance(value, dict) or (path == "/ping" and value.get("ping") != "pong"):
+                    raise Outcome("blocked", "engine_not_identified")
+            return response.status, response.headers.get_all("Set-Cookie", [])
+
+
+def _claim(*args):
+    result = subprocess.run(
+        [sys.executable, str(STATE / "bootstrap-claim.py"), *args],
+        env={**os.environ, "BOOTSTRAP_STATE_DIR": str(STATE)},
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=3, check=True,
+    )
+    return json.loads(result.stdout)
+
+
+def _probe():
+    claim = _claim("read")
+    auth_block = (claim.get("reason") == "auth_not_ready" and claim.get("state") == "blocked"
+                  and claim.get("interrupted_jobs") == 0 and bool(claim.get("claim_id")))
+    if claim["state"] == "starting":
+        raise Outcome("starting", "starting")
+    if claim.get("interrupted_jobs", 0) or (claim["state"] not in ("idle", "ready") and not auth_block):
+        reason = claim.get("reason")
+        if reason in ("active_work_present", "interrupted_work_present", "inspection_unavailable"):
+            raise Outcome("blocked", reason)
+        raise Outcome("blocked", "recovery_blocked")
+    pid = _supervisor()
+    if _request(pid, "/ping")[0] != 200 or _request(pid, "/api/status")[0] != 401:
+        raise Outcome("blocked", "engine_not_identified")
+    return pid, claim.get("claim_id") if auth_block else None
+
+
+def _cookie(raw):
+    # Keep other entries and file comments. Reject ambiguous host cookies.
+    found = None
+    for idx, line in enumerate((raw or b"").decode("utf-8").splitlines()):
+        line = line.removeprefix("#HttpOnly_")
+        fields = line.split("\t")
+        if len(fields) < 6 or fields[0] not in ("127.0.0.1", ".127.0.0.1") or fields[5] != "session":
+            continue
+        if (found or len(fields) != 7 or fields[2:4] != ["/", "FALSE"]
+                or not re.fullmatch(r"[a-zA-Z0-9._+=/-]{1,8192}", fields[6])):
+            raise ValueError
+        found = idx, fields[6], int(fields[4])
+    return found or (None, None, 0)
+
+
+def _issued(headers, now):
+    cookies = [h for h in headers if h.lstrip().startswith("session=")]
+    if len(cookies) == 1:
+        parsed = SimpleCookie(cookies[0])
+        if set(parsed) == {"session"}:
+            c = parsed["session"]
+            if (c["path"] == "/" and c["httponly"] and not c["domain"] and not c["secure"]
+                    and re.fullmatch(r"[a-zA-Z0-9._+=/-]{1,8192}", c.value)
+                    and c["max-age"].isdigit() and 0 < int(c["max-age"]) <= 14 * DAY):
+                return c.value, now + int(c["max-age"])
+    return None, 0
+
+
+def _save_cookie(raw, index, token, expiry, policy, now, login):
+    if (installation() != policy["instance"] or _read(STATE / JAR) != raw
+            or _policy(policy["instance"]) != policy or os.path.lexists(STATE / STOP)):
+        raise Outcome("blocked", "session_changed")
+    lines = (raw.decode() if raw is not None else "# Netscape HTTP Cookie File").splitlines()
+    row = f"#HttpOnly_127.0.0.1\tFALSE\t/\tFALSE\t{expiry}\tsession\t{token}"
+    if index is None:
+        lines.append(row)
+    else:
+        lines[index] = row
+    _replace(JAR, ("\n".join(lines) + "\n").encode())
+    if not login:
+        # A crash between these two replacements disables further renewal.
+        policy.update(binding=_hash(token), renewed=now)
+        _replace(POLICY, json.dumps(policy).encode())
+
+
+def _operate(action, result, credentials):
+    now = int(time.time())
+    if action == "disable":
+        (STATE / POLICY).unlink(missing_ok=True)
+        result["dailyConfigured"] = False
+        if _claim("cancel_daily").get("result") != "cancelled":
+            raise Outcome("blocked", "recovery_blocked")
+        raise Outcome("disabled", "disabled")
+    if action == "stop":
+        _replace(STOP, b"paused\n")
+    if action in ("stop", "resume") or os.path.lexists(STATE / STOP):
+        # A pause must still work with an unreadable policy. No socket probe
+        # or session access is needed to distinguish stored from active consent.
+        with contextlib.suppress(Outcome, ValueError, KeyError, OSError, TypeError):
+            result["dailyConfigured"] = _policy(installation())["mode"] == "daily"
+        if action == "resume":
+            if _claim("resume").get("result") != "resumed":
+                raise Outcome("blocked", "recovery_blocked")
+            raise Outcome("disabled", "resumed")
+        raise Outcome("stopped", "owner_stopped")
+    policy = _policy(installation())
+    result["dailyConfigured"] = policy["mode"] == "daily"
+    raw = _read(STATE / JAR)
+    index, current, expiry = _cookie(raw)
+    until = policy.get("approved", 0) + WINDOW if policy["mode"] != "off" else 0
+    inactive = None
+    if not until:
+        inactive = "disabled"
+    elif now >= until:
+        inactive = "policy_expired"
+    elif not current or policy["binding"] != _hash(current):
+        inactive = "approval_required"
+    result.update(renewUntil=_iso(until) if inactive != "approval_required" else None, expiresAt=_iso(expiry),
+                  renewedAt=_iso(policy.get("renewed")) if inactive != "approval_required" else None,
+                  lastDailyAt=_iso(policy.get("lastDaily")), useAllowed=not inactive,
+                  dailyAllowed=policy["mode"] == "daily" and not inactive)
+    if action == "daily":
+        if not result["dailyAllowed"]:
+            raise Outcome("disabled", inactive or "disabled")
+        policy["lastDaily"] = now
+        result["lastDailyAt"] = _iso(now)
+        _replace(POLICY, json.dumps(policy).encode())
+    try:
+        pid, pending_auth = _probe()
+        needs = None
+        headers = []
+        if not current:
+            needs = "session_missing"
+        elif expiry and expiry <= now:
+            needs = "session_expired"
+        else:
+            status, headers = _request(pid, "/api/status", current)
+            if status == 401:
+                needs = "session_rejected"
+            elif status != 200:
+                raise Outcome("blocked", "engine_not_identified")
+        if needs and credentials is None:
+            raise Outcome("sign_in", needs)
+        if credentials is not None and not needs:
+            reason = "already_signed_in"
+        elif action in ENABLE:
+            if (installation() != policy["instance"] or _read(STATE / JAR) != raw
+                    or _policy(policy["instance"]) != policy or os.path.lexists(STATE / STOP)):
+                raise Outcome("blocked", "session_changed")
+            until = now + WINDOW
+            policy = {"instance": policy["instance"], "mode": ENABLE[action],
+                      "approved": now, "binding": _hash(current)}
+            _replace(POLICY, json.dumps(policy).encode())
+            result.update(renewUntil=_iso(until), useAllowed=True, dailyAllowed=policy["mode"] == "daily",
+                          dailyConfigured=policy["mode"] == "daily",
+                          lastDailyAt=None, renewedAt=None)
+            reason = "renewed" if expiry and expiry < now + 2 * DAY else "enabled"
+        elif credentials is not None:
+            username, password = credentials
+            if not isinstance(username, str) or not username or not isinstance(password, str) or not password:
+                raise Outcome("blocked", "login_unverified")
+            status, headers = _request(pid, "/login", form=urlencode({"username": username, "password": password}))
+            if status != 303:
+                raise Outcome("sign_in", "login_rejected")
+            reason = "signed_in"
+        elif not inactive and action in ("use", "daily") and now - policy.get("renewed", 0) >= RENEW_INTERVAL:
+            reason = "renewed"
+        else:
+            reason = inactive if inactive in ("approval_required", "policy_expired") else "authenticated"
+        if reason in ("renewed", "signed_in"):
+            token, expires = _issued(headers, now)
+            if not token or token == current or (not needs and expires <= expiry):
+                if needs:
+                    raise Outcome("blocked", "login_unverified")
+                reason = "renewal_unavailable"
+            elif _request(pid, "/api/status", token)[0] != 200:
+                raise Outcome("blocked", "login_unverified")
+            else:
+                _save_cookie(raw, index, token, expires, policy, now, bool(needs))
+                result["expiresAt"] = _iso(expires)
+                if needs:
+                    result.update(useAllowed=False, dailyAllowed=False, renewUntil=None, renewedAt=None)
+                else:
+                    result.update(renewed=True, renewedAt=_iso(now))
+        if pending_auth and _claim("confirm_auth", pending_auth).get("result") != "published":
+            raise Outcome("blocked", "recovery_blocked")
+        return "ready", reason
+    except (OSError, http.client.HTTPException):
+        raise Outcome("blocked", "service_unavailable") from None
+
+
+def _run(action, credentials=None, *, reserve=False):
+    claim_id = None
+    result = dict(checkedAt=_iso(time.time()), expiresAt=None, renewed=False, renewUntil=None,
+                  renewedAt=None, lastDailyAt=None, dailyAllowed=False, dailyConfigured=None, useAllowed=False)
+    try:
+        with _lock():
+            try:
+                state, reason = _operate(action, result, credentials)
+            except Outcome as outcome:
+                if (not reserve or action != "daily" or not result["dailyAllowed"]
+                        or outcome.args != ("cold", "engine_cold")):
+                    raise
+                # Second cold probe, stop/approval check and claim are inside
+                # one session lock. No claim ID is part of a public result.
+                claim = _claim("claim_daily")
+                if claim.get("result") == "claimed":
+                    claim_id = claim["claim_id"]
+                elif claim.get("result") != "coalesced":
+                    raise Outcome("blocked", "recovery_blocked")
+                state, reason = "starting", "starting"
+    except Outcome as outcome:
+        state, reason = outcome.args
+    except Exception:
+        state, reason = "blocked", "state_unavailable"
+    if state == "sign_in":
+        result.update(useAllowed=False, dailyAllowed=False, renewUntil=None, renewedAt=None)
+    return dict(result, state=state, reason=reason), claim_id
+
+
+def health(action="check"):
+    if action not in COMMANDS:
+        raise ValueError("unsupported action")
+    return _run(action)[0]
+
+
+def login(username, password):
+    return _run("login", (username, password))[0]
+
+
+def reserve_daily():
+    """Private scheduler only. Return one guarded claim or an updated probe."""
+    return _run("daily", reserve=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
+        sys.exit("Unsupported native health operation")
+    print(json.dumps(health(sys.argv[1])))
