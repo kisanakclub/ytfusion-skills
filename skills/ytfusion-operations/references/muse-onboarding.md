@@ -903,10 +903,12 @@ the verified installation. Return only the following evidence to the adapter.
   `check-now`. Open the saved task for details. Keep commands, private
   request IDs, file locations, credentials and raw records out of this projection.
 
-An existing installation under review with missing evidence and no known
-pending milestone shows **History incomplete**. With no verified milestones
-it shows no percentage. A working **Connected** session can coexist with
-missing historical evidence. Review the checkpoint without reinstalling.
+On existing installations with no active setup task or pending milestone,
+**System Status → Installation** shows the known revisions and verified
+Space count when available. Expand **Setup Assistant → Setup history** for
+an optional review. If all four milestones are unknown, the percentage and
+stage list stay hidden. Retain any partial evidence and keep actual tasks
+and pending stages visible. Review the checkpoint without reinstalling.
 **Verification pending** covers checks still outstanding or unavailable.
 **Open task** needs the matching owner task in the list or the supported
 `openMuseTask` action.

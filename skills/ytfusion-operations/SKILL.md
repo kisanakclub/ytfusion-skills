@@ -39,8 +39,9 @@ existing guides; they do not authorize editing or publishing either repository.
    mounts Quick Actions first, then YT Upload, Channel Analytics and Connections.
    In **Agent Setup → Muse**, use **New setup** for a fresh installation or
    **Existing Muse** for targeted help. Check actual status in **Quick Actions
-   → System Status** on the assigned Muse account. **History incomplete** alone
-   requires no reinstall. Setup and Google account changes use
+   → System Status** on the assigned Muse account. On older installations,
+   **Setup Assistant → Setup history** offers an optional review of missing
+   records. No reinstall is needed. Setup and Google account changes use
    [Muse Desktop](references/muse-onboarding.md#desktop-for-setup-browser-for-daily-work).
    Daily work with saved connections can use browser chat/Spaces.
    For a new Muse, follow the required architecture in [Muse contract](references/muse-contract.md#required-architecture-for-a-new-muse)

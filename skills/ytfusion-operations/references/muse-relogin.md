@@ -42,10 +42,10 @@ separate approvals and cannot repair a rejected sign-in.
   The owner does not supply a password for the approved fresh VM setup.
 - **Cold, starting, stopped or blocked** follows [native recovery](native-space.md).
   A timeout or a paused engine does not establish that login expired.
-- **History incomplete** or **Verification pending** follows
-  [Setup Assistant](muse-onboarding.md#setup-assistant). Use **Copy setup
-  request** to review saved evidence if needed. Missing history alone does
-  not call for another login or installation.
+- Open [Setup Assistant](muse-onboarding.md#setup-assistant) for **Verification
+  pending** or an optional review under **Setup history**. Use **Copy setup
+  request** to review saved evidence if needed. Missing history alone requires
+  neither a new login nor a reinstall.
   Retain its verified milestones when a session expires. A replacement session
   cannot confirm missing setup evidence. For an expired Muse account, sign in
   to Muse. For rejected Google grants, use the affected account's connection

@@ -34,7 +34,7 @@ a cold service.
 | Trust this Muse | Approve restoration of a genuinely expired session only on this installation, up to the existing on-use deadline. Turn off to retire recovery and keep the current session. |
 | Copy session request | If direct permission controls are unavailable, copy the request to review the session options in the same private Muse account. |
 | Copy sign-in request | When guided sign-in cannot start directly, ask the same private Muse account to resume the existing sign-in task. |
-| Copy setup request | Request a read-only review. A connected installation with missing historical evidence can show **History incomplete**. Return to the active task to continue setup. |
+| Copy setup request | For older installations with no outstanding task or step, expand **Setup Assistant → Setup history** to request a read-only review. Use **Installation** to check confirmed versions. Return to an active task to continue setup. |
 | Approval needed | Reauthorize the current valid session or disable its renewal mode. A saved daily task can still consume quota while renewal is inactive. |
 | Schedule missing | Use **Revoke renewal** to clear the remaining policy or enable the schedule again with approval. |
 | Daily check · Not verified | Check the owner's existing schedule in Muse. The Space cannot verify it. Never infer an Off state or create a duplicate. A host without scheduling can still offer independent on-use renewal. |
@@ -59,10 +59,14 @@ connection procedure. Neither is fixed by renewing YtFusion.
 [Desktop System Status](../../muse-system-1180.png) · [Mobile System Status](../../muse-system-390.png) ·
 [Desktop consent](../../muse-health-desktop.png) · [Daily check history](../../muse-system-daily.png) · [Mobile recovery](../../muse-health-mobile.png).
 [Trust confirmation](../../muse-trust-1180.png) · [Private operator fallback](../../muse-operator-390.png) ·
-[Recent account checks](../../muse-status-access.png).
-Synthetic captures from `tests/preview_muse_health.py` use YtFusion
-revision `6c1914fa8e40cfa838495178ab6c1e30eb8cb577` and the native template
-with SHA-256 `a7b74de14481c4b1820c18ffaa47ce07746f2eca37d250ae638c16cd460198e0`.
+[Recent account checks](../../muse-status-access.png) · [Existing installation](../../muse-existing.png) ·
+[Optional history review](../../muse-setup-history.png).
+Synthetic captures come from `tests/preview_muse_health.py`. The existing
+installation, optional history review and private operator fallback use
+YtFusion `8464adc84704e6cc9295c2496f6022e536cc6646` and template SHA-256
+`be089f2b8fb2598a94621ce93f63e0b4ccbb12b3187e7d5e9dcf9eed8b686900`.
+The unchanged examples use `6c1914fa8e40cfa838495178ab6c1e30eb8cb577` and
+template SHA-256 `a7b74de14481c4b1820c18ffaa47ce07746f2eca37d250ae638c16cd460198e0`.
 The example progress and schedule are fixture values. Verify each live owner
 independently.
 
@@ -186,6 +190,13 @@ channel or Drive workspace. A setup checkpoint does not verify a Google grant.
 In the other three Spaces use one empty connected
 sibling slot outside any region replaced by native refresh. Extract the same
 card from the assigned source commit and verify both hashes in `health-ui.json`.
+Use the same installation time zone on all four Spaces. Set `page.museTimeZone`
+on Quick Actions and `slot.museTimeZone` on each sibling before mounting the
+card (for example, `Asia/Jakarta` for WIB). Without a valid installation
+zone, session timestamps use the viewer's zone. Keep the scheduler zone for
+scheduled checks. Verify **Last checked** and **On-use renewal until** against
+the same instant, including a date change at midnight. Keep stored timestamps
+and renewal deadlines unchanged.
 Bind the optional viewer method `api.openMuseSystemStatus()` only for a
 verified destination on the same account and installation. It takes no URL
 or parameters. Without it, keep the directions to Quick Actions visible.
@@ -195,6 +206,7 @@ python3 "$KIT/health/extract_ui.py" "$SOURCE_REPO" "$FULL_COMMIT" "$OUTPUT_DIR"
 ```
 
 ```js
+slot.museTimeZone = installationTimeZone; // Same assigned zone as Quick Actions.
 const dispose = installMuseHealth(slot, api);
 mountHealthCard(slot);  // from the generated health-ui.mjs
 // During unmount call dispose() and remove the slot.
