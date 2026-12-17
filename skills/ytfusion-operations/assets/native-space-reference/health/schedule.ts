@@ -1,5 +1,11 @@
 import type { Schedule } from "./bridge";
 
+// Use only after confirming that the owner has no existing task or preferred
+// time. An unknown schedule must stay null. This does not schedule a run.
+export function midnightProposal(): Schedule {
+  return {enabled: false, time: "00:00", timeZone: "Asia/Jakarta", nextRunAt: null};
+}
+
 type Policy = {
   state: string; dailyAllowed: boolean; dailyConfigured: boolean | null; useAllowed: boolean;
   renewalMode: "off" | "use" | "daily" | null; policyRevision?: string;

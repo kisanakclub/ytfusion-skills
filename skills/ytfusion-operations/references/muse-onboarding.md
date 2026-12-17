@@ -26,8 +26,9 @@ permissions in **Quick Actions → System Status** on the intended Muse account.
   [mobile](../assets/agent-setup-muse-mobile.png)). Check the Mac requirements,
   enter the account assignment and choose future-job preferences. Select
   **Copy setup instructions** and paste the result in private chat in **Muse Desktop**.
-  Follow **Verify installation** after handoff. **Recommended settings** are
-  optional and may be skipped without affecting setup progress.
+  Follow **Verify installation** after handoff. Under [**Recommended settings**](../assets/agent-setup-recommended.png),
+  offer the [session options](#keep-the-same-session-across-spaces) after
+  sign-in. Skipping them has no effect on setup progress.
 - **Existing Muse** ([desktop](../assets/agent-setup-session.png),
   [mobile](../assets/agent-setup-session-mobile.png)). Keep the existing
   assignment. Choose **System Status** for directions, **Sign-in & session**
@@ -37,8 +38,9 @@ permissions in **Quick Actions → System Status** on the intended Muse account.
   Google change. **Update YtFusion & skills** prepares a separate maintenance
   request for an idle installation. None of these require the new setup form.
 
-The four Agent Setup examples are synthetic captures from
-`tests/preview_agent_setup.py` at YtFusion revision `86653c4f82e426abe0cb36481a92c99245df4501`.
+The Agent Setup examples are synthetic captures from `tests/preview_agent_setup.py`
+at YtFusion revision `cfe6477b61aab10e569e23426bee90ec11d7dea4`.
+The SHA-256 of `src/templates/agent_setup.html` is `fee18758bbddc652d0f7c267cdc883d5e1138b1776577c4fd7e02ed07645e59f`.
 The Add Channel and Tasks examples come from `tests/preview_muse_quick_actions.py`
 at YtFusion revision `9dbcecdc1b8c28482660a1174178ddfe540b8dfa`.
 
@@ -283,15 +285,27 @@ During native setup, install the [service panel and host checks](../assets/nativ
 Verify the first login before enabling any upkeep. Install the supervisor's
 private state binding and the authorized worker hook in all four Spaces.
 Keep renewal, trusted recovery and daily scheduling off on a new installation.
-Preserve existing choices on an update. In Muse, check **Quick Actions →
-System Status → Sign-in & session** first. The local guide under **Agent Setup
-→ Muse → Existing Muse → Sign-in & session** offers three paths.
+Preserve existing choices on an update. In Muse, open **Quick Actions →
+System Status → Sign-in & session**. The side panel shows **Session flow**
+when guidance is available. Select **Connection map** to inspect devices and
+accounts. Switching diagrams leaves the session and permissions unchanged.
+The local guide under **Agent Setup → Muse → Existing Muse → Sign-in & session**
+offers three paths.
 
 | Local guide | Owner action on the assigned Muse |
 | --- | --- |
 | **Renewal** | For a valid session, offer **Renew on use** without a schedule. After activation, **Trust this Muse** needs separate approval to restore a genuinely expired session on this installation during use. Both end at the same deadline, at most 90 days after the first approval. If direct controls are unavailable, use **Copy session request** to review options. |
 | **Sign in again** | If **Check now** confirms **Sign in required**, resume [the original sign-in task](muse-relogin.md). Use **Copy sign-in request** if guided sign-in is unavailable. |
-| **Daily check** | Review **Advanced settings** and the assigned schedule. **Copy schedule request** asks for a review. Agree on time, zone, quota and renewal before any change. **Not verified** means the schedule could not be confirmed. Never create a duplicate. |
+| [**Daily check**](../assets/agent-setup-daily.png) | Review **Advanced settings** and the assigned schedule. **Copy schedule request** asks for a review. For **Not verified**, check **Scheduled tasks** in Muse before making any proposal. Preserve all existing tasks, including paused ones. |
+
+For new setup and schedule reviews, offer one optional daily check of the
+YtFusion service and session on the assigned VM. Suggest **00:00 WIB**
+(Asia/Jakarta) only after confirming there is no task and no preferred time.
+Keep **Renew on use** as the lower-quota option for a valid session. A daily
+task can consume Muse quota even while the owner is away. Obtain explicit
+approval for the recurrence, time, zone, quota and 90-day permission to
+renew a still-valid session. Follow the [daily task procedure](../assets/native-space-reference/health/README.md#enable-or-cancel-one-daily-run)
+before changing modes. Never create a second task or infer consent from setup.
 
 Paste only the relevant request in private chat on that same account. Copying
 does not send a message, start a task or authorize a change. After approval,
@@ -805,8 +819,23 @@ cannot open that view, omit the callback and keep the local check and manual
 navigation hint. Use `src/templates/muse_quick_actions.html` and its
 native styles, including the expanded action's tinted heading, thin left
 accent and solid lighter body with a visible boundary. Keep the rest of the
-native palette intact; do not apply a separate Space theme. Resolve its
-`data-muse-action` links to this owner's
+native palette intact. Use the real application view for deployment. The
+`preview=1` route is a local demonstration with synthetic accounts and
+disabled actions.
+
+When rendering the template for a standalone Space, use a Jinja loader
+rooted at the assigned app's `src/templates`. The base shell must include
+`head_styles`, `content` and `scripts` in that order, with the matching
+`src/static/css/agent_setup.css`. Preserve the inline guide CSS, SVG symbols
+and guide renderer from `partials/agent_setup_guide.css`,
+`partials/agent_setup_art.html` and `partials/agent_setup_guide.js`.
+Mount owner adapters before the Quick Actions renderer runs. Check that
+the published viewer contains no sample tasks. In **System Status**, verify
+that opening **Sign-in & session** can show **Session flow**, switching to
+**Connection map** preserves form state, and closing the section restores
+the map. On narrow screens check that the guide fits above the details.
+
+Resolve the `data-muse-action` links to this owner's
 Drive Inbox and Upload Queues views, Channel Analytics and Connections Spaces. Discover their
 actual destinations on this account. Schedule, performance, upload diagnostics and Add Channel forms prepare commands for
 the user. Add Channel shows the Muse Desktop requirement in the form and

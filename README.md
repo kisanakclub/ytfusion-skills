@@ -137,10 +137,10 @@ mengelola instalasi yang sudah ada tanpa mengisi ulang data channel.
 
 | Kebutuhan | Tempat dan tindakan |
 | --- | --- |
-| Cek koneksi saat ini | Di akun Muse yang dituju, buka **Quick Actions → System Status → Check now**. Halaman lokal YtFusion hanya menampilkan panduan. |
+| Cek koneksi saat ini | Di akun Muse tujuan, buka **Quick Actions → System Status → Sign-in & session → Check now**. Halaman lokal YtFusion hanya menampilkan panduan dan contoh. |
 | Login ulang | Saat muncul **Sign in required**, pilih **Sign in again**. Jika tombol tidak tersedia, gunakan **Copy sign-in request** dan ikuti [panduan login ulang](skills/ytfusion-operations/references/muse-relogin.md). |
 | Tetap masuk tanpa jadwal | Di **Sign-in & session**, tinjau **Renew on use** saat sesi masih valid. Setelah aktif, **Trust this Muse** dapat memulihkan sesi yang habis pada instalasi yang sama. Kedua izin perlu persetujuan terpisah dan berakhir bersamaan, maksimal 90 hari sejak persetujuan awal. |
-| Pemeriksaan terjadwal | Lihat **Advanced settings**. [Daily check](skills/ytfusion-operations/assets/native-space-reference/health/README.md) bersifat opsional dan bisa memakai kuota. Pastikan jam dan zona waktu sebelum menyetujui. Jika statusnya **Not verified**, periksa Scheduled tasks di Muse. |
+| Cek layanan dan sesi YtFusion di VM setiap hari | Di **Sign-in & session → Advanced settings**, lihat [Daily check](skills/ytfusion-operations/assets/native-space-reference/health/README.md#enable-or-cancel-one-daily-run). Muse menawarkan **00:00 WIB** (Asia/Jakarta) jika jadwal dipastikan kosong dan kamu belum memilih jam lain. Jika statusnya **Not verified**, periksa **Scheduled tasks** di Muse dulu. |
 | Mengelola akun atau aplikasi | Buka **Existing Muse**. Pilih **Add channel**, **Reconnect Google**, **Update YtFusion & skills** atau **Troubleshooting**. Gunakan Muse Desktop di Mac untuk perubahan akun Google. |
 
 Jika persetujuan langsung belum tersedia, gunakan **Copy session request**
@@ -150,6 +150,12 @@ Menyalin permintaan tidak mengirim pesan atau memberikan izin. Setelah
 persetujuan, periksa **Renew on use** dan **Permission until** di Muse.
 **Last renewal** menunjukkan perpanjangan yang benar-benar berhasil.
 Jangan kirim kata sandi melalui chat.
+
+Untuk meninjau jadwal, gunakan **Existing Muse → Sign-in & session → Daily check
+→ Copy schedule request**. **Daily check** bisa memakai kuota Muse dan hanya
+bisa memperpanjang sesi yang masih berlaku. Lihat hasil dan waktu eksekusi di
+Muse untuk memastikan tugas berjalan. Untuk menghemat kuota, pilih **Renew
+on use** tanpa tugas harian.
 
 **Telegram di Muse Private bersifat opsional.** Ikuti
 [panduan koneksi dan notifikasi](skills/ytfusion-operations/references/muse-telegram.md).
@@ -209,9 +215,13 @@ kolom alamat receiver pada task yang sama, lalu lanjutkan consent Google.
 Ikuti references/muse-relogin.md dan assets/native-space-reference/health/README.md
 untuk pemeriksaan Mac dan status YtFusion di keempat Space. Pertahankan
 pengaturan yang ada. Sesudah login tawarkan Renew on use tanpa jadwal dan
-jelaskan Trust this Muse dengan persetujuan terpisah. Pemilik boleh melewati
-keduanya. Daily check perlu izin khusus untuk jadwal, zona waktu, durasi dan
-kuota. Jangan mengaktifkan opsi apa pun hanya karena setup selesai.
+jelaskan Trust this Muse dengan persetujuan terpisah. Jika jadwal dipastikan
+kosong dan pemilik belum memilih waktu lain, tawarkan Daily check layanan dan
+sesi YtFusion di VM setiap hari pukul 00:00 WIB (Asia/Jakarta) sebagai alternatif.
+Minta persetujuan khusus untuk jam, zona waktu, kuota Muse dan izin 90 hari
+untuk memperpanjang sesi yang masih berlaku. Semua opsi boleh dilewati. Jangan
+membuat jadwal jika statusnya belum diketahui. Bedakan jadwal yang tersimpan
+dari hasil pemeriksaan yang sudah berjalan.
 Pasang skill terkait dan verifikasi discovery. Kumpulkan sekali data yang belum
 ada: akses GitHub, pemilik GCP/profil browser, channel, Drive/sumber dan branding.
 Akun boleh berbeda; jangan menebak akun atau memakai data pilot. Buat project

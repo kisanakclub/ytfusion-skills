@@ -2,7 +2,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createMuseHealth} from "../skills/ytfusion-operations/assets/native-space-reference/health/bridge.ts";
-import {configureDaily} from "../skills/ytfusion-operations/assets/native-space-reference/health/schedule.ts";
+import {configureDaily, midnightProposal} from "../skills/ytfusion-operations/assets/native-space-reference/health/schedule.ts";
 import {installMuseHealth} from "../skills/ytfusion-operations/assets/native-space-reference/health/mount.ts";
 
 const checkedAt = "2026-01-15T12:00:00.000Z";
@@ -321,7 +321,7 @@ test("expired trusted device can restore on use without exposing consent control
 function installation() {
   let pending = Promise.resolve();
   const changes = [];
-  const schedule = {...plan};
+  const schedule = midnightProposal();
   const policy = {...ready, policyRevision:"a".repeat(64)};
   const host = {
     exclusive: run => {
@@ -353,8 +353,14 @@ function installation() {
 
 test("two Spaces share one daily schedule, approval and expiry, renewed only on explicit reauthorization", async () => {
   const {space, policy, changes} = installation();
+  const initial = await space().checkMuseHealth();
+  assert.equal(initial.daily.enabled, false);
+  assert.equal(initial.daily.nextRunAt, null);
+  assert.deepEqual(changes, []);
   const [first, second] = await Promise.all([space(),space()].map(api => api.setMuseDailyHealth({enabled:true})));
   assert.equal(first.daily.enabled, true);
+  assert.equal(first.daily.time, "00:00");
+  assert.equal(first.daily.timeZone, "Asia/Jakarta");
   assert.equal(second.dailyAllowed, true);
   assert.deepEqual(changes, ["approve-true", "schedule-true", "enable-daily"]);
   changes.length = 0;

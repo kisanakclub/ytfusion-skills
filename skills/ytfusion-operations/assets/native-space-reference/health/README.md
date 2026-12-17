@@ -7,9 +7,12 @@ schedule per owner and installation. Routine use works with the schedule off.
 
 ## What the owner sees
 
-Open **Quick Actions → System Status** on the intended Muse account to inspect
-the service, sign-in and renewal choices. **Advanced settings** contains the
-optional daily check. Use the [Setup Assistant](../../../references/muse-onboarding.md#setup-assistant)
+Open **Quick Actions → System Status → Sign-in & session** on the intended
+Muse account to inspect the service, sign-in and renewal choices. The side
+panel shows **Session flow** when available. Switch to **Connection map**
+or close the session section to return to the device and account diagram.
+**Advanced settings** shows the daily schedule and its available run history.
+Use the [Setup Assistant](../../../references/muse-onboarding.md#setup-assistant)
 to review the existing setup checkpoint. The compact YtFusion row in YT Upload,
 Channel Analytics and Connections keeps **Check now** available. It checks the
 local service without launching it, extending the session or contacting Google.
@@ -50,11 +53,11 @@ requires Muse sign-in. A rejected Google grant requires the relevant Google
 connection procedure. Neither is fixed by renewing YtFusion.
 
 [Desktop System Status](../../muse-system-1180.png) · [Mobile System Status](../../muse-system-390.png) ·
-[Desktop consent](../../muse-health-desktop.png) · [Mobile recovery](../../muse-health-mobile.png).
+[Desktop consent](../../muse-health-desktop.png) · [Daily check history](../../muse-system-daily.png) · [Mobile recovery](../../muse-health-mobile.png).
 [Trust confirmation](../../muse-trust-1180.png) · [Private operator fallback](../../muse-operator-390.png).
 Synthetic captures from `tests/preview_muse_health.py` use YtFusion
-commit `86653c4f82e426abe0cb36481a92c99245df4501` and the native template
-with SHA-256 `081027a7b07ef64e9731c2e07179e4ea6cf14e2b780efde7f65daa81f97c18ad`.
+revision `cfe6477b61aab10e569e23426bee90ec11d7dea4` and the native template
+with SHA-256 `0d892bbaba8b9c028a5d081a9ee82529c0d6045f85ea4b23856fdf65818c9251`.
 The example progress and schedule are fixture values. Verify each live owner
 independently.
 
@@ -306,18 +309,30 @@ a live clock, session or policy for a test.
 ## Enable or cancel one daily run
 
 Use a supported persistent Muse task in authorized agent context. A browser
-timer or VM-local cron cannot prove a sleeping VM will wake. During setup
-offer one local time in the assignment's time zone, for example 05:00
-Asia/Jakarta. Ask for the actual owner's choice, cadence, quota and 90-day
-upkeep authorization. Leave it off on a new installation until approved.
+timer or VM-local cron cannot prove a sleeping VM will wake. On new setup or
+an existing owner's request, offer **00:00 WIB (Asia/Jakarta) every day**
+only after verifying there is no task and no preferred time. The check covers
+the assigned VM's YtFusion service and still-valid session. It cannot restore
+an expired session. Leave it off until the owner approves the time, zone,
+daily recurrence, Muse quota use and 90-day renewal permission.
 Do not change any YouTube publishing or Analytics refresh schedule.
+
+For lower quota use, keep **Renew on use** without a recurring task. If the
+owner wants to switch from that mode, explain that **Turn off renewal** also
+revokes **Trust this Muse**. Obtain separate approval and verify the old mode
+is off before offering activation of the daily task. Keep existing choices
+intact when the host cannot verify the requested change.
 
 1. Resolve the existing task by a persistent owner and installation key.
    Use one lock across all Spaces, with server-side idempotency. Return
-   `{enabled, time, timeZone, nextRunAt}` from the real scheduler. Use a
-   disabled row with the proposed time only after verifying absence. Return
-   null on ambiguous or inaccessible state. Omit mutation support if either
-   creation or cancellation cannot be verified.
+   `{enabled, time, timeZone, nextRunAt}` from the real scheduler. Preserve
+   an existing task and its time zone, including a disabled task. Return
+   `null` on ambiguous or inaccessible state. Only for a verified absence,
+   return a disabled proposal using the owner's chosen time and zone or
+   [`midnightProposal()`](schedule.ts) if no preference exists. Use the same
+   verified proposal when creating the approved task. Never substitute a
+   default for an unknown schedule. Omit mutation support if either creation
+   or cancellation cannot be verified.
 2. Implement `requireApproval(enabled, schedule, policyRevision)` on the
    private host. Return `true` only for explicit approval covering this
    owner, installation, session, time, zone, scope, quota and duration.

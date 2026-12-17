@@ -1,7 +1,7 @@
 # Sign in again on a Private Muse VM
 
 **Owner flow.** Choose **Check now** in the affected Space or in **Quick
-Actions → System Status**. If YtFusion shows **Sign in required**, choose
+Actions → System Status → Sign-in & session**. If YtFusion shows **Sign in required**, choose
 **Sign in again** when available. Keep the existing task open. Muse checks
 the approved login route on this installation first. When the task requests
 your Mac, open Muse Desktop with the same Muse account. Verify the device
