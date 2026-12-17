@@ -1,14 +1,49 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {copyFile, mkdtemp, rm} from 'node:fs/promises';
+import {execFile, execFileSync} from 'node:child_process';
+import {promisify} from 'node:util';
+import {copyFile, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {bindNativeHealth} from '../skills/ytfusion-operations/assets/native-space-reference/health/native-host.mjs';
+import {bindNativeHealth, HEALTH_BOOTSTRAP_SOURCE} from '../skills/ytfusion-operations/assets/native-space-reference/health/native-host.mjs';
 import {createMuseHealth} from '../skills/ytfusion-operations/assets/native-space-reference/health/bridge.ts';
 import {installConnectionsTransport} from '../skills/ytfusion-operations/assets/native-space-reference/connections/transport.js';
 import {bindNativeConnectionChecks} from '../skills/ytfusion-operations/assets/native-space-reference/connections/native-host.mjs';
 import {installMuseSetup} from '../skills/ytfusion-operations/assets/native-space-reference/health/setup.ts';
+
+test('Quick Actions and Connections share one real cold claim without starting a service', async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'health-claim-'));
+    t.after(() => rm(dir, {recursive:true, force:true}));
+    const helper = fileURLToPath(new URL('../skills/ytfusion-operations/assets/native-space-reference/host/bootstrap-claim.py', import.meta.url));
+    const reports = [], dispatched = [];
+    const run = promisify(execFile);
+    const cold = async () => ({state:'cold', reason:'engine_cold', checkedAt:new Date().toISOString()});
+    const space = () => createMuseHealth({
+        requireOwner: async () => {}, check:cold, use:cold,
+        async recoverCold() {
+            const {stdout} = await run('python3', ['-I', helper, 'claim', HEALTH_BOOTSTRAP_SOURCE], {
+                encoding:'utf8', env:{PATH:process.env.PATH, BOOTSTRAP_STATE_DIR:dir},
+            });
+            const result = JSON.parse(stdout);
+            reports.push(result.result);
+            if (result.result === 'claimed') dispatched.push(result.claim_id);
+            return result.state;
+        },
+    });
+    const quick = space(), connections = space();
+    assert.equal((await quick.checkMuseHealth()).state, 'offline');
+    assert.deepEqual(reports, []);
+    const rows = await Promise.all([quick.useMuseHealth(), connections.useMuseHealth()]);
+    assert.deepEqual(rows.map(row => row.state), ['starting', 'starting']);
+    assert.deepEqual(reports.sort(), ['claimed', 'coalesced']);
+    assert.equal(dispatched.length, 1);
+    assert.ok(dispatched[0]);
+    await writeFile(join(dir, 'native-health.stopped'), '');
+    assert.equal((await quick.useMuseHealth()).state, 'blocked');
+    assert.equal(reports.at(-1), 'blocked');
+    assert.equal(dispatched.length, 1);
+});
 
 test('private helper in an unassigned installation cannot become ready or accept arbitrary actions', async t => {
     const dir = await mkdtemp(join(tmpdir(), 'health-test-'));

@@ -153,7 +153,21 @@ Use [native-host.mjs](native-host.mjs), [owner-consent.mjs](owner-consent.mjs),
 the existing private transport. Omit unsupported optional callbacks. Have
 `requireOwner` reject unauthorized viewers on every invocation. Use the same
 private claim for `recoverCold` and all other native operations. Never spawn
-a second launcher. `beginSignIn` opens or resumes **one** fixed login task
+a second launcher.
+
+For Quick Actions and Connections, import `HEALTH_BOOTSTRAP_SOURCE` from
+[`native-host.mjs`](native-host.mjs) in the privileged adapter. Use its fixed
+value `manual` for both `bootstrap-claim.py claim manual` and the winning
+task's `bootstrap-native.sh manual <claim_id>`. Keep the source fixed on
+the host. A display name or Space slug such as `muse-quick-actions` is
+rejected as `bad_source`. Upload and Analytics keep their dedicated sources.
+Follow the [shared startup rules](../cold-bootstrap/README.md#coordination-and-completion).
+Verify the actual adapter with a disposable state directory and a stub
+dispatcher. A passive check must dispatch nothing. Two simultaneous cold
+opens must share one claim. A stopped installation must stay paused.
+An already running VM cannot establish cold-start coverage.
+
+`beginSignIn` opens or resumes **one** fixed login task
 on the assigned owner and installation using [Sign in again](../../../references/muse-relogin.md).
 Do not accept a target, command, password, path or arbitrary prompt from the
 browser. Keep terminal steps and transfer receipts private. Recheck the

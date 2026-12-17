@@ -6,6 +6,10 @@ import {promisify} from 'node:util';
 
 const execute = promisify(execFile);
 
+// Quick Actions and Connections share the existing general-purpose source.
+// A Space slug is not a valid bootstrap-claim.py source.
+export const HEALTH_BOOTSTRAP_SOURCE = 'manual';
+
 function validRevision(value) {
     return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 }

@@ -281,8 +281,11 @@ turn an accepted task into successful completion.
 Use the maintained supervisor for an engine crash in the same boot. When the
 supervisor is absent after a cold start or VM replacement, use the existing
 claim-scoped bootstrap path above. Upload, Analytics, Connections and Quick
-Actions must refer to the same installation and shared recovery state. Reuse a
-verified existing recovery bridge; if an additional Space has no wired recovery
+Actions must refer to the same installation and shared recovery state.
+For Connections and Quick Actions bind the [fixed health source](../assets/native-space-reference/health/native-host.mjs)
+(`manual`) in the claim and dispatch. Check the adapter against the real helper
+on disposable state before publishing, including upgrades from older builds.
+Reuse the verified recovery bridge. If another Space has no wired recovery
 operation, expose that concrete gap instead of creating another launcher. Check
 the saved assignment for an intentional owner stop before attempting recovery.
 Preserve active-work inspection, session checks and the instance's managed ID.

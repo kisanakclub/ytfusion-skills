@@ -168,6 +168,14 @@ privileged contract must name exactly the same operations.
 `mount.ts` is the only client-side glue around the bundled native
 frontend; it contains no native business logic.
 
+- **Collection picker.** Only the Space mount omits the host's **Folder HDS**
+  trigger and dialog before native scripts run. A normal open makes no request
+  for `/api/hds/collection-location`. Keep this endpoint outside the connector.
+  Verify the disk indicator, sync controls, Drive **Source folder** filter and
+  Upload Queues remain available. No host path or folder change is required.
+  Run the offline [header smoke test](fixtures/collection-picker.py) with
+  `python3 "$KIT/yt-upload/fixtures/collection-picker.py" "$NATIVE_OUT"`
+  after extraction, with Node 24 and Python Playwright available.
 - **Synthetic-base route parsing.** The viewer may serve the
   document from a `blob:` URL, against which resolving an
   absolute-path reference *throws* — so all routing decisions parse

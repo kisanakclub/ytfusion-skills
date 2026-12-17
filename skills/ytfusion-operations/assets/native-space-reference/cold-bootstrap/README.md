@@ -12,7 +12,7 @@ this overlay. The mount changes signal a check on native 401 or
 `auth_not_ready`. Only the host probe can confirm a sign-in problem.
 Do not turn this event into another dispatch of the user's operation.
 
-1. Configure one private state directory for both Spaces (0700). Install the
+1. Configure one private state directory for all four Spaces (0700). Install the
    canonical host/bootstrap-claim.py, bootstrap-native.sh, supervise-native.sh
    and pyhooks/ from the parent kit there. Fill host placeholders. Set the
    app/collection root from the actual native installation configuration; the
@@ -51,8 +51,14 @@ Do not turn this event into another dispatch of the user's operation.
 
 ## Coordination and completion
 
+The two operation-specific adapters keep `yt-upload` and `channel-analytics`.
+For Quick Actions and Connections use the host constant
+[`HEALTH_BOOTSTRAP_SOURCE`](../health/native-host.mjs) (`manual`) when claiming
+and launching. Never derive the source from the Space slug, a viewer field or
+a task message. Only a confirmed cold opening may call this recovery path.
+
 The helper is the single writer of bootstrap-state.json. Its OS lock serializes
-claim/read/publish/mark_blocked across both Spaces and processes. Claims have a
+claim/read/publish/mark_blocked across all Spaces and processes. Claims have a
 UUID; stale results cannot overwrite a newer claim. An agent task runs only the
 fixed bootstrap script, then records its final result as audit. A delayed task
 must match a still-starting claim before startup; it cannot mint a new claim.

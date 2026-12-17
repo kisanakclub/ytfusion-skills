@@ -11,6 +11,11 @@ existing pilot privately without making every new task another pilot.
 
 ## Reuse the current native CSS
 
+In the Muse header, omit the host-only **Folder HDS** picker and dialog
+using the [Space mount](../../ytfusion-operations/assets/native-space-reference/yt-upload/README.md#part-3--mount).
+Keep the disk and sync indicators and the **Source folder** filter shown
+in the Inbox captures. The native installation retains its folder picker.
+
 Build from the assigned YtFusion checkout's actual styles and template structure.
 Read `src/templates/base.html` for native theme/font/fallback/common controls,
 then `src/templates/yt_upload.html` inline styles and its linked

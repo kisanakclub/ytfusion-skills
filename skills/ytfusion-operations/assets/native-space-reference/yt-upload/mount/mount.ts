@@ -2674,6 +2674,11 @@ export function mountNativeWorkspace(root: HTMLElement) {
   document.body.appendChild(prelude);
 
   root.innerHTML = NATIVE_ASSETS["skeleton.html"] ?? "";
+  // The VM collection picker has no Space operation. Omit its dialog as
+  // well as the button before the native script can probe the host path.
+  // Drive's Source folder filter is independent of this installation setting.
+  root.querySelectorAll("[data-hds-location-open], #hds-location-dialog")
+    .forEach(element => element.remove());
   installHeaderMenuPositioner(root);
 
   // Probe whether inline handler attributes execute at all in this
