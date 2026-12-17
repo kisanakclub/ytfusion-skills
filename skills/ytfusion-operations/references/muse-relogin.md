@@ -1,16 +1,27 @@
 # Sign in again on a Private Muse VM
 
-**Owner flow.** Open the affected Space and choose **Check now**. If YtFusion
-shows **Sign in required**, choose **Sign in again** when available. Open Muse
-Desktop on the Mac signed in to that same Muse account. Keep the current task
-open. When the task provides a Terminal command, verify the named device,
-run the command yourself and type the YtFusion password into the hidden prompt.
-Press Enter. The task should verify the result and resume its read-only check.
-Choose **Check now** again if the Space has not refreshed.
+**Owner flow.** Choose **Check now** in the affected Space or in **Quick
+Actions → System Status**. If YtFusion shows **Sign in required**, choose
+**Sign in again** when available. Keep the existing task open. Muse checks
+the approved login route on this installation first. When the task requests
+your Mac, open Muse Desktop with the same Muse account. Verify the device
+named in the Terminal command, run it yourself and enter the YtFusion password
+at the hidden prompt. After the task verifies login, choose **Check now** if
+the Space has not refreshed.
 
-If no button is available, ask the same private Muse assistant to follow this
-guide for the current task. Never paste a password into chat, a Space, a shared
-document, a support log or the command itself.
+If the host cannot start guided sign-in, copy the recovery instruction from
+**System Status** when available or use **Agent Setup → Muse → Check & restore
+session** on the managing installation. Send only the instruction to the same
+private Muse account. You can also use this wording for the current task.
+
+> Periksa sesi YtFusion perangkat ini. Ikuti muse-relogin.md dan lanjutkan
+> tugas yang sama. Minta izin sebelum transfer privat. Jangan ulangi pekerjaan
+> atau mengubah akun dan jadwal.
+
+Copying only prepares the instruction. A task receipt confirms acceptance.
+Only a fresh authenticated check confirms sign-in. Never paste a password
+into chat, a Space, task replies, a shared document, a support log or the
+command itself.
 
 ## Choose the right recovery
 
@@ -18,6 +29,11 @@ document, a support log or the command itself.
   The owner does not supply a password for the approved fresh VM setup.
 - **Cold, starting, stopped or blocked** follows [native recovery](native-space.md).
   A timeout or a paused engine does not establish that login expired.
+- **Setup incomplete** follows [Setup Assistant](muse-onboarding.md#setup-assistant).
+  Retain its verified milestones when a session expires. A replacement session
+  cannot confirm missing setup evidence. For an expired Muse account, sign in
+  to Muse. For rejected Google grants, use the affected account's connection
+  workflow. Keep these separate from YtFusion sign-in.
 - **Existing sign-in required** needs a fresh authenticated session on the same
   VM. Reuse the normal approved VM-local credential route first if it is already
   configured for this installation. Never initialize a new policy on an existing
@@ -44,6 +60,12 @@ the trusted owner Terminal before generating a request. The owner runs Terminal.
 If a prerequisite is missing, mark this task as waiting for that action and
 resume it after access is confirmed. Never offer shared storage or chat upload
 as a fallback.
+
+If the Space has no paired-device API, have the assigned worker verify the Mac
+on the same task when it can. Otherwise keep the status unverified. During a
+private login handoff set `replyRequired: false` and show only the next safe
+action. The Add channel receiver and general reply box cannot carry a login
+request or response. Keep an interrupted write pending for reconciliation.
 
 ## VM and Mac operator procedure
 

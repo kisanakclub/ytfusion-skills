@@ -18,8 +18,18 @@ client/connection downloads. Follow
 local inventory and explicit export action. Its file-download transport needs
 deployed proof in addition to the existing read/refresh checks.
 
-The user starts in YtFusion **Extra Features → Agent Setup → Muse**, chooses
-future-job preferences, copies the setup instructions and pastes them into Muse.
+The user starts in **Extra Features → Agent Setup → Muse** on their existing
+YtFusion installation, chooses future-job preferences and pastes the setup
+instructions into **Muse Desktop** on the intended account. See the native
+[desktop](../assets/agent-setup-muse.png) and
+[narrow](../assets/agent-setup-muse-mobile.png) examples with synthetic inputs.
+The setup, Add Channel and Tasks examples in this guide come from
+`tests/preview_agent_setup.py` and `tests/preview_muse_quick_actions.py`
+at YtFusion revision `9dbcecdc1b8c28482660a1174178ddfe540b8dfa`.
+For the first two phases, report progress in the original chat. Once the private service
+and login are verified, mount **Quick Actions → System Status → Setup Assistant**
+from the same checkpoint. Continue through the remaining Spaces there and keep
+the chat in sync. On an existing installation, review the recorded setup first.
 That prompt plus this repository must be sufficient procedural input. Do not
 require a separate maintenance agent, a pilot chat, screenshots supplied by the
 user, or access to another Muse instance. The user supplies account choices,
@@ -114,9 +124,11 @@ user-facing version is **Agent Setup → Muse → How it works → Overview**.
 
 ```mermaid
 flowchart TD
-    S["Muse Desktop → same Muse account → Computer Control and private transfer ready"] --> A["GitHub access → install native YtFusion and skills on Muse"]
-    A --> F["One native engine → persistent identity → device name → private bridge"]
-    F --> B["Assigned Google project → enable APIs → branding on Firebase → production consent → Desktop client"]
+    P["Agent Setup → Muse"] --> S["Muse Desktop → same Muse account → Computer Control and private transfer ready"]
+    S --> A["GitHub access → install native YtFusion and skills on Muse"]
+    A --> F["One native engine → persistent identity → device name → verified login and private bridge"]
+    F --> Q["Quick Actions → System Status → Setup Assistant"]
+    Q --> B["Assigned Google project → enable APIs → branding on Firebase → production consent → Desktop client"]
     F -.->|Private Telegram assigned| T["Check saved connection → enroll only if empty and approved → verify Startup settings"]
     T -.->|Upload alerts assigned| R["Check saved channel scope → preview switches → apply and read back on the VM"]
     B --> C{"Working grant for the assigned YouTube channel?"}
@@ -146,10 +158,10 @@ For device registration and private imports, follow [Join a Drive workspace](#jo
 
 | Stage | Do | Completion evidence |
 | --- | --- | --- |
-| Source and skills | Follow [pre-clone access](setup.md#pre-clone-access-for-a-new-muse); install required skills and verify discovery | Assigned source readable, revision recorded, installed skills found; source-access blocker stops installation only |
-| Native foundation | Follow the [Muse VM foundation sequence](setup.md#muse-vm-foundation) and [native Space contract](native-space.md); use one installation, persistent identity, [first native login](#first-native-login-on-a-fresh-private-muse-vm), private bridge and required cold-start overlay | Authenticated native response from Space and safe restart/reconnect evidence; a login page or cached shell response is not acceptance |
-| Google and Spaces | Follow the Google/accounts sections below; new project unless assigned otherwise; extract YT Upload, Channel Analytics and Connections from that source | Verified channel ID/Drive workspace, required API/grant evidence, all three private Spaces connected to native; approved bounded live read via Space |
-| Operator acceptance | Use the native contract's checks for each assigned Space; compare result, not just appearance | Native refresh changes the same viewer, cached navigation stays cached, peer queue/receipt states remain native, errors/progress are surfaced; Connections inventory matches native and private download works with a synthetic file; upload/delete only on separately assigned test data |
+| App & skills | Follow [pre-clone access](setup.md#pre-clone-access-for-a-new-muse), install required skills and verify discovery | Assigned source readable, revision recorded, installed skills found |
+| YtFusion service | Follow [Muse VM foundation](setup.md#muse-vm-foundation) and [native Space contract](native-space.md). Verify persistent identity, [first login](#first-native-login-on-a-fresh-private-muse-vm) or existing session, private bridge and cold-start protection. Mount [Quick Actions](#muse-quick-actions) | Authenticated native read in the owner Space and evidence of safe restart/reconnection |
+| Accounts & Spaces | Follow Google setup below. Build YT Upload, Channel Analytics and Connections from the assigned source | Exact channel ID and Drive workspace, required API/grant evidence, all assigned Spaces connected to native and an approved bounded read through the Space |
+| Final checks | Use the native contract's checks for each assigned Space | Native refresh updates the same viewer, cached navigation stays cached, queue and receipt states agree with native, errors and progress are visible. Verify Connections inventory and a private synthetic download. Upload/delete only on separately assigned test data |
 
 At a blocker, report the failed stage, evidence, what remains usable, and the
 smallest user action with a direct supported UI path. Continue independent setup
@@ -741,9 +753,17 @@ For Connections acceptance, follow the [owner download checks](connections.md#ow
 
 ### Muse Quick Actions
 
-After the operational Spaces are available, mount the Muse Quick Actions tab of Agent Setup
-`/fitur_tambahan/agent_setup?tab=quick-actions` from the assigned installation in a
-Muse Quick Actions Space. Use `src/templates/muse_quick_actions.html` and its
+After verifying the private service and login, mount the Quick Actions shell
+from `/fitur_tambahan/agent_setup?tab=quick-actions` in the owner's private
+Space. Reuse the existing artifact when present. Show the setup checkpoint
+before all operational Spaces are ready. Keep unfinished destinations unavailable
+until their ownership and routing are verified. As each Space comes online,
+bind its compact YtFusion panel's `openMuseSystemStatus` to this same owner's
+**Quick Actions → System Status** when supported. Resolve the destination on
+the assigned host. Set `page.museInitialView = "system-status"` before mounting
+the destination, or use its supported `#system-status` fragment. If the host
+cannot open that view, omit the callback and keep the local check and manual
+navigation hint. Use `src/templates/muse_quick_actions.html` and its
 native styles, including the expanded action's tinted heading, thin left
 accent and solid lighter body with a visible boundary. Keep the rest of the
 native palette intact; do not apply a separate Space theme. Resolve its
@@ -761,6 +781,54 @@ For direct submission, install an owner-scoped dispatchMuseTask({action, fields}
 when clipboard access is unavailable. Opening the page must not start OAuth,
 enqueue a video, export credentials or refresh analytics. Reopen the published
 Space and check each destination. Test copying a sample command only in clipboard mode.
+
+#### Setup Assistant
+
+Use [setup.ts](../assets/native-space-reference/health/setup.ts) beside the
+[health adapter](../assets/native-space-reference/health/README.md). In the
+privileged host, expose `createMuseSetup({requireOwner, readSetup}).getMuseSetup`
+through the verified private transport. Bind `installMuseSetup(page, api)` to
+the Quick Actions element before its script mounts. Dispose it on owner change
+or unmount. **System Status** requests the snapshot on entry and on **Refresh
+setup**. Reading setup must not dispatch work, scan Drive, contact Google,
+start OAuth or create a schedule.
+
+Implement `readSetup` as a read of the current owner's reconciled
+[private checkpoint](setup.md#keep-a-private-instance-assignment). Bind it to
+the verified installation. Return only the following evidence to the adapter.
+
+- Set `mode` to `fresh` only after establishing a new installation. Use
+  `existing` for a known installation, even if older records are incomplete.
+  Set `checkedAt` to the ISO time of the observation. Return `null` on an
+  uncertain assignment. Unreadable state never authorizes initialization.
+- Map the four rows above to `milestones.appAndSkills`, `service`,
+  `accountsAndSpaces` and `finalChecks`. Supply `true` for verified evidence,
+  `false` for a known pending step and omit unverified facts. A healthy
+  YtFusion session alone establishes neither setup completion nor Google access.
+  Review existing evidence and continue only missing work. Never reinitialize
+  identity, repeat OAuth, or replay jobs to produce a percentage.
+- Supply full verified `appRevision` and `skillsRevision` from the running
+  installation and active skill discovery. Record verified availability in
+  `activeSpaces` under `quickActions`, `upload`, `analytics` and `connections`.
+  The viewer receives short revisions and a count only when all four Space
+  states are known. A checkout or build manifest alone cannot prove deployment.
+- Link only an existing owner-scoped setup `task` with its public `taskId` and
+  observed `state` of `running` or `needs-action`. For the latter, optional
+  `nextAction` is one of `open-desktop`, `connect-drive`, `connect-channel` or
+  `check-now`. Open the saved task for details. Keep commands, private
+  request IDs, file locations, credentials and raw records out of this projection.
+
+An existing installation with no verified milestones shows **Verification
+pending** with guidance to review setup and no percentage. **Open task** needs
+the matching owner task in the list or the supported `openMuseTask` action.
+If the host cannot read the checkpoint, omit the API and use **Copy
+instructions** to review the saved evidence in the same private account.
+The local copy-only page offers **Open Agent Setup**. Keep session recovery
+in [Sign in again](muse-relogin.md). Verify the owner viewer shows the same
+checkpoint after reopening and that an unsupported host shows no invented
+progress. Record those checks separately from first-run evidence.
+
+#### Task progress and chat delivery
 
 Track accepted tasks by the dispatch receipt. Show the action, target, last update
 and a progress link in the Space. Preserve active tasks and history across reloads.
@@ -781,18 +849,20 @@ the task. Closing a task must not start another authorization attempt.
 
 Show immediate feedback at the point of submission. While awaiting dispatch,
 show Mengirim. On a real receipt show Diterima, the action, target and a
-detail link. Use Sedang diproses only after a recorded worker start. Post a
-short acknowledgment to the owner's progress chat at the earliest supported
-event, then post the outcome automatically. When chat can only post later,
-explain when beside the Space receipt. Deduplicate by task ID, stage and bound
+detail link. Use Sedang diproses only after a recorded worker start. For an
+authorized active relay, post a short acknowledgment to the owner's progress
+chat at the earliest supported event, then post the outcome. When chat can
+only post later, explain the verified timing beside the Space receipt.
+Respect pauses and leave the result available in **Tasks** even if chat
+delivery is unavailable. Deduplicate by task ID, stage and bound
 thread ID. Bind delivery to the stored owner-private thread ID and validate that
 exact destination before sending; never choose it from the active chat or a
 matching title. Include needs-action outcomes in the result relay. A message in
 another thread is not delivery evidence. Keep delivery state separate from
 task outcome. Verify sending capability in the actual spawned worker. A worker
 with only chat list/read access must persist the outcome for an authorized
-parent relay. Verify what wakes the relay without user input. Until that wakeup
-is proven, show “hasil tersedia di Space · menunggu pengiriman ke chat”.
+parent relay. Verify what wakes the relay without user input. When delivery
+is unverified, direct the owner to **Tasks** without promising a chat update.
 Confirm each delivered stage by reading the matching receipt in
 that thread. If sending or readback fails, retain the pending delivery and
 reconcile by receipt and stage before retrying. If the task already finished,
@@ -929,29 +999,46 @@ Use the anonymous native pagination references
 `tests/preview_muse_quick_actions.py`. They are fixture evidence, not a separate
 stylesheet or proof of a production bulk mutation.
 
-Set museChatDelivery on the native page element before mounting the script.
-For a verified enabled periodic relay, use {mode: "scheduled", intervalMinutes: N}
-with the actual positive integer cadence. For a verified parent relay that runs
-when Muse is active, use {mode: "when-active"}. With unknown or disabled
-delivery, omit the property. Read the owner installation configuration and
-refresh this setting if delivery changes. Account names do not determine the
-mode. This display setting must never create a schedule. The native card shows
-the notice while queued or running and removes it on a terminal update. Keep
-delivery evidence and timestamps in the detail view.
+Set `page.museChatDelivery` from the current owner's verified relay state before
+mounting Quick Actions. Leave periodic delivery off unless separately approved.
+Preserve the configured cadence and any pause during updates. Remove legacy
+static delivery footers, including the old ten-minute notice. Account names,
+past receipts and the YtFusion session renewal schedule cannot establish the
+current chat cadence.
 
-For installation acceptance, submit exactly one read-only Cek masalah upload
-from the owner browser. The same receipt covers all checks, even on a fresh
-installation with empty history:
-1. Observe feedback beside the submitting button and open Pantau tugas for the
-   accepted ID (Lihat hasil if already terminal). Verify the inline chat timing
-   matches the installed relay and disappears on completion.
-2. After completion, reopen the Space and click Lihat hasil above the forms.
+| Verified delivery capability | Value on the native page | Chat notifications |
+| --- | --- | --- |
+| Enabled recurring relay with a confirmed positive safe integer interval in minutes | `{mode: "scheduled", enabled: true, intervalMinutes: N}` | Every N min |
+| Parent relay confirmed to run when Muse is active | `{mode: "when-active"}` | When Muse is active |
+| Confirmed owner pause | `{mode: "paused"}` | Paused |
+| Missing, disabled without evidence of a pause, inaccessible or ambiguous | Omit or delete the property | Not verified |
+
+When the observed state changes, replace or delete the property first, then
+call `page.dispatchEvent(new CustomEvent("muse-chat-delivery-update"))`.
+The native renderer rereads the property for active receipts and **System
+Status → Automation → Chat notifications**. A legacy interval alone or
+`enabled: false` must never show a scheduled cadence. Clear the previous
+owner's value on teardown. This is a display update only. Never create,
+resume, reschedule or send a message to populate the label. Keep delivery
+receipts and their timestamps in the task detail.
+
+For assigned installation acceptance, submit exactly one read-only **Upload
+issues** diagnostic from the owner browser. Use the same receipt for all
+checks, even on a fresh installation with empty history.
+
+1. Observe feedback beside the submitting button and open **View task** for
+   the accepted ID (**View steps** for pending input or **View result** if
+   already terminal). Verify the delivery notice reflects the installed mode
+   while queued, running or stopping and disappears on completion.
+2. After completion, reopen the Space and click **View result** above the forms.
    Match the ID, target and native outcome.
-3. Independently open the configured side chat. Without posting the ID or
+3. For a paused or unavailable relay, confirm the **Tasks** result and
+   matching chat status. Leave delivery untested. For an enabled and
+   authorized relay, open the configured side chat. Without posting the ID or
    prompting the agent, verify when the acknowledgment appears and when the
    outcome appears for that ID. Record observed delivery times separately from
    worker event times.
-4. If the outcome is missing, report “Space lulus, chat belum terverifikasi”.
+4. If the enabled relay missed the outcome, report “Space lulus, chat belum terverifikasi”.
    Diagnose the existing receipt and reconcile the missing outcome once.
    Historical recovery proves recovery only. After an actual delivery fix,
    run one fresh diagnostic to verify automatic delivery without prompting.

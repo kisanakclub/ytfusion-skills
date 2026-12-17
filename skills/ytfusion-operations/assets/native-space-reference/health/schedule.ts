@@ -1,6 +1,9 @@
 import type { Schedule } from "./bridge";
 
-type Policy = {state: string; dailyAllowed: boolean; dailyConfigured: boolean | null; useAllowed: boolean};
+type Policy = {
+  state: string; dailyAllowed: boolean; dailyConfigured: boolean | null; useAllowed: boolean;
+  renewalMode: "off" | "use" | "daily" | null; policyRevision?: string;
+};
 
 // Map these capabilities to the installed host. Scope every method to the
 // authenticated owner and persistent installation, never a name from a viewer.
@@ -14,10 +17,10 @@ export type DailyHost = {
   // Spaces, including after a lost response. Never take time/ID from clients.
   setScheduled: (enabled: boolean) => Promise<void>;
   readPolicy: () => Promise<Policy>; // native check, no renewal or recovery
-  setPolicy: (op: "enable-daily" | "disable") => Promise<Policy>;
+  setPolicy: (...change: ["enable-daily", string] | ["disable"]) => Promise<Policy>;
   // Host authorization checks the owner and binds approval to this exact
-  // scheduled time, time zone, bounded duration, recovery scope and quota.
-  requireApproval: (enabled: boolean, schedule: Schedule) => Promise<void>;
+  // session revision, scheduled time, time zone, duration, scope and quota.
+  requireApproval: (enabled: boolean, schedule: Schedule, policyRevision?: string) => Promise<boolean>;
 };
 
 async function read(host: DailyHost, expected?: Schedule): Promise<Schedule> {
@@ -36,22 +39,33 @@ export function configureDaily(host: DailyHost, enabled: boolean) {
   return host.exclusive(async () => {
     if (typeof enabled !== "boolean") throw new Error("Schedule unavailable");
     const before = await read(host);
-    const policy = await host.readPolicy();
-    if (typeof policy.dailyConfigured !== "boolean") throw new Error("Policy unavailable");
+    const policy = {...await host.readPolicy()};
+    if (!policy.renewalMode || !["off","use","daily"].includes(policy.renewalMode) ||
+        policy.dailyConfigured !== (policy.renewalMode === "daily") ||
+        (enabled && policy.renewalMode === "use")) throw new Error("Policy unavailable");
     if (enabled && policy.state !== "ready") throw new Error("Authentication required");
     // Another Space may have completed the same request while we waited.
     // A duplicate enable must not extend an existing 90-day authorization.
     if (before.enabled === enabled && policy.dailyConfigured === enabled &&
         policy.dailyAllowed === enabled) return;
-    await host.requireApproval(enabled, {...before});
+    const revision = policy.policyRevision;
+    if (enabled && (typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision)))
+      throw new Error("Policy revision unavailable");
+    if (await host.requireApproval(enabled, {...before}, revision) !== true)
+      throw new Error("Approval required");
     const current = await read(host, before);
+    const active = await host.readPolicy();
+    if (active.renewalMode !== policy.renewalMode || active.dailyConfigured !== policy.dailyConfigured ||
+        active.dailyAllowed !== policy.dailyAllowed || active.useAllowed !== policy.useAllowed ||
+        active.policyRevision !== policy.policyRevision || (enabled && active.state !== "ready"))
+      throw new Error("Policy changed");
     const expected = {...before, enabled};
     if (!enabled) {
       // Stop renewal even if scheduler cancellation later needs reconciliation.
       // Preserve independently approved use-only renewal.
       if (policy.dailyConfigured) {
         const row = await host.setPolicy("disable");
-        if (row.state !== "disabled" || row.dailyConfigured !== false ||
+        if (row.state !== "disabled" || row.renewalMode !== "off" || row.dailyConfigured !== false ||
             row.dailyAllowed !== false) throw new Error("Policy unavailable");
       }
       if (current.enabled) await host.setScheduled(false);
@@ -60,12 +74,16 @@ export function configureDaily(host: DailyHost, enabled: boolean) {
       // transport error: the task may already exist, with the policy still off.
       if (!current.enabled) await host.setScheduled(true);
       await read(host, expected);
-      const row = await host.setPolicy("enable-daily");
-      if (row.state !== "ready" || row.dailyAllowed !== true) throw new Error("Approval not applied");
+      // Creating the schedule can outlive the session that was approved.
+      // Native compares this original revision under its session lock.
+      const row = await host.setPolicy("enable-daily", revision!);
+      if (row.state !== "ready" || row.renewalMode !== "daily" || row.dailyAllowed !== true)
+        throw new Error("Approval not applied");
     }
     await read(host, expected);
     const confirmed = await host.readPolicy();
-    if (confirmed.dailyConfigured !== enabled || confirmed.dailyAllowed !== enabled)
+    const mode = enabled ? "daily" : policy.renewalMode === "use" ? "use" : "off";
+    if (confirmed.renewalMode !== mode || confirmed.dailyConfigured !== enabled || confirmed.dailyAllowed !== enabled)
       throw new Error("Policy unconfirmed");
   });
 }

@@ -37,7 +37,7 @@ POLICY = "health-policy.json"
 JAR = "cookies.txt"
 STOP = "native-health.stopped"
 ENABLE = {"enable-use": "use", "enable-daily": "daily"}
-COMMANDS = ("check", "use", "daily", "stop", "resume", "disable", *ENABLE)
+COMMANDS = ("check", "use", "daily", "stop", "resume", "disable", "disable-daily", "enable-use")
 
 
 class Outcome(Exception):
@@ -269,11 +269,15 @@ def _save_cookie(raw, index, token, expiry, policy, now, login):
         _replace(POLICY, json.dumps(policy).encode())
 
 
-def _operate(action, result, credentials):
+def _operate(action, result, credentials, expected=None):
     now = int(time.time())
-    if action == "disable":
+    if action in ("disable", "disable-daily"):
+        # The scheduler may only revoke its own policy. Preserve a concurrent
+        # on-use approval even when the schedule response arrived late.
+        if action == "disable-daily" and _policy(installation())["mode"] != "daily":
+            raise Outcome("blocked", "session_changed")
         (STATE / POLICY).unlink(missing_ok=True)
-        result["dailyConfigured"] = False
+        result.update(renewalMode="off", dailyConfigured=False)
         if _claim("cancel_daily").get("result") != "cancelled":
             raise Outcome("blocked", "recovery_blocked")
         raise Outcome("disabled", "disabled")
@@ -283,16 +287,29 @@ def _operate(action, result, credentials):
         # A pause must still work with an unreadable policy. No socket probe
         # or session access is needed to distinguish stored from active consent.
         with contextlib.suppress(Outcome, ValueError, KeyError, OSError, TypeError):
-            result["dailyConfigured"] = _policy(installation())["mode"] == "daily"
+            mode = _policy(installation())["mode"]
+            result.update(renewalMode=mode, dailyConfigured=mode == "daily")
         if action == "resume":
             if _claim("resume").get("result") != "resumed":
                 raise Outcome("blocked", "recovery_blocked")
             raise Outcome("disabled", "resumed")
         raise Outcome("stopped", "owner_stopped")
     policy = _policy(installation())
-    result["dailyConfigured"] = policy["mode"] == "daily"
+    mode = policy["mode"]
+    result.update(renewalMode=mode, dailyConfigured=mode == "daily")
+    if ((action in ("enable-use", "disable-use") and mode == "daily")
+            or (action == "enable-daily" and (mode == "use" or expected is None))):
+        raise Outcome("blocked", "session_changed")
     raw = _read(STATE / JAR)
     index, current, expiry = _cookie(raw)
+    if action == "inspect-policy" or expected is not None:
+        # Private compare-and-set across the owner prompt. The opaque revision
+        # never reaches a viewer or a normal check, login or scheduled receipt.
+        revision = _hash(json.dumps([policy, _hash(current or ""), expiry], sort_keys=True))
+        if expected is not None and expected != revision:
+            raise Outcome("blocked", "session_changed")
+        if action == "inspect-policy":
+            result["policyRevision"] = revision
     until = policy.get("approved", 0) + WINDOW if policy["mode"] != "off" else 0
     inactive = None
     if not until:
@@ -329,15 +346,22 @@ def _operate(action, result, credentials):
             raise Outcome("sign_in", needs)
         if credentials is not None and not needs:
             reason = "already_signed_in"
-        elif action in ENABLE:
+        elif action in ENABLE or action == "disable-use":
             if (installation() != policy["instance"] or _read(STATE / JAR) != raw
                     or _policy(policy["instance"]) != policy or os.path.lexists(STATE / STOP)):
                 raise Outcome("blocked", "session_changed")
+            if action == "disable-use":
+                if mode != "use" or expected is None:
+                    raise Outcome("blocked", "session_changed")
+                (STATE / POLICY).unlink()
+                result.update(renewalMode="off", useAllowed=False, renewUntil=None, renewedAt=None)
+                return "disabled", "disabled"
             until = now + WINDOW
             policy = {"instance": policy["instance"], "mode": ENABLE[action],
                       "approved": now, "binding": _hash(current)}
             _replace(POLICY, json.dumps(policy).encode())
-            result.update(renewUntil=_iso(until), useAllowed=True, dailyAllowed=policy["mode"] == "daily",
+            result.update(renewalMode=policy["mode"], renewUntil=_iso(until), useAllowed=True,
+                          dailyAllowed=policy["mode"] == "daily",
                           dailyConfigured=policy["mode"] == "daily",
                           lastDailyAt=None, renewedAt=None)
             reason = "renewed" if expiry and expiry < now + 2 * DAY else "enabled"
@@ -375,14 +399,15 @@ def _operate(action, result, credentials):
         raise Outcome("blocked", "service_unavailable") from None
 
 
-def _run(action, credentials=None, *, reserve=False):
+def _run(action, credentials=None, *, reserve=False, expected=None):
     claim_id = None
     result = dict(checkedAt=_iso(time.time()), expiresAt=None, renewed=False, renewUntil=None,
-                  renewedAt=None, lastDailyAt=None, dailyAllowed=False, dailyConfigured=None, useAllowed=False)
+                  renewedAt=None, lastDailyAt=None, dailyAllowed=False, dailyConfigured=None,
+                  useAllowed=False, renewalMode=None)
     try:
         with _lock():
             try:
-                state, reason = _operate(action, result, credentials)
+                state, reason = _operate(action, result, credentials, expected)
             except Outcome as outcome:
                 if (not reserve or action != "daily" or not result["dailyAllowed"]
                         or outcome.args != ("cold", "engine_cold")):
@@ -414,12 +439,38 @@ def login(username, password):
     return _run("login", (username, password))[0]
 
 
+def _change_policy(action, revision):
+    """Privileged, owner-approved changes only. Recheck the session under lock."""
+    if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{64}", revision):
+        raise ValueError("Missing policy revision")
+    return _run(action, expected=revision)[0]
+
+
+def set_use_policy(enabled, revision):
+    if type(enabled) is not bool:
+        raise ValueError("Invalid renewal choice")
+    return _change_policy("enable-use" if enabled else "disable-use", revision)
+
+
+def approve_daily(revision):
+    return _change_policy("enable-daily", revision)
+
+
 def reserve_daily():
     """Private scheduler only. Return one guarded claim or an updated probe."""
     return _run("daily", reserve=True)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
+    command = sys.argv[1] if len(sys.argv) == 2 else None
+    if command == "inspect-policy":
+        reply = _run(command)[0]
+    elif command in ("approve-use", "revoke-use"):
+        reply = set_use_policy(command == "approve-use", os.environ.get("NATIVE_POLICY_REVISION"))
+    elif command == "approve-daily":
+        reply = approve_daily(os.environ.get("NATIVE_POLICY_REVISION"))
+    elif command in COMMANDS:
+        reply = health(command)
+    else:
         sys.exit("Unsupported native health operation")
-    print(json.dumps(health(sys.argv[1])))
+    print(json.dumps(reply))

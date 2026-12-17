@@ -22,6 +22,16 @@ test('private helper in an unassigned installation cannot become ready or accept
     assert.equal(status.reason, 'identity_unverified');
     assert.equal(JSON.stringify(status).includes(dir), false);
     assert.equal(api.setMuseDailyHealth, undefined);
+    assert.equal(api.setMuseUseHealth, undefined);
+    assert.equal(status.renewalMode, null);
+    assert.equal((await native.readPolicy()).reason, 'identity_unverified');
+    assert.throws(() => native.setUsePolicy(true));
+    assert.throws(() => native.setUsePolicy('yes', 'f'.repeat(64)));
+    assert.equal((await native.setUsePolicy(true, 'f'.repeat(64))).reason, 'identity_unverified');
+    assert.throws(() => native.setPolicy('enable-use'));
+    assert.throws(() => native.setPolicy('enable-daily'));
+    assert.throws(() => native.setPolicy('enable-daily', 'malformed'));
+    assert.equal((await native.setPolicy('enable-daily', 'a'.repeat(64))).reason, 'identity_unverified');
     assert.throws(() => native.setPolicy('login'));
     assert.throws(() => native.setPolicy('daily'));
 });

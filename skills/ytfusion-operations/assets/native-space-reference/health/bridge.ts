@@ -8,6 +8,18 @@ export type Schedule = {
   time: string;
   timeZone: string;
   nextRunAt: string | null;
+  // Only an observed successful scheduled task for this owner and installation.
+  lastSuccessAt?: string | null;
+};
+type RenewalMode = "off" | "use" | "daily";
+type UsePolicyHost = {
+  exclusive: <T>(action: () => Promise<T>) => Promise<T>;
+  readPolicy: () => Promise<Record<string, unknown>>;
+  setUsePolicy: (enabled: boolean, revision: string) => Promise<Record<string, unknown>>;
+  // Host-side confirmation for this exact owner, installation and session.
+  requireUseApproval: (request: {
+    enabled: boolean; mode: "off" | "use"; days: 90 | 0; policyRevision: string;
+  }) => Promise<boolean>;
 };
 export type Desktop = { online: boolean | null; control: boolean | null; transfer: boolean | null };
 export type Health = {
@@ -20,12 +32,15 @@ export type Health = {
   dailyAllowed: boolean;
   dailyConfigured: boolean | null;
   useAllowed: boolean;
+  renewalMode: RenewalMode | null;
+  useAvailable: boolean;
   daily: {
     enabled: boolean | null;
     available: boolean;
     time: string | null;
     timeZone: string | null;
     nextRunAt: string | null;
+    lastAttemptAt: string | null;
     lastRunAt: string | null;
   };
 };
@@ -46,6 +61,8 @@ export type HealthHost = {
   // Owner-confirmed, assignment-locked and idempotent, with schedule readback.
   // Omit on hosts without real schedule creation *and* cancellation.
   configureSchedule?: (enabled: boolean) => Promise<void>;
+  // Optional independent consent. The same installation lock must guard daily changes.
+  onUse?: UsePolicyHost;
 };
 
 // Whitelist before returning any host result. Never forward an exception, path,
@@ -87,9 +104,63 @@ async function scheduleOf(host: HealthHost): Promise<Schedule | null> {
         typeof row.time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time) ||
         typeof row.timeZone !== "string" || !row.timeZone) return null;
     const timeZone = new Intl.DateTimeFormat("en", {timeZone: row.timeZone}).resolvedOptions().timeZone;
-    return {enabled: row.enabled, time: row.time, timeZone,
+    return {enabled: row.enabled, time: row.time, timeZone, lastSuccessAt: timestamp(row.lastSuccessAt),
       nextRunAt: row.enabled ? timestamp(row.nextRunAt) : null};
   } catch { return null; }
+}
+
+function renewalModeOf(row: Record<string, unknown>): RenewalMode | null {
+  const mode = row.renewalMode;
+  if ((mode !== "off" && mode !== "use" && mode !== "daily") ||
+      row.dailyConfigured !== (mode === "daily") ||
+      typeof row.useAllowed !== "boolean" || row.dailyAllowed !== (mode === "daily" && row.useAllowed) ||
+      (mode === "off" && row.useAllowed)) return null;
+  return mode;
+}
+
+function hasUseControl(host: HealthHost) {
+  const binding = host.onUse;
+  return !!binding && typeof binding.exclusive === "function" &&
+    typeof binding.readPolicy === "function" && typeof binding.setUsePolicy === "function" &&
+    typeof binding.requireUseApproval === "function";
+}
+
+function independentMode(host: HealthHost, row: Record<string, unknown>, schedule: Schedule | null) {
+  const mode = renewalModeOf(row);
+  if (row.state !== "ready" || typeof row.reason !== "string" || !reasons.ready.includes(row.reason) ||
+      !timestamp(row.checkedAt) || (mode !== "off" && mode !== "use") ||
+      (host.readSchedule && schedule?.enabled !== false)) return null;
+  return mode;
+}
+
+async function configureUse(host: HealthHost, enabled: boolean) {
+  const control = host.onUse!;
+  return control.exclusive(async () => {
+    async function inspect() {
+      const row = await control.readPolicy();
+      const mode = independentMode(host, row, await scheduleOf(host));
+      const revision = row.policyRevision;
+      if (!mode || typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision))
+        throw new Error("Renewal unavailable");
+      return {mode, revision, active: row.useAllowed === true};
+    }
+    const before = await inspect();
+    // Do not reset the consent window on a duplicate click. Inactive stored
+    // use policies can still be explicitly revoked or reauthorized.
+    if (enabled ? before.active : before.mode === "off") return;
+    const approved = await control.requireUseApproval({
+      enabled, mode: before.mode, days: enabled ? 90 : 0, policyRevision: before.revision,
+    });
+    if (approved !== true) throw new Error("Approval required");
+    await host.requireOwner();
+    const current = await inspect();
+    if (before.revision !== current.revision || before.mode !== current.mode || before.active !== current.active)
+      throw new Error("Renewal changed");
+    const result = await control.setUsePolicy(enabled, current.revision);
+    if (result.state !== (enabled ? "ready" : "disabled") ||
+        renewalModeOf(result) !== (enabled ? "use" : "off") || result.useAllowed !== enabled)
+      throw new Error("Renewal unconfirmed");
+  });
 }
 
 async function probe(host: HealthHost, method: "check" | "use", recover = false): Promise<Health> {
@@ -119,6 +190,7 @@ async function probe(host: HealthHost, method: "check" | "use", recover = false)
     } catch { state = "blocked"; }
   }
   const schedule = await scheduleOf(host);
+  const renewalMode = state === "unknown" ? null : renewalModeOf(row);
   return {
     state,
     reason: state === "unknown" ? "state_unavailable" :
@@ -128,11 +200,15 @@ async function probe(host: HealthHost, method: "check" | "use", recover = false)
     renewUntil: timestamp(row.renewUntil), dailyAllowed: row.dailyAllowed === true,
     dailyConfigured: typeof row.dailyConfigured === 'boolean' ? row.dailyConfigured : null,
     useAllowed: row.useAllowed === true,
+    renewalMode,
+    useAvailable: hasUseControl(host) && independentMode(host, row, schedule) !== null,
     daily: {
       enabled: schedule?.enabled ?? null,
-      available: !!schedule && !!host.configureSchedule,
+      available: !!schedule && !!host.configureSchedule && renewalMode !== null &&
+        (renewalMode !== "use" || schedule.enabled),
       time: schedule?.time ?? null, timeZone: schedule?.timeZone ?? null,
-      nextRunAt: schedule?.nextRunAt ?? null, lastRunAt: timestamp(row.lastDailyAt),
+      nextRunAt: schedule?.nextRunAt ?? null, lastAttemptAt: timestamp(row.lastDailyAt),
+      lastRunAt: schedule?.lastSuccessAt ?? null,
     },
   };
 }
@@ -171,20 +247,31 @@ export function createMuseHealth(host: HealthHost) {
     return changing;
   }
 
+  function choice(input: {enabled: boolean}) {
+    if (!input || !Object.hasOwn(input, "enabled") || typeof input.enabled !== "boolean" ||
+        Object.keys(input).length !== 1) throw new Error("Invalid renewal choice");
+    return input.enabled;
+  }
+
   return {
     getMuseHealth: () => owned(() => read(false)),
     checkMuseHealth: () => owned(() => read(false)),
     useMuseHealth: () => owned(() => read(true)),
     checkMuseDesktop: host.checkDesktop ? () => owned(() => desktop(() => host.checkDesktop!())) : undefined,
+    setMuseUseHealth: hasUseControl(host) ?
+        (input: {enabled: boolean}) => owned(() => change(async () => {
+      const enabled = choice(input);
+      await configureUse(host, enabled);
+      const after = await probe(host, "check");
+      if (!after.useAvailable || after.useAllowed !== enabled || after.renewalMode !== (enabled ? "use" : "off"))
+        throw new Error("Renewal did not match after readback");
+      return after;
+    })) : undefined,
     setMuseDailyHealth: host.configureSchedule && host.readSchedule ?
         (input: {enabled: boolean}) => owned(() => change(async () => {
-      if (!input || !Object.hasOwn(input, "enabled") || typeof input.enabled !== "boolean" ||
-          Object.keys(input).length !== 1) {
-        throw new Error("Invalid schedule choice.");
-      }
-      const {enabled} = input;
+      const enabled = choice(input);
       const before = await probe(host, "check");
-      if (!before.daily.available || (enabled && before.state !== "ready")) {
+      if (!before.daily.available || (enabled && (before.state !== "ready" || before.renewalMode === "use"))) {
         throw new Error("Schedule unavailable.");
       }
       // Reauthorization is distinct from attaching a duplicate scheduled task.
@@ -192,7 +279,7 @@ export function createMuseHealth(host: HealthHost) {
           before.dailyAllowed === enabled) return before;
       await host.configureSchedule!(enabled);
       const after = await probe(host, "check");
-      if (after.daily.enabled !== enabled || after.dailyConfigured !== enabled ||
+      if (after.renewalMode === null || after.daily.enabled !== enabled || after.dailyConfigured !== enabled ||
           after.dailyAllowed !== enabled || (enabled && after.state !== "ready")) {
         throw new Error("Schedule did not match after readback.");
       }

@@ -19,6 +19,12 @@ Retain the owner stop marker, cookie jar, policy, managed identity, existing
 schedule and task receipts across updates. Update the host helpers together
 with their matching private bridge. Recheck all mounted panels without
 enabling a schedule, resetting credentials or creating a second task.
+For System Status, follow the [Setup Assistant](muse-onboarding.md#setup-assistant)
+instructions. Bind `installMuseSetup` separately from `installMuseHealth`
+in Quick Actions. Use the existing private setup evidence, preserving
+unverified stages on older installations. For a changed compact card,
+regenerate the other three panels from that same native revision and
+verify the destination or manual directions on each Space.
 
 1. Match the account, persistent VM, saved device name, execution mode and
    existing Space identity. Work on the assigned VM through its supported

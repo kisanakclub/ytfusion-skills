@@ -5,6 +5,8 @@ type API = {
   checkMuseHealth(): Promise<Health>;
   useMuseHealth(): Promise<Health>;
   setMuseDailyHealth?(input: {enabled:boolean}): Promise<Health>;
+  setMuseUseHealth?(input: {enabled:boolean}): Promise<Health>;
+  openMuseSystemStatus?(): void | Promise<void>;
   reconnectMuseHealth?(): Promise<Health>;
   checkMuseDesktop?(): Promise<Desktop>;
 };
@@ -14,8 +16,9 @@ function unavailable(): Health {
     state: "unknown", reason: "state_unavailable",
     checkedAt: null, expiresAt: null, renewedAt: null, renewUntil: null,
     dailyAllowed: false, dailyConfigured: null, useAllowed: false,
+    renewalMode: null, useAvailable: false,
     daily: {enabled: null, available: false, time: null, timeZone: null,
-      nextRunAt: null, lastRunAt: null},
+      nextRunAt: null, lastAttemptAt: null, lastRunAt: null},
   };
 }
 
@@ -98,6 +101,16 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   if (api.setMuseDailyHealth) {
     page.setMuseDailyHealth = input => change(() => api.setMuseDailyHealth!(input));
   }
+  if (api.setMuseUseHealth) {
+    page.setMuseUseHealth = input => change(() => api.setMuseUseHealth!(input));
+  }
+  // The adapter resolves the exact owner destination. Never forward an event,
+  // browser-supplied URL or task identifier to navigation.
+  if (api.openMuseSystemStatus) {
+    page.openMuseSystemStatus = () => {
+      if (!disposed && page.isConnected) return api.openMuseSystemStatus!();
+    };
+  }
   if (api.reconnectMuseHealth) {
     page.reconnectMuseHealth = () => change(() => api.reconnectMuseHealth!());
   }
@@ -118,6 +131,8 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
     delete page.getMuseHealth;
     delete page.checkMuseHealth;
     delete page.setMuseDailyHealth;
+    delete page.setMuseUseHealth;
+    delete page.openMuseSystemStatus;
     delete page.reconnectMuseHealth;
     delete page.checkMuseDesktop;
   };

@@ -6,7 +6,8 @@ import {configureDaily} from "../skills/ytfusion-operations/assets/native-space-
 import {installMuseHealth} from "../skills/ytfusion-operations/assets/native-space-reference/health/mount.ts";
 
 const checkedAt = "2026-01-15T12:00:00.000Z";
-const ready = {state: "ready", reason: "authenticated", checkedAt, dailyAllowed: false, dailyConfigured:false, useAllowed: false};
+const ready = {state: "ready", reason: "authenticated", checkedAt, dailyAllowed: false, dailyConfigured:false,
+  useAllowed: false, renewalMode: "off"};
 const plan = {enabled: false, time: "05:00", timeZone: "Asia/Jakarta", nextRunAt: null};
 const owner = {requireOwner: async () => {}, check: async () => ready, use: async () => ready};
 
@@ -17,6 +18,7 @@ test("only the authenticated owner can see status or invoke host controls", asyn
     requireOwner: async () => { throw new Error("private owner"); },
     check: action, use: action, recoverCold: action, checkDesktop: action,
     readSchedule: action, configureSchedule: action, beginSignIn: action,
+    onUse: {exclusive:action, readPolicy:action, requireUseApproval:action, setUsePolicy:action},
   });
   for (const call of Object.values(api)) {
     await assert.rejects(call({enabled:true}), /^Error: Action unconfirmed\./);
@@ -27,14 +29,18 @@ test("only the authenticated owner can see status or invoke host controls", asyn
 test("health and Desktop project fixed fields, never arbitrary host output", async () => {
   const api = createMuseHealth({...owner, check: async () => ({
     ...ready, lastDailyAt: checkedAt, renewUntil: "private", renewedAt: checkedAt,
-    expiresAt: "private", cookie: "private", useAllowed: true,
+    expiresAt: "private", cookie: "private", useAllowed: true, renewalMode:"use", policyRevision:"private",
   }), readSchedule: async () => ({...plan, id:"private"}),
     checkDesktop: async () => ({online:true, control:false, transfer:"true", email:"private"})});
   const row = await api.checkMuseHealth();
-  assert.equal(row.daily.lastRunAt, checkedAt);
+  assert.equal(row.daily.lastAttemptAt, checkedAt);
+  assert.equal(row.daily.lastRunAt, null);
   assert.equal(row.daily.enabled, false);
   assert.equal(row.daily.available, false);
   assert.equal(api.setMuseDailyHealth, undefined);
+  assert.equal(api.setMuseUseHealth, undefined);
+  assert.equal(row.useAvailable, false);
+  assert.equal(row.renewalMode, "use");
   assert.equal(row.useAllowed, true);
   assert.equal(row.dailyAllowed, false);
   assert.doesNotMatch(JSON.stringify(row), /private/);
@@ -87,11 +93,104 @@ test("reconnect requires fresh sign-in status and cannot double dispatch", async
   assert.equal(attempts, 1);
 });
 
+function onUseInstallation() {
+  let pending = Promise.resolve();
+  const changes = [];
+  const policy = {...ready, policyRevision:"a".repeat(64)};
+  const check = async () => ({...policy});
+  const onUse = {
+    exclusive: run => {
+      const grant = pending.then(run);
+      pending = grant.catch(() => {});
+      return grant;
+    },
+    readPolicy: check,
+    requireUseApproval: async request => {
+      changes.push(["approve", request.days, request.mode]);
+      return true;
+    },
+    setUsePolicy: async (enabled, revision) => {
+      assert.equal(revision, policy.policyRevision);
+      changes.push(["apply",enabled]);
+      policy.renewalMode = enabled ? "use" : "off";
+      policy.useAllowed = enabled;
+      policy.reason = "authenticated";
+      return {...policy, state:enabled ? "ready" : "disabled"};
+    },
+  };
+  const space = (extra = {}) => createMuseHealth({...owner, check, use:check, onUse, ...extra});
+  return {onUse, policy, changes, space};
+}
+
+test("Renew on use needs no scheduler, deduplicates across Spaces and reports changes in the same panel", async () => {
+  const {space, policy, changes} = onUseInstallation();
+  const api = space();
+  const doc = Object.assign(new EventTarget(), {hidden:false});
+  const page = Object.assign(new EventTarget(), {ownerDocument:doc, isConnected:true});
+  const updates = [], navigation = [];
+  page.addEventListener("muse-health-update", event => updates.push(event.detail.renewalMode));
+  const dispose = installMuseHealth(page, {...api, openMuseSystemStatus: (...args) => navigation.push(args)});
+  assert.equal((await page.getMuseHealth()).useAvailable, true);
+  assert.equal(page.setMuseDailyHealth, undefined);
+  page.openMuseSystemStatus("ignored");
+  assert.deepEqual(navigation, [[]]);
+  const [enabled] = await Promise.all([page.setMuseUseHealth({enabled:true}), space().setMuseUseHealth({enabled:true})]);
+  assert.deepEqual(changes, [["approve",90,"off"], ["apply",true]]);
+  assert.equal(enabled.renewalMode, "use");
+  assert.equal(enabled.daily.enabled, null);
+  assert.equal(enabled.dailyConfigured, false);
+  assert.equal(enabled.useAllowed, true);
+  assert.equal(Object.hasOwn(enabled, "policyRevision"), false);
+  Object.assign(policy, {reason:"policy_expired", useAllowed:false});
+  assert.equal((await page.setMuseUseHealth({enabled:true})).useAllowed, true);
+  assert.equal((await page.setMuseUseHealth({enabled:false})).renewalMode, "off");
+  assert.deepEqual(changes.slice(2), [["approve",90,"use"],["apply",true],["approve",0,"use"],["apply",false]]);
+  assert.deepEqual(updates, ["off","use","use","off"]);
+  dispose();
+  assert.equal(page.setMuseUseHealth, undefined);
+  assert.equal(page.openMuseSystemStatus, undefined);
+});
+
+test("unverified, conflicting and offline use policy choices fail before the approval prompt", async () => {
+  const {space, onUse, policy, changes} = onUseInstallation();
+  assert.equal(space({onUse:{...onUse,requireUseApproval:null}}).setMuseUseHealth, undefined);
+  for (const input of [{enabled:true,days:99}, {enabled:1}, null]) await assert.rejects(space().setMuseUseHealth(input));
+  for (const readSchedule of [async () => null, async () => ({...plan,enabled:true})]) {
+    const api = space({readSchedule});
+    assert.equal((await api.getMuseHealth()).useAvailable, false);
+    await assert.rejects(api.setMuseUseHealth({enabled:true}));
+  }
+  for (const bad of [{renewalMode:null}, {dailyConfigured:null}, {state:"cold",reason:"engine_cold"},
+      {state:"sign_in",reason:"session_expired"}, {renewalMode:"daily",dailyConfigured:true}]) {
+    Object.assign(policy, ready, bad);
+    const api = space();
+    assert.equal((await api.getMuseHealth()).useAvailable, false);
+    for (const enabled of [true,false]) await assert.rejects(api.setMuseUseHealth({enabled}));
+  }
+  assert.deepEqual(changes, []);
+});
+
+test("owner confirmation is session-bound and a reply never replaces readback", async () => {
+  const {space, onUse, policy, changes} = onUseInstallation();
+  onUse.requireUseApproval = async () => false;
+  await assert.rejects(space().setMuseUseHealth({enabled:true}));
+  onUse.requireUseApproval = async () => { policy.policyRevision = "c".repeat(64); return true; };
+  await assert.rejects(space().setMuseUseHealth({enabled:true}));
+  onUse.requireUseApproval = async () => true;
+  let ownerChecks = 0;
+  await assert.rejects(space({requireOwner:async () => {
+    if (++ownerChecks > 1) throw new Error("Owner changed");
+  }}).setMuseUseHealth({enabled:true}));
+  assert.deepEqual(changes, []);
+  onUse.setUsePolicy = async () => ({...ready, renewalMode:"use", useAllowed:true});
+  await assert.rejects(space().setMuseUseHealth({enabled:true}));
+});
+
 function installation() {
   let pending = Promise.resolve();
   const changes = [];
   const schedule = {...plan};
-  const policy = {...ready};
+  const policy = {...ready, policyRevision:"a".repeat(64)};
   const host = {
     exclusive: run => {
       const grant = pending.then(run);
@@ -100,11 +199,18 @@ function installation() {
     },
     readSchedule: async () => schedule,
     readPolicy: async () => ({...policy}),
-    requireApproval: async enabled => {changes.push("approve-" + enabled);},
+    requireApproval: async (enabled, _plan, revision) => {
+      if (enabled) assert.equal(revision, policy.policyRevision);
+      changes.push("approve-" + enabled);
+      return true;
+    },
     setScheduled: async enabled => {changes.push("schedule-" + enabled); schedule.enabled = enabled;},
-    setPolicy: async op => {
+    setPolicy: async (op, revision) => {
+      if (op === "enable-daily" && revision !== policy.policyRevision)
+        throw new Error("Session changed");
       changes.push(op);
       policy.dailyConfigured = policy.dailyAllowed = policy.useAllowed = op === "enable-daily";
+      policy.renewalMode = policy.dailyConfigured ? "daily" : "off";
       return {...policy, state: policy.dailyAllowed ? "ready" : "disabled"};
     },
   };
@@ -136,19 +242,63 @@ test("two Spaces share one daily schedule, approval and expiry, renewed only on 
 test("external removal leaves daily renewal independently revocable; use-only is preserved", async () => {
   const {space, policy, schedule, changes} = installation();
   policy.dailyConfigured = policy.dailyAllowed = policy.useAllowed = true;
+  policy.renewalMode = "daily";
   await space().setMuseDailyHealth({enabled:false});
   assert.deepEqual(changes, ["approve-false", "disable"]);
   changes.length = 0;
   policy.useAllowed = true;
+  policy.renewalMode = "use";
   schedule.enabled = true;
   const after = await space().setMuseDailyHealth({enabled:false});
   assert.equal(after.useAllowed, true);
   assert.deepEqual(changes, ["approve-false", "schedule-false"]);
 });
 
+test("a daily approval cannot replace a concurrent use-only policy", async () => {
+  const {space, host, changes, policy} = installation();
+  host.requireApproval = async () => { policy.renewalMode = "use"; policy.useAllowed = true; return true; };
+  await assert.rejects(space().setMuseDailyHealth({enabled:true}));
+  assert.equal((await space().getMuseHealth()).daily.available, false);
+  assert.deepEqual(changes, []);
+});
+
+test("daily authorization stays bound to the approved session while the scheduler is running", async () => {
+  const {space, host, changes, schedule, policy} = installation();
+  const api = space();
+  const revision = policy.policyRevision;
+  host.setScheduled = async enabled => {
+    schedule.enabled = enabled;
+    policy.policyRevision = "b".repeat(64);
+  };
+  const apply = host.setPolicy;
+  const revisions = [];
+  host.setPolicy = (op, expected) => { revisions.push(expected); return apply(op, expected); };
+  await assert.rejects(api.setMuseDailyHealth({enabled:true}));
+  assert.deepEqual(revisions, [revision]);
+  assert.deepEqual(changes, ["approve-true"]);
+  const current = await api.checkMuseHealth();
+  assert.equal(current.daily.enabled, true);
+  assert.equal(current.dailyAllowed, false);
+  assert.equal(current.renewalMode, "off");
+  assert.equal(Object.hasOwn(current, "policyRevision"), false);
+});
+
+test("missing revisions and declined approvals leave the scheduler untouched", async () => {
+  const {space, host, changes, policy} = installation();
+  for (const revision of [undefined, "", "unverified"]) {
+    policy.policyRevision = revision;
+    await assert.rejects(space().setMuseDailyHealth({enabled:true}));
+  }
+  policy.policyRevision = "b".repeat(64);
+  host.requireApproval = async () => false;
+  await assert.rejects(space().setMuseDailyHealth({enabled:true}));
+  assert.deepEqual(changes, []);
+});
+
 test("a lost policy read cannot confirm revocation after external schedule removal", async () => {
   const {host, changes, space, policy} = installation();
   policy.dailyConfigured = true;
+  policy.renewalMode = "daily";
   const api = space();
   host.readPolicy = async () => ({state:"blocked", dailyAllowed:false, dailyConfigured:null});
   await assert.rejects(api.setMuseDailyHealth({enabled:false}));
@@ -157,7 +307,7 @@ test("a lost policy read cannot confirm revocation after external schedule remov
   const offline = createMuseHealth({...owner, check:async () => {throw new Error("lost");},
     readSchedule:host.readSchedule, configureSchedule:async () => changes.push("unconfirmed")});
   await assert.rejects(offline.setMuseDailyHealth({enabled:false}));
-  assert.deepEqual(changes, ["unconfirmed"]);
+  assert.deepEqual(changes, []);
 });
 
 test("reject unsupported inputs, unready login, ambiguous schedule and a changed plan during consent", async () => {
@@ -175,7 +325,7 @@ test("reject unsupported inputs, unready login, ambiguous schedule and a changed
     assert.equal((await invalidApi.checkMuseHealth()).daily.available, false);
     await assert.rejects(invalidApi.setMuseDailyHealth({enabled:true}));
   }
-  host.requireApproval = async () => {schedule.time = "06:00";};
+  host.requireApproval = async () => {schedule.time = "06:00"; return true;};
   await assert.rejects(api.setMuseDailyHealth({enabled:true}));
   assert.deepEqual(changes, []);
 });

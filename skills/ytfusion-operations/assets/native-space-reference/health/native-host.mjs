@@ -6,14 +6,19 @@ import {promisify} from 'node:util';
 
 const execute = promisify(execFile);
 
+function validRevision(value) {
+    return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+}
+
 export function bindNativeHealth(python, stateDir) {
     if (!isAbsolute(python) || !isAbsolute(stateDir)) throw new Error('Host paths required');
     const helper = join(stateDir, 'native_health.py');
-    async function invoke(operation) {
+    async function invoke(operation, revision) {
         try {
             const {stdout} = await execute(python, ['-I', helper, operation], {
                 cwd: stateDir, timeout: 30000, maxBuffer: 8192,
-                env: {PATH: '/usr/bin:/bin'}, windowsHide: true,
+                env: {PATH: '/usr/bin:/bin', ...(revision && {NATIVE_POLICY_REVISION:revision})},
+                windowsHide: true,
             });
             const row = JSON.parse(stdout);
             if (typeof row?.state !== 'string' || typeof row.dailyAllowed !== 'boolean' ||
@@ -26,11 +31,19 @@ export function bindNativeHealth(python, stateDir) {
     return {
         check: () => invoke('check'),
         use: () => invoke('use'),
-        readPolicy: () => invoke('check'),
-        setPolicy: operation => {
-            if (operation !== 'enable-daily' && operation !== 'disable')
-                throw new Error('Unsupported schedule action');
-            return invoke(operation);
+        readPolicy: () => invoke('inspect-policy'),
+        setUsePolicy: (enabled, revision) => {
+            if (typeof enabled !== 'boolean' || !validRevision(revision))
+                throw new Error('Invalid renewal choice');
+            return invoke(enabled ? 'approve-use' : 'revoke-use', revision);
+        },
+        setPolicy: (operation, revision) => {
+            if (operation === 'disable') return invoke('disable-daily');
+            if (operation !== 'enable-daily' || !validRevision(revision))
+                throw new Error('Invalid daily renewal choice');
+            // A previous helper must reject this operation instead of applying
+            // its legacy, unbound enable-daily command during a rolling upgrade.
+            return invoke('approve-daily', revision);
         },
     };
 }

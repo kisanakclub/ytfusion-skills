@@ -1,4 +1,4 @@
-# YtFusion connection and daily checks in Muse
+# YtFusion System Status and session renewal in Muse
 
 Use this kit with the existing [native setup](../../../references/native-space.md)
 and [cold-start overlay](../cold-bootstrap/README.md). Keep one installation,
@@ -7,10 +7,13 @@ schedule per owner and installation. Routine use works with the schedule off.
 
 ## What the owner sees
 
-Open the YtFusion status row in Quick Actions, YT Upload, Channel Analytics
-or Connections. **Check now** verifies the local service without launching
-it, extending the session or contacting Google. On entering a Space, the
-ordinary authorized recovery path may also restore a cold service.
+Open **Quick Actions → System Status** to inspect the service, sign-in and
+renewal choices. Use the [Setup Assistant](../../../references/muse-onboarding.md#setup-assistant)
+to review the existing setup checkpoint. The compact YtFusion row in YT Upload,
+Channel Analytics and Connections keeps **Check now** available. It checks the
+local service without launching it, extending the session or contacting Google.
+On entering a Space, the ordinary authorized recovery path may also restore
+a cold service.
 
 | Status or action | What to do |
 | --- | --- |
@@ -19,9 +22,10 @@ ordinary authorized recovery path may also restore a cold service.
 | Paused | Respect the owner's pause. Resume only when requested. |
 | Service offline / Needs attention | Follow the specific message. Check the service and unfinished jobs without replaying the original operation. |
 | Sign in required | Choose **Sign in again** and follow [the existing task](../../../references/muse-relogin.md). If a Mac step is needed, open Muse Desktop on the same account. |
-| Approval needed | Reauthorize the current valid session or switch off the schedule. A saved task can still consume quota while renewal is inactive. |
+| Renew on use | With approval, keep a valid session current when opening a Space or resuming authorized work. This creates no schedule and does nothing while unused. |
+| Approval needed | Reauthorize the current valid session or disable its renewal mode. A saved daily task can still consume quota while renewal is inactive. |
 | Schedule missing | Use **Revoke renewal** to clear the remaining policy or enable the schedule again with approval. |
-| Schedule unavailable | Check the owner's existing schedule in Muse. The Space cannot verify it. Never infer an Off state or create a duplicate. |
+| Daily check · Not verified | Check the owner's existing schedule in Muse. The Space cannot verify it. Never infer an Off state or create a duplicate. A host without scheduling can still offer independent on-use renewal. |
 
 **Add channel → Check Mac** tests the paired device on demand. A missing or
 offline Desktop, disabled Computer Control, and unavailable private transfer
@@ -30,11 +34,13 @@ saved connections can continue in a browser. An expired Muse account session
 requires Muse sign-in. A rejected Google grant requires the relevant Google
 connection procedure. Neither is fixed by renewing YtFusion.
 
+[Desktop System Status](../../muse-system-1180.png) · [Mobile System Status](../../muse-system-390.png) ·
 [Desktop consent](../../muse-health-desktop.png) · [Mobile recovery](../../muse-health-mobile.png).
-Synthetic captures from `tests/preview_muse_health.py` on YtFusion
-commit `555dd5971c14c65fb767bf4850f86eb6c14188e5`, template SHA-256
-`5130e65057e599180b0f125e800933564abf3b13f5f815bf54095182148b0e76`.
-These images use synthetic records only.
+Synthetic captures from `tests/preview_muse_health.py` use YtFusion
+commit `9dbcecdc1b8c28482660a1174178ddfe540b8dfa` and the native template
+with SHA-256 `3070eea491569544ebf9987d458e7be2b27d0f3e47854f51d329f90b876c82a9`.
+The example progress and schedule are fixture values. Verify each live owner
+independently.
 
 ## Install on the assigned managed Linux VM
 
@@ -66,10 +72,13 @@ These images use synthetic records only.
 ```
 
 `use` is for entering a Space or resuming an authorized task. With explicit
-approval, `enable-use` allows renewal only on use. `enable-daily` allows it
-on use or a scheduled check. These are alternative modes. The default is off.
-`disable` revokes renewal and retires any pending daily startup. For daily
-mode also cancel the scheduler entry, as described below. The independent
+approval, `enable-use` allows renewal only on use. The private daily adapter
+authorizes renewal on use or a scheduled check. These are alternative modes.
+The default is off. The old direct `enable-daily` command is no longer accepted.
+Before switching modes, turn off the previous mode and confirm the change.
+The daily adapter uses `disable-daily` so it can never revoke a new on-use
+policy. The operator-only `disable` revokes renewal and retires any pending daily
+startup. For daily mode also cancel the scheduler entry as described below. The independent
 `stop` marker prevents new automatic starts without interrupting a live job.
 `resume` clears that pause only. These are trusted operator operations,
 never raw command names supplied by a viewer.
@@ -91,13 +100,17 @@ cannot establish the current owner, assignment or capability.
 ```js
 // Private, per authenticated assignment. No client controls these paths.
 const native = bindNativeHealth(assignedPython, assignedStateDir);
+const onUse = canConfirmUse ? {
+  exclusive, requireUseApproval,
+  readPolicy: native.readPolicy, setUsePolicy: native.setUsePolicy,
+} : undefined;
 const daily = scheduler && {
   exclusive, requireApproval, readSchedule, setScheduled,
   readPolicy: native.readPolicy, setPolicy: native.setPolicy,
 };
 const actions = createMuseHealth({
   requireOwner, check: native.check, use: native.use,
-  recoverCold, beginSignIn, checkDesktop,
+  recoverCold, beginSignIn, checkDesktop, onUse,
   readSchedule: canReadSchedule ? readSchedule : undefined,
   configureSchedule: daily ? enabled => configureDaily(daily, enabled) : undefined,
 });
@@ -116,10 +129,16 @@ session on completion. `checkDesktop` reads the paired device and returns
 only boolean `online`, `control` and `transfer` or unknown.
 
 On Quick Actions, call `installMuseHealth(page, api)` from [mount.ts](mount.ts)
-on the connected `#museQuickActions` before the native script. The template
-already includes the panel. In the other three Spaces use one empty connected
+on the connected `#museQuickActions` before the native script. Also bind
+`installMuseSetup(page, api)` from [setup.ts](setup.ts) for the
+[Setup Assistant](../../../references/muse-onboarding.md#setup-assistant).
+Keep the two disposers together. The template already includes the panel.
+In the other three Spaces use one empty connected
 sibling slot outside any region replaced by native refresh. Extract the same
 card from the assigned source commit and verify both hashes in `health-ui.json`.
+Bind the optional viewer method `api.openMuseSystemStatus()` only for a
+verified destination on the same account and installation. It takes no URL
+or parameters. Without it, keep the directions to Quick Actions visible.
 
 ```sh
 python3 "$KIT/health/extract_ui.py" "$SOURCE_REPO" "$FULL_COMMIT" "$OUTPUT_DIR"
@@ -139,6 +158,36 @@ On unmount or owner change dispose the old adapter and remove the old panel.
 For Quick Actions workers and continuations perform the same authorized check
 before native work. Preserve queued receipts. Never resend an uncertain write.
 
+## Enable or revoke renewal on use
+
+Install the matching Python helper, private binding, bridge and viewer together.
+The host may support this option without any scheduling SDK. Omit `onUse`
+if the host cannot attest the owner, obtain explicit permission or serialize
+changes across this owner's Spaces using the same installation lock as daily
+changes. Do not set up a background task, recurring agent or chat relay.
+
+Expose only `setMuseUseHealth({enabled: boolean})` through the private viewer
+transport. The action and `muse-health-update` return the same filtered health
+shape. `renewalMode` is the verified stored mode (`off`, `use`, `daily`) or
+`null` when unknown. A daily policy also allows renewal on use. Check
+`useAllowed` separately for current permission. Render a change control only
+when `useAvailable` is true. An existing daily policy, even if expired, blocks
+switching directly to on-use. A supplied scheduler reader must confirm the
+daily task is disabled. Omit the reader on hosts that cannot inspect schedules.
+If stopping a leftover daily task, preserve independent on-use permission.
+
+The private host calls `requireUseApproval({enabled, mode, days, policyRevision})`.
+Return `true` only for a verified confirmation by this assignment's owner
+covering that exact change, current session and installation. Enabling covers
+90 days of renewal for authorized use only. Revoking covers that same policy
+and leaves the current session intact. Keep the opaque revision on the
+private host, out of prompts, logs and browser payloads. A UI click alone
+cannot grant permission. The bridge rechecks the owner and current policy
+after approval. The helper compares the revision again under its native lock.
+A changed login, simultaneous change or unconfirmed result requires a fresh
+read. Never retry a change automatically. Verify the mode and permission with
+**Check now**. Record a later verified renewal separately from enrollment.
+
 ## Enable or cancel one daily run
 
 Use a supported persistent Muse task in authorized agent context. A browser
@@ -154,13 +203,20 @@ Do not change any YouTube publishing or Analytics refresh schedule.
    disabled row with the proposed time only after verifying absence. Return
    null on ambiguous or inaccessible state. Omit mutation support if either
    creation or cancellation cannot be verified.
-2. Bind `requireApproval` to the current owner, exact displayed time, time
-   zone, scope, quota and duration. Reject a changed proposal. The UI click
-   alone cannot grant host privileges. Create or resume the one fixed task,
-   verify it, then enable policy. On cancellation revoke the stored daily
-   policy first and cancel only this task. Read both back. Reconcile lost
-   replies before retrying. Preserve separate on-use approval when cancelling
-   a leftover schedule.
+2. Implement `requireApproval(enabled, schedule, policyRevision)` on the
+   private host. Return `true` only for explicit approval covering this
+   owner, installation, session, time, zone, scope, quota and duration.
+   A UI click alone cannot grant host privileges. For activation, require
+   the revision from the original private `readPolicy()` before approval.
+   Create or resume the one fixed task, verify it and pass that same revision
+   to `setPolicy("enable-daily", policyRevision)`. The native helper checks
+   the revision under its session lock. Never replace it with a fresh revision
+   after scheduling. If the session changed, check the existing task and show
+   that it may still consume quota. Obtain fresh approval for the replacement
+   session before activating renewal. Keep revisions out of chat and logs.
+   On cancellation, revoke the daily policy first and cancel only this task.
+   Preserve separate on-use approval when cancelling a leftover schedule.
+   Read both states back. Reconcile lost replies before retrying.
 3. If only the Muse assistant can manage schedules, use that same sequence
    in the assigned private task after explicit approval. Confirm task
    identity, time, status and next run in Muse. If the platform cannot create
@@ -181,7 +237,10 @@ can still consume quota until cancelled. Never extend approval automatically.
 Do not scan Drive, fetch Google reports, upload or reauthorize accounts.
 
 Verify the actual scheduler run timestamp and result separately from
-registration, a manual probe or an open viewer. `lastDailyAt` records an
-attempt. Check the supervised service and authenticated read
+registration, a manual probe or an open viewer. The local `lastDailyAt` maps
+to `daily.lastAttemptAt` and may precede a failure. Supply the optional
+`readSchedule().lastSuccessAt` only from a verified successful scheduled
+result for this task. Otherwise `daily.lastRunAt` stays unknown. Keep the
+actual session renewal time in `renewedAt`. Check the supervised service and authenticated read
 after recovery. A missed run, VM replacement and 24-hour wakeup reliability
 remain unverified until observed on that assignment.

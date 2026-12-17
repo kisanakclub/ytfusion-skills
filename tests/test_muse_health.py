@@ -76,6 +76,28 @@ class MuseHealthTests(unittest.TestCase):
             return 200, []
         raise AssertionError("Unexpected operation")
 
+    def approve_daily(self):
+        inspected = native._run("inspect-policy")[0]
+        if inspected["state"] != "ready":
+            return inspected
+        return native.approve_daily(inspected["policyRevision"])
+
+    def test_daily_cannot_inherit_approval_across_session_change_during_scheduling(self):
+        first = native._run("inspect-policy")[0]["policyRevision"]
+        self.seed("replacement")
+        with self.assertRaises(ValueError):
+            native.approve_daily(None)
+        with self.assertRaises(ValueError):
+            native.health("enable-daily")
+        self.assertEqual(native.approve_daily(first)["reason"], "session_changed")
+        self.assertFalse((self.state / native.POLICY).exists())
+        self.assertFalse(native.health()["dailyAllowed"])
+        self.assertTrue(self.approve_daily()["dailyAllowed"])
+        self.assertEqual(native.health("disable-daily")["renewalMode"], "off")
+        self.assertTrue(native.health("enable-use")["useAllowed"])
+        self.assertEqual(native.health("disable-daily")["reason"], "session_changed")
+        self.assertEqual(native.health()["renewalMode"], "use")
+
     def test_disabled_default_use_only_and_hard_expiration(self):
         original = self.jar.read_bytes()
         self.assertEqual(daily.run()["state"], "disabled")
@@ -103,9 +125,34 @@ class MuseHealthTests(unittest.TestCase):
         self.assertEqual(daily.run()["reason"], "policy_expired")
         self.assertFalse(native.health("check")["useAllowed"])
 
+    def test_use_control_requires_the_exact_inspected_session_and_keeps_daily_separate(self):
+        def inspect():
+            return native._run("inspect-policy")[0]["policyRevision"]
+
+        self.assertEqual(native.health()["renewalMode"], "off")
+        self.assertNotIn("policyRevision", native.health())
+        original = inspect()
+        self.seed("changed")
+        self.assertEqual(native.set_use_policy(True, original)["reason"], "session_changed")
+        self.assertEqual(native.health()["renewalMode"], "off")
+        self.assertEqual(native.set_use_policy(True, inspect())["renewalMode"], "use")
+        self.assertEqual(self.approve_daily()["state"], "blocked")
+        self.assertEqual(native.health("disable-daily")["state"], "blocked")
+        current = inspect()
+        self.cold = True
+        self.assertEqual(native.set_use_policy(False, current)["state"], "cold")
+        self.cold = False
+        self.assertEqual(native.health()["renewalMode"], "use")
+        self.assertEqual(native.set_use_policy(False, current)["renewalMode"], "off")
+        self.assertEqual(self.approve_daily()["renewalMode"], "daily")
+        self.assertEqual(native.set_use_policy(False, current)["state"], "blocked")
+        self.assertEqual(native.set_use_policy(True, inspect())["state"], "blocked")
+        self.assertTrue(native.health()["dailyAllowed"])
+        self.assertEqual(native.health("disable-daily")["renewalMode"], "off")
+
     def test_approved_daily_renews_only_once_and_stops_at_deadline(self):
         self.seed(days=1)
-        enrolled = native.health("enable-daily")
+        enrolled = self.approve_daily()
         self.assertTrue(enrolled["renewed"])
         self.assertIsNone(enrolled["lastDailyAt"])
         self.assertFalse(daily.run()["renewed"])
@@ -126,7 +173,7 @@ class MuseHealthTests(unittest.TestCase):
         self.assertEqual(retired["lastDailyAt"], run["lastDailyAt"])
 
     def test_new_cookie_or_changed_instance_cannot_inherit_approval(self):
-        native.health("enable-daily")
+        self.approve_daily()
         self.seed("replacement")
         self.assertEqual(daily.run()["reason"], "approval_required")
         status = native.health("use")
@@ -135,10 +182,10 @@ class MuseHealthTests(unittest.TestCase):
         self.assertIsNone(status["renewUntil"])
         self.write_identity("b" * 32)
         self.assertEqual(native.health()["reason"], "identity_unverified")
-        self.assertEqual(native.health("enable-daily")["state"], "blocked")
+        self.assertEqual(self.approve_daily()["state"], "blocked")
 
     def test_401_requires_login_with_new_approval_not_automatic_retry(self):
-        native.health("enable-daily")
+        self.approve_daily()
         self.rejected.add("synthetic-0")
         blocked = daily.run()
         self.assertEqual(blocked["state"], "sign_in")
@@ -168,7 +215,7 @@ class MuseHealthTests(unittest.TestCase):
 
     def test_unverified_session_or_unsafe_jar_is_never_replaced(self):
         original = self.jar.read_bytes()
-        native.health("enable-daily")
+        self.approve_daily()
         self.now += native.DAY
         self.rejected.add(f"synthetic-{self.now}")
         self.assertEqual(daily.run()["state"], "blocked")
@@ -208,7 +255,7 @@ class MuseHealthTests(unittest.TestCase):
 
     def test_paused_policy_readback_distinguishes_revoked_from_unreadable_without_probing(self):
         self.assertFalse(native.health()["dailyConfigured"])
-        self.assertTrue(native.health("enable-daily")["dailyConfigured"])
+        self.assertTrue(self.approve_daily()["dailyConfigured"])
         with patch.object(native, "_probe") as probe:
             self.assertTrue(native.health("stop")["dailyConfigured"])
             self.assertTrue(native.health()["dailyConfigured"])
@@ -217,13 +264,14 @@ class MuseHealthTests(unittest.TestCase):
             status = native.health()
             self.assertEqual(status["state"], "stopped")
             self.assertIsNone(status["dailyConfigured"])
+            self.assertIsNone(status["renewalMode"])
             self.assertFalse(native.health("disable")["dailyConfigured"])
             self.assertFalse(native.health()["dailyConfigured"])
             self.assertFalse(native.health("resume")["dailyConfigured"])
             probe.assert_not_called()
 
     def test_pause_resume_prevents_stale_start_and_preserves_other_blocks(self):
-        native.health("enable-daily")
+        self.approve_daily()
         key = native._claim("claim", "manual")["claim_id"]
         self.assertEqual(native.health("stop")["state"], "stopped")
         with patch.object(daily, "restore") as restore:
@@ -244,7 +292,7 @@ class MuseHealthTests(unittest.TestCase):
         self.assertEqual(native._claim("read")["reason"], "active_work_present")
 
     def test_cold_daily_coalesces_and_checks_native_after_bootstrap(self):
-        native.health("enable-daily")
+        self.approve_daily()
         self.cold = True
 
         def start(key):
@@ -264,7 +312,7 @@ class MuseHealthTests(unittest.TestCase):
         self.assertEqual(native._claim("read")["reason"], "auth_not_ready")
 
     def test_real_bootstrap_refuses_active_drive_work(self):
-        native.health("enable-daily")
+        self.approve_daily()
         self.cold = True
         collection = self.root / "collection"
         for name, table in (
@@ -296,7 +344,7 @@ class MuseHealthTests(unittest.TestCase):
             self.assertEqual(native.health()["reason"], expected)
 
     def test_disabling_pending_daily_start_leaves_space_and_manual_starts_intact(self):
-        native.health("enable-daily")
+        self.approve_daily()
         self.cold = True
         _, key = native.reserve_daily()
         self.assertIsNotNone(key)
@@ -311,7 +359,7 @@ class MuseHealthTests(unittest.TestCase):
             self.assertEqual(native._claim("publish", key, "ready", "started", "0")["result"], "published")
 
     def test_no_restore_after_revocation_between_checks(self):
-        native.health("enable-daily")
+        self.approve_daily()
         self.cold = True
         self.assertEqual(native.health("daily")["state"], "cold")
         native.health("disable")
