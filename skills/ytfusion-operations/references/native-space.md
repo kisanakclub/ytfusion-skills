@@ -11,7 +11,9 @@ new-setup options or fallback implementations.
 ## One engine, two entry points
 
 For the assigned **Connections** Space, reuse the native `/connections` page and
-its [download contract](connections.md). The existing private bridge must also
+its [access check and download contract](connections.md). Offer a Google check
+for one owner-selected saved row. Quick Actions reads only the recent counts
+through the same installation. The existing private bridge must also
 prove that an explicit file download reaches the user's browser. Local catalog
 and build checks alone do not establish that host capability.
 

@@ -23,6 +23,13 @@ function mount(t, api) {
   return {page, hidden, events, dispose};
 }
 
+test("legacy hosts without an on-use action still check the session passively", async t => {
+  let count = 0;
+  const {page} = mount(t, {checkMuseHealth:async () => {count++; return ready;}});
+  assert.equal((await page.getMuseHealth()).state, "ready");
+  assert.equal(count, 1);
+});
+
 test("cold opening waits passively, then finishes one approved use without a scheduler or toggle", async t => {
   t.mock.timers.enable({apis:["setTimeout"]});
   const calls = [];
@@ -152,5 +159,66 @@ test("a hidden, detached or disposed panel drops pending use and stale poll resu
     assert.deepEqual(calls, ["use","check"]);
     assert.deepEqual(events, ["starting"]);
     dispose();
+  }
+});
+
+test("fresh passive returns stay quiet until expiry, stale age or a hidden rejection", async t => {
+  t.mock.timers.enable({apis:["setTimeout","Date"], now:Date.parse(checkedAt)});
+  let calls = 0;
+  const {page, hidden} = mount(t, {
+    useMuseHealth: async () => ({
+      ...ready, useAllowed:false, renewalMode:"off", checkedAt:new Date().toISOString(),
+      expiresAt:new Date(Date.now() + (++calls === 1 ? 10000 : 1800000)).toISOString(),
+    }),
+  });
+  await page.getMuseHealth();
+  async function foreground(ms, rejection = false) {
+    hidden(true);
+    t.mock.timers.tick(ms);
+    if (rejection) page.ownerDocument.dispatchEvent(new Event("muse-health-check"));
+    hidden(false);
+    await page.getMuseHealth();
+    return calls;
+  }
+  assert.equal(await foreground(5000), 1);
+  assert.equal(await foreground(5000), 2);
+  assert.equal(await foreground(60000), 3);
+  assert.equal(await foreground(2000, true), 4);
+  t.mock.timers.tick(3600000);
+  assert.equal(calls, 4);
+});
+
+test("stalled transport or native probes release coalesced readers and discard late green results", async t => {
+  t.mock.timers.enable({apis:["setTimeout","Date"], now:Date.parse(checkedAt)});
+  for (const native of [false, true]) {
+    const pending = Promise.withResolvers(), calls = [];
+    const use = async () => ready;
+    const check = async () => {
+      calls.push("check");
+      return calls.length === 1 ? pending.promise : {
+        ...ready, state:native ? "sign_in" : "needs-sign-in", reason:"session_expired",
+      };
+    };
+    const {page, events, dispose} = mount(t, native ?
+      createMuseHealth({requireOwner:async () => {}, use, check}) :
+      {useMuseHealth:use, checkMuseHealth:check});
+    await page.getMuseHealth();
+    let checks = 0, disposed = false;
+    page.addEventListener("muse-health-checking", () => { checks++; });
+    page.addEventListener("muse-health-dispose", () => { disposed = true; });
+    const stalled = page.checkMuseHealth();
+    assert.equal(page.checkMuseHealth(), stalled);
+    await new Promise(resolve => setImmediate(resolve));
+    t.mock.timers.tick(12000);
+    assert.equal((await stalled).state, "unknown");
+    assert.equal((await page.checkMuseHealth()).state, "needs-sign-in");
+    pending.resolve(ready);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(events, ["authenticated","state_unavailable","session_expired"]);
+    assert.equal((await page.getMuseHealth()).state, "needs-sign-in");
+    assert.equal(checks, 2);
+    assert.equal(calls.length, 2);
+    dispose();
+    assert.equal(disposed, true);
   }
 });

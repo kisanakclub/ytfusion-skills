@@ -5,6 +5,11 @@ use native **Connections & backups** (`/connections`), following
 [clients and connection downloads](connections.md). Client JSON starts a new
 login; the channel ZIP and Drive backup carry the selected existing connection.
 
+To verify an existing grant, choose the assigned channel or Drive workspace
+in [Connections](connections.md#verify-a-saved-connection) and request that
+row's access check. A list reload reads local files. A Muse session check
+confirms the YtFusion service and sign-in on the assigned VM.
+
 Use this reference when an installation starts empty, an assigned channel or
 Drive connection is missing, or the user requests another channel or re-login.
 Connect only what the assigned workflow needs. Installed OAuth clients and

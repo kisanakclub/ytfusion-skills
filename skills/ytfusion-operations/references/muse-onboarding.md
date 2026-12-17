@@ -286,7 +286,12 @@ Verify the first login before enabling any upkeep. Install the supervisor's
 private state binding and the authorized worker hook in all four Spaces.
 Keep renewal, trusted recovery and daily scheduling off on a new installation.
 Preserve existing choices on an update. In Muse, open **Quick Actions →
-System Status → Sign-in & session**. The side panel shows **Session flow**
+System Status**. Look at the age of the YtFusion result. **Check now** runs
+a passive service and session check on this VM. In the other Spaces use
+the refresh icon beside YtFusion. **Last connected** or **Check required**
+needs fresh evidence before continuing. The local Agent Setup preview uses
+sample data. To review the renewal choices, open **Sign-in & session**.
+The side panel shows **Session flow**
 when guidance is available. Select **Connection map** to inspect devices and
 accounts. Switching diagrams leaves the session and permissions unchanged.
 The local guide under **Agent Setup → Muse → Existing Muse → Sign-in & session**
@@ -803,6 +808,9 @@ from durable checkpoints after a host response failure rather than repeating
 account setup, completed fetches or artifact creation.
 
 For Connections acceptance, follow the [owner download checks](connections.md#owner-downloads-in-a-muse-space). Verify all three populated tabs in the production owner browser, including a repeat download. Report empty inventory separately.
+Verify the [per-row access check](connections.md#verify-a-saved-connection)
+and recent counts with a synthetic fixture. Use actual Google access only
+for the assigned account and requested check.
 
 ### Muse Quick Actions
 
@@ -834,6 +842,15 @@ the published viewer contains no sample tasks. In **System Status**, verify
 that opening **Sign-in & session** can show **Session flow**, switching to
 **Connection map** preserves form state, and closing the section restores
 the map. On narrow screens check that the guide fits above the details.
+
+Preserve the single **Check now** action beside the YtFusion observation age.
+Entering **System Status** can request a fresh session check once the last
+result is a minute old. Keep **Refresh setup** scoped to setup evidence.
+Install the owner-only [Connections bridge](../assets/native-space-reference/connections/README.md)
+to bind `getMuseConnectionSummary` separately from `getMuseSetup`. The map
+reports recent access checks for each service. For a current Google check,
+open the relevant **Connections** backup tab and press **Check access** on
+the selected row. Loading a map must never call Google.
 
 Resolve the `data-muse-action` links to this owner's
 Drive Inbox and Upload Queues views, Channel Analytics and Connections Spaces. Discover their

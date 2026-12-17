@@ -36,7 +36,11 @@ type SetupHost = {
   // Read existing owner-scoped evidence only. No worker, recovery, or Google I/O.
   readSetup?: () => Promise<SetupEvidence | null>;
 };
-type SetupAPI = {getMuseSetup?: () => Promise<SetupStatus>};
+type Counts = {total: number; checked: number; verified: number; oldestAt: string | null};
+type SetupAPI = {
+  getMuseSetup?: () => Promise<SetupStatus>;
+  getMuseConnectionSummary?: () => Promise<{channel: Counts; drive: Counts} | null>;
+};
 
 function unavailable(): SetupStatus {
   return {
@@ -104,11 +108,7 @@ export function createMuseSetup(host: SetupHost): SetupAPI {
 }
 
 // Quick Actions calls this read on demand. Mounting the adapter does no work.
-export function installMuseSetup(page: {readonly isConnected: boolean} & SetupAPI, api: SetupAPI) {
-  if (!api.getMuseSetup) {
-    delete page.getMuseSetup;
-    return () => {};
-  }
+export function installMuseSetup(page: {readonly isConnected: boolean; ownerDocument?: EventTarget} & SetupAPI, api: SetupAPI) {
   const get = async () => {
     if (!page.isConnected || page.getMuseSetup !== get) return unavailable();
     try {
@@ -116,8 +116,31 @@ export function installMuseSetup(page: {readonly isConnected: boolean} & SetupAP
       return page.isConnected && page.getMuseSetup === get ? row : unavailable();
     } catch { return unavailable(); }
   };
-  page.getMuseSetup = get;
+  // No Google request here. This reads only counts from the native cache.
+  // A rejected summary can trigger one session check, never a refresh loop.
+  let rejected = false;
+  const summary = async () => {
+    if (!page.isConnected || page.getMuseConnectionSummary !== summary) return null;
+    try {
+      const row = await api.getMuseConnectionSummary!();
+      rejected = false;
+      return page.isConnected && page.getMuseConnectionSummary === summary ? row : null;
+    } catch (error) {
+      const status = error as {status?: number; code?: string};
+      if (!rejected && page.isConnected && page.getMuseConnectionSummary === summary &&
+          (status?.status === 401 || status?.code === "auth_not_ready")) {
+        rejected = true;
+        page.ownerDocument?.dispatchEvent(new Event("muse-health-check"));
+      }
+      return null;
+    }
+  };
+  if (api.getMuseSetup) page.getMuseSetup = get;
+  else delete page.getMuseSetup;
+  if (api.getMuseConnectionSummary) page.getMuseConnectionSummary = summary;
+  else delete page.getMuseConnectionSummary;
   return () => {
     if (page.getMuseSetup === get) delete page.getMuseSetup;
+    if (page.getMuseConnectionSummary === summary) delete page.getMuseConnectionSummary;
   };
 }

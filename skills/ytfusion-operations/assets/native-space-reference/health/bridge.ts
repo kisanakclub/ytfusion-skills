@@ -234,10 +234,27 @@ async function configureUse(host: HealthHost, enabled: boolean) {
   });
 }
 
-async function probe(host: HealthHost, method: "check" | "use", recover = false): Promise<Health> {
+// A stalled native read must not poison all future checks via the shared
+// pending promise. Bound probes only. Never time out or replay consent writes.
+async function until<T>(deadline: number, read: () => Promise<T>): Promise<T> {
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) throw new Error("Read timed out");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      read(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Read timed out")), remaining);
+      }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
+
+async function probe(host: HealthHost, method: "check" | "use", recover = false,
+                     deadline = Date.now() + 10000): Promise<Health> {
   let row: Record<string, unknown> = {};
   try {
-    const raw = await host[method]();
+    const raw = await until(deadline, () => host[method]());
     if (raw && typeof raw === "object") row = raw as Record<string, unknown>;
   } catch { /* unavailable host, never assume cold */ }
   const checkedAt = timestamp(row.checkedAt);
@@ -254,13 +271,13 @@ async function probe(host: HealthHost, method: "check" | "use", recover = false)
   }
   if (state === "offline" && reason === "engine_cold" && recover && host.recoverCold) {
     try {
-      const result = await host.recoverCold();
+      const result = await until(deadline, () => host.recoverCold!());
       // Dispatch isn't proof. A fresh authenticated probe must confirm readiness.
-      if (result === "ready") return probe(host, method);
+      if (result === "ready") return probe(host, method, false, deadline);
       state = result === "starting" ? "starting" : "blocked";
     } catch { state = "blocked"; }
   }
-  const schedule = await scheduleOf(host);
+  const schedule = await until(Math.min(deadline, Date.now() + 2000), () => scheduleOf(host)).catch(() => null);
   const renewalMode = state === "unknown" ? null : renewalModeOf(row);
   return {
     state,

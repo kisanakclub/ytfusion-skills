@@ -7,21 +7,25 @@ schedule per owner and installation. Routine use works with the schedule off.
 
 ## What the owner sees
 
-Open **Quick Actions → System Status → Sign-in & session** on the intended
-Muse account to inspect the service, sign-in and renewal choices. The side
+Open **Quick Actions → System Status** on the intended Muse account. Use
+**Check now** for a fresh service and sign-in check. Expand **Sign-in &
+session** to inspect renewal choices and timestamps. The side
 panel shows **Session flow** when available. Switch to **Connection map**
 or close the session section to return to the device and account diagram.
 **Advanced settings** shows the daily schedule and its available run history.
 Use the [Setup Assistant](../../../references/muse-onboarding.md#setup-assistant)
 to review the existing setup checkpoint. The compact YtFusion row in YT Upload,
-Channel Analytics and Connections keeps **Check now** available. It checks the
+Channel Analytics and Connections shows the observation age and a refresh
+icon. Expand it for **Check now** and the full result. It checks the
 local service without launching it, extending the session or contacting Google.
 On entering a Space, the ordinary authorized recovery path may also restore
 a cold service.
 
 | Status or action | What to do |
 | --- | --- |
-| Connected | Continue work. Expand for the check time and any scheduled run. |
+| Connected | Check the age beside the latest result. Expand for the exact time and any scheduled run. |
+| Last connected / Check required | The last successful check is at least five minutes old, or the reported session deadline passed. Use **Check now**. |
+| Checking… / Status unavailable | Wait for confirmation or retry the passive check. A timeout alone cannot establish a sign-out. |
 | Connecting… | Wait for the same recovery. Keep the existing task. |
 | Paused | Respect the owner's pause. Resume only when requested. |
 | Service offline / Needs attention | Follow the specific message. Check the service and unfinished jobs without replaying the original operation. |
@@ -54,10 +58,11 @@ connection procedure. Neither is fixed by renewing YtFusion.
 
 [Desktop System Status](../../muse-system-1180.png) · [Mobile System Status](../../muse-system-390.png) ·
 [Desktop consent](../../muse-health-desktop.png) · [Daily check history](../../muse-system-daily.png) · [Mobile recovery](../../muse-health-mobile.png).
-[Trust confirmation](../../muse-trust-1180.png) · [Private operator fallback](../../muse-operator-390.png).
+[Trust confirmation](../../muse-trust-1180.png) · [Private operator fallback](../../muse-operator-390.png) ·
+[Recent account checks](../../muse-status-access.png).
 Synthetic captures from `tests/preview_muse_health.py` use YtFusion
-revision `cfe6477b61aab10e569e23426bee90ec11d7dea4` and the native template
-with SHA-256 `0d892bbaba8b9c028a5d081a9ee82529c0d6045f85ea4b23856fdf65818c9251`.
+revision `6c1914fa8e40cfa838495178ab6c1e30eb8cb577` and the native template
+with SHA-256 `a7b74de14481c4b1820c18ffaa47ce07746f2eca37d250ae638c16cd460198e0`.
 The example progress and schedule are fixture values. Verify each live owner
 independently.
 
@@ -160,6 +165,10 @@ on the connected `#museQuickActions` before the native script. Also bind
 `installMuseSetup(page, api)` from [setup.ts](setup.ts) for the
 [Setup Assistant](../../../references/muse-onboarding.md#setup-assistant).
 Keep the two disposers together. The template already includes the panel.
+Bind the optional owner-only [connection summary](../connections/README.md)
+to `installMuseSetup` alongside `getMuseSetup`. Its local counts provide recent
+evidence for the map. Open **Connections** to explicitly verify one saved
+channel or Drive workspace. A setup checkpoint does not verify a Google grant.
 In the other three Spaces use one empty connected
 sibling slot outside any region replaced by native refresh. Extract the same
 card from the assigned source commit and verify both hashes in `health-ui.json`.
@@ -180,7 +189,14 @@ mountHealthCard(slot);  // from the generated health-ui.mjs
 Use a typed viewer client for `api`. Preserve the `muse-health-check` events
 in the Upload and Analytics overlays and Connections transport. They request
 a passive check after a native rejection. Opening or returning to a visible
-Space coalesces checks. Only an in-progress recovery gets bounded polling.
+Space coalesces checks. A fresh passive result can be reused for up to one
+minute on return while renewal is off and the session has time left. Keep
+approved renewal and recovery on use. Only an in-progress recovery gets
+bounded polling. The native card ages the displayed result locally, then
+requests one passive check at the reported expiry while visible. No timer
+starts an agent or refreshes Google. The mount emits `muse-health-checking`
+and `muse-health-update` for a bounded read, and `muse-health-dispose` for
+timer cleanup. Timed-out reads cannot restore an older green result.
 On unmount or owner change dispose the old adapter and remove the old panel.
 For Quick Actions workers and continuations perform the same authorized check
 before native work. Preserve queued receipts. Never resend an uncertain write.

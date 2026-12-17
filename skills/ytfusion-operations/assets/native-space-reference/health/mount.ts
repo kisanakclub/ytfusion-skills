@@ -3,7 +3,7 @@ import type { Desktop, Health } from "./bridge";
 type API = {
   getMuseHealth(): Promise<Health>;
   checkMuseHealth(): Promise<Health>;
-  useMuseHealth(): Promise<Health>;
+  useMuseHealth?(): Promise<Health>;
   setMuseDailyHealth?(input: {enabled:boolean}): Promise<Health>;
   setMuseUseHealth?(input: {enabled:boolean}): Promise<Health>;
   setMuseDeviceHealth?(input: {enabled:boolean}): Promise<Health>;
@@ -21,6 +21,21 @@ function unavailable(): Health {
     daily: {enabled: null, available: false, time: null, timeZone: null,
       nextRunAt: null, lastAttemptAt: null, lastRunAt: null},
   };
+}
+
+// Include transport time, rechecks and any approved recovery within one
+// viewer deadline. A late result cannot publish a second, older snapshot.
+async function bounded(call: () => Promise<Health>, deadline: number) {
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) return unavailable();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      call(),
+      new Promise<Health>(resolve => { timer = setTimeout(() => resolve(unavailable()), remaining); }),
+    ]);
+  } catch { return unavailable(); }
+  finally { clearTimeout(timer); }
 }
 
 export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
@@ -49,12 +64,11 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   }
   // A native 401 can arrive after a probe has already sampled the session.
   // Reconcile a burst of rejections before publishing that older response.
-  async function reconcile(row: Health) {
+  async function reconcile(row: Health, deadline = Date.now() + 12000) {
     if (recheck) {
       recheck = false;
       if (!visiblePage()) return unavailable();
-      try { row = await api.checkMuseHealth(); }
-      catch { row = unavailable(); }
+      row = await bounded(() => api.checkMuseHealth(), deadline);
     }
     return row ?? unavailable();
   }
@@ -64,14 +78,12 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
     recheck = false;
     refresh(false);
   }
-  async function sample(use: boolean) {
+  async function sample(use: boolean, deadline: number) {
     using = use;
     requestedUse = false;
     if (!visiblePage()) return unavailable();
-    let row: Health;
-    try { row = await (use ? api.useMuseHealth() : api.checkMuseHealth()); }
-    catch { row = unavailable(); }
-    return reconcile(row);
+    const row = await bounded(() => use && api.useMuseHealth ? api.useMuseHealth() : api.checkMuseHealth(), deadline);
+    return reconcile(row, deadline);
   }
   function read(use: boolean) {
     if (!visiblePage()) return Promise.resolve(unavailable());
@@ -82,15 +94,16 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
     if (reading) return reading;
     clearTimeout(timer);
     const version = ++generation;
+    const deadline = Date.now() + 12000;
     reading = Promise.resolve().then(async () => {
-      let row = await sample(requestedUse);
+      let row = await sample(requestedUse, deadline);
       // Poll passively. Only finish an interrupted opening when the service
       // can verify an existing renewal or a separate device authorization.
       const eligible = (row.state === "ready" && row.useAllowed) ||
         (row.state === "needs-sign-in" && row.deviceEnabled === true);
       const finishing = !using && !requestedUse && resumeUse && eligible;
       if (!using && !changing && visiblePage() && (requestedUse || finishing)) {
-        row = await sample(true);
+        row = await sample(true, deadline);
       }
       if (!visiblePage()) return unavailable();
       resumeUse = !changing && !finishing && row.state === "starting" && (using || resumeUse);
@@ -100,6 +113,7 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
       using = false;
       drainRecheck();
     });
+    page.dispatchEvent(new Event("muse-health-checking"));
     return reading;
   }
   function refresh(use: boolean) {
@@ -110,7 +124,20 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   function visible() {
     clearTimeout(timer);
     requestedUse = resumeUse = false;
-    if (!doc.hidden) { checks = 0; refresh(true); }
+    if (doc.hidden) {
+      // A result received while hidden will be dropped. Recheck on return.
+      if (reading) latest = undefined;
+      return;
+    }
+    checks = 0;
+    // Returning to a fresh passive snapshot needs no traffic. Preserve
+    // approved on-use renewal, recovery, and expiry handling on foreground.
+    const now = Date.now();
+    if (!reading && latest?.state === "ready" && latest.renewalMode === "off" && !latest.useAllowed &&
+        latest.checkedAt && Date.parse(latest.checkedAt) <= now &&
+        now - Date.parse(latest.checkedAt) < 60000 &&
+        (!latest.expiresAt || Date.parse(latest.expiresAt) > now)) return;
+    refresh(true);
   }
   async function change(call: () => Promise<Health>) {
     if (changing || disposed) throw new Error("Unavailable");
@@ -132,8 +159,7 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   }
   // Only bind supported, owner-scoped functions. No browser-provided paths,
   // credentials, command strings or target identities.
-  page.getMuseHealth = () => changing ?? reading ?? (latest ? Promise.resolve(latest) :
-    (doc.hidden || !page.isConnected ? Promise.resolve(unavailable()) : api.getMuseHealth().catch(unavailable)));
+  page.getMuseHealth = () => changing ?? reading ?? (latest ? Promise.resolve(latest) : read(false));
   page.checkMuseHealth = () => { checks = 0; return read(false); };
   if (api.setMuseDailyHealth) {
     page.setMuseDailyHealth = input => change(() => api.setMuseDailyHealth!(input));
@@ -156,7 +182,8 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   }
   if (api.checkMuseDesktop) page.checkMuseDesktop = () => api.checkMuseDesktop!();
   const rejected = () => {
-    if (disposed || !page.isConnected || doc.hidden) return;
+    if (disposed || !page.isConnected) return;
+    if (doc.hidden) { latest = undefined; return; }
     if (reading || changing) recheck = true;
     else refresh(false);
   };
@@ -168,6 +195,7 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
     clearTimeout(timer);
     doc.removeEventListener("visibilitychange", visible);
     doc.removeEventListener("muse-health-check", rejected);
+    page.dispatchEvent(new Event("muse-health-dispose"));
     delete page.getMuseHealth;
     delete page.checkMuseHealth;
     delete page.setMuseDailyHealth;

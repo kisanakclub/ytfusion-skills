@@ -1,4 +1,4 @@
-# Download clients and saved connections
+# Verify saved access and download connections
 
 Use the assigned native YtFusion `/connections` page for credential downloads.
 Its New login, YouTube backup and Drive backup tabs share a local search and bounded tables.
@@ -33,6 +33,31 @@ reach the VM; follow the supported Muse Desktop callback helper in
 [onboarding](muse-onboarding.md), or the native [Mac/PC and VPS SSH login flow](vps-desktop-login.md).
 Do not change callbacks or turn a Web JSON into a Desktop JSON.
 
+## Verify a saved connection
+
+Choose the relevant row under **YouTube backup** or **Drive backup** in
+**Connections**. Select **Check access** for that saved connection. This
+read contacts Google and can consume API quota. A channel check compares
+the current grant against the expected channel. For a legacy connection
+without a saved channel ID, the check requires one authorized channel with
+the saved title. A title can be shared by multiple channels. Always verify
+the destination ID separately before an authorized upload. Drive checks the saved
+account and its workspace. Keep each request explicit. Do not check all
+accounts on load, poll Google or run an upload or write as a connectivity test.
+
+Use the result for that exact target. If a grant needs sign-in, follow the
+[existing account procedure](accounts.md) after confirming the assignment.
+For a mismatch, confirm the intended account before continuing. For denied
+access check permissions. Missing target evidence or an unavailable response
+leaves access unverified. These results alone never authorize deleting a
+connection, repeating OAuth or creating a replacement workspace. A successful
+read covers that request only. Upload, publishing and write access have their
+own verification requirements.
+
+The Muse **Connection map** can read a five-minute summary per service. A
+partial result covers only the rows checked. **Check now** verifies YtFusion
+on the VM. **Reload list** reads inventory. Neither initiates a Google check.
+
 ## How it works map
 
 The native header opens one complete diagram for all three tabs. Preserve its
@@ -66,6 +91,13 @@ Allowlist these operations through the established authenticated native bridge:
 
 - `GET /api/connections` returns device, OAuth clients, saved YouTube identities,
   cached Drive identity and local read issues. It contains no token/secret.
+- `POST /api/connections/check` accepts one user-selected `kind` (`channel`
+  or `drive`) and its catalog `id` via the private Connections action. Keep
+  the same origin and request headers as export. It returns `kind`, `id`,
+  `state` and `checkedAt`. No token, export bytes or raw Google errors.
+- `GET /api/connections/checks` reads recent counts for Quick Actions without
+  contacting Google. Register only the [owner-scoped adapter](../assets/native-space-reference/connections/README.md)
+  for that Space. Keep per-account details in Connections.
 - `POST /api/connections/export` accepts exactly the selected `kind` (`client`,
   `channel`, `drive`) and catalog `id`. Preserve the native same-origin check and
   `X-Requested-With: YtFusion` on the private host request. The response contains
@@ -109,10 +141,12 @@ Google grant verification, client publication state, and deployed Muse download
 support require their own observed evidence. An empty installation should show
 the native empty states and setup links.
 
-The synthetic [desktop reference](../assets/connections-desktop.png) uses the
-current native template/CSS/JS with the real local catalog/export handlers.
+The synthetic [desktop reference](../assets/connections-desktop.png) and
+[per-channel action](../assets/connections-youtube.png) use the native
+template/CSS/JS with the real local catalog/export handlers and simulated
+Google responses.
 Regenerate the fixture with `tests/preview_connections.py` in the app checkout.
-Source baseline is the Connections addition to app `494877dd` (working-tree
-changes, 4 December 2026). Rebuild from the assigned current source when the UI
+The source baseline is app `6c1914fa8e40cfa838495178ab6c1e30eb8cb577`.
+Rebuild from the assigned current source when the UI
 changes. The reference establishes native visual/download fixture checks;
 deployed Muse transport and real Google account migration remain separate.

@@ -26,6 +26,7 @@ installation path. Instance specifics are replaced by placeholders
 | `channel-analytics/` | Part B — the Channel Analytics Space's extraction script + manifest format, fixed UDS connector (`nativeChannelStats`: statistics/insights/content/activity/publishing surface, start-and-poll refresh) plus the fixed `googleEgressProbe` capability-probe contract, action wrappers, and mount adapter (+ engine-starting retry). See `channel-analytics/README.md`. |
 | `host/` | One within-boot supervisor, shared claim helper and guarded bootstrap script. The legacy `ensure-native.sh` only checks health. |
 | [`health/`](health/README.md) | Shared owner-only service panel, private probe, guided sign-in and opt-in daily checks across Spaces. |
+| [`connections/`](connections/README.md) | Owner-selected Google access check, recent counts for Quick Actions, private inventory and download transport. |
 | `STATUS.md` | Verified scope, lifecycle constraints and untested first-run boundaries. |
 | `cold-bootstrap/` | Required claim/dispatch/status overlay and UI fragments for both Spaces. |
 | `DEPENDENCIES.md` | Observed SDK/toolchain versions and external build inputs. |
