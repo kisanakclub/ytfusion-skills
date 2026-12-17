@@ -264,7 +264,13 @@ Updating the clone alone does not update this runtime.
 ### Keep the same session across Spaces
 
 During native setup, install the [service panel and host checks](../assets/native-space-reference/health/README.md).
-Verify the first login before enabling any upkeep. For an existing VM, follow
+Verify the first login before enabling any upkeep. Install the supervisor's
+private state binding and the authorized worker hook in all four Spaces.
+Offer **Renew on use** without any schedule. Offer **Trust this Muse** only with
+separate confirmation under an existing on-use permission. Keep both off by
+default. If a control is missing, use **Copy instructions** or **Agent Setup →
+Muse → Manage session renewal** for a private review. Copying never authorizes
+a change. A trusted return after session expiry can succeed on genuine use. For an existing VM, follow
 [Sign in again](muse-relogin.md) if the native check confirms a rejected or
 expired session. Preserve its local policy. Distinguish Muse account login from
 the YtFusion session and Google grants. Show the one required owner action on

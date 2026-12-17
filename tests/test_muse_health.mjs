@@ -18,7 +18,8 @@ test("only the authenticated owner can see status or invoke host controls", asyn
     requireOwner: async () => { throw new Error("private owner"); },
     check: action, use: action, recoverCold: action, checkDesktop: action,
     readSchedule: action, configureSchedule: action, beginSignIn: action,
-    onUse: {exclusive:action, readPolicy:action, requireUseApproval:action, setUsePolicy:action},
+    onUse: {exclusive:action, readPolicy:action, requireUseApproval:action, setUsePolicy:action,
+      requireDeviceApproval:action, setDevicePolicy:action},
   });
   for (const call of Object.values(api)) {
     await assert.rejects(call({enabled:true}), /^Error: Action unconfirmed\./);
@@ -39,6 +40,7 @@ test("health and Desktop project fixed fields, never arbitrary host output", asy
   assert.equal(row.daily.available, false);
   assert.equal(api.setMuseDailyHealth, undefined);
   assert.equal(api.setMuseUseHealth, undefined);
+  assert.equal(api.setMuseDeviceHealth, undefined);
   assert.equal(row.useAvailable, false);
   assert.equal(row.renewalMode, "use");
   assert.equal(row.useAllowed, true);
@@ -184,6 +186,136 @@ test("owner confirmation is session-bound and a reply never replaces readback", 
   assert.deepEqual(changes, []);
   onUse.setUsePolicy = async () => ({...ready, renewalMode:"use", useAllowed:true});
   await assert.rejects(space().setMuseUseHealth({enabled:true}));
+});
+
+const future = () => new Date(Date.now() + 7 * 86400000).toISOString();
+
+test("new permission can renew immediately, without re-enrolling, retrying or losing warnings", async () => {
+  for (const reason of ["enabled","renewed","renewal_unavailable","device_unavailable"]) {
+    const {space, policy, onUse} = onUseInstallation();
+    const enroll = onUse.setUsePolicy;
+    onUse.setUsePolicy = async (...args) => {
+      await enroll(...args);
+      Object.assign(policy,{renewUntil:future(), renewedAt:reason === "renewed" ? checkedAt : null});
+      return {...policy,reason};
+    };
+    let uses = 0;
+    const api = space({use:async () => {
+      uses++;
+      policy.renewedAt = checkedAt;
+      return {...policy,reason:"renewed"};
+    }});
+    const result = await api.setMuseUseHealth({enabled:true});
+    if (reason.endsWith("unavailable")) assert.equal(result.reason, reason);
+    else assert.equal(result.renewedAt, checkedAt);
+    await api.setMuseUseHealth({enabled:true});
+    assert.equal(uses, reason === "enabled" ? 1 : 0);
+  }
+});
+
+function deviceInstallation() {
+  const fixture = onUseInstallation();
+  const {policy, changes, onUse} = fixture;
+  Object.assign(policy, {renewalMode:"use", useAllowed:true, renewUntil:future(),
+    deviceSupported:true, deviceEnabled:false, deviceKey:"private"});
+  onUse.requireDeviceApproval = async request => {
+    changes.push(["confirm",request]);
+    return true;
+  };
+  onUse.setDevicePolicy = async (enabled, revision) => {
+    assert.equal(revision,policy.policyRevision);
+    changes.push(["apply",enabled]);
+    policy.deviceEnabled = enabled;
+    return {...policy,reason:enabled ? "enabled" : "authenticated"};
+  };
+  return fixture;
+}
+
+test("separate device approval is bound to the current deadline, shared across Spaces and revocable", async () => {
+  const {space, changes, policy} = deviceInstallation();
+  const api = space({readSchedule:async () => plan});
+  const {renewUntil,policyRevision} = policy;
+  assert.equal((await api.getMuseHealth()).deviceAvailable, true);
+  const [row] = await Promise.all([api.setMuseDeviceHealth({enabled:true}), space().setMuseDeviceHealth({enabled:true})]);
+  assert.equal(row.deviceEnabled,true);
+  assert.equal(row.renewUntil,renewUntil);
+  assert.doesNotMatch(JSON.stringify(row),/private|policyRevision|deviceKey|deviceSupported/);
+  const revoked = await api.setMuseDeviceHealth({enabled:false});
+  assert.equal(revoked.deviceEnabled,false);
+  assert.equal(revoked.useAllowed,true);
+  assert.equal(revoked.renewUntil,renewUntil);
+  assert.deepEqual(changes,[
+    ["confirm",{enabled:true,mode:"use",renewUntil,policyRevision}],["apply",true],
+    ["confirm",{enabled:false,mode:"use",renewUntil,policyRevision}],["apply",false],
+  ]);
+});
+
+test("device changes need supported and active on-use consent with no schedule conflict", async () => {
+  const {space, policy, changes, onUse} = deviceInstallation();
+  for (const name of Object.keys(onUse)) {
+    assert.equal(space({onUse:{...onUse,[name]:null}}).setMuseDeviceHealth,undefined);
+  }
+  for (const input of [null, {enabled:"yes"}, {enabled:true,renewUntil:future()}])
+    await assert.rejects(space().setMuseDeviceHealth(input));
+  for (const readSchedule of [async () => null, async () => ({...plan,enabled:true})]) {
+    const api = space({readSchedule});
+    assert.equal((await api.getMuseHealth()).deviceAvailable,false);
+    await assert.rejects(api.setMuseDeviceHealth({enabled:true}));
+  }
+  const baseline = {...policy};
+  for (const invalid of [{renewalMode:"off",useAllowed:false},
+      {renewalMode:"daily",dailyConfigured:true,dailyAllowed:true}, {useAllowed:false},
+      {renewUntil:null}, {renewUntil:"1970-01-01T00:00:00Z"}, {deviceSupported:false},
+      {deviceEnabled:"true"}, {state:"sign_in",reason:"session_expired"}]) {
+    Object.assign(policy,baseline,invalid);
+    const api = space();
+    assert.equal((await api.getMuseHealth()).deviceAvailable,false);
+    await assert.rejects(api.setMuseDeviceHealth({enabled:true}));
+  }
+  Object.assign(policy,baseline,{policyRevision:"invalid"});
+  await assert.rejects(space().setMuseDeviceHealth({enabled:true}));
+  assert.deepEqual(changes,[]);
+});
+
+test("device changes fail closed on refusal, reassignment, stale policy or unconfirmed readback", async () => {
+  for (const override of [{policyRevision:"c".repeat(64)}, {renewUntil:future().replace(/^\d{4}/,"2099")},
+      {deviceSupported:false}, {deviceEnabled:true}, {useAllowed:false}]) {
+    const {space, changes, policy, onUse} = deviceInstallation();
+    onUse.requireDeviceApproval = async () => { Object.assign(policy,override); return true; };
+    await assert.rejects(space().setMuseDeviceHealth({enabled:true}));
+    assert.deepEqual(changes,[]);
+  }
+  const {space, onUse, changes, policy} = deviceInstallation();
+  onUse.requireDeviceApproval = async () => false;
+  await assert.rejects(space().setMuseDeviceHealth({enabled:true}));
+  onUse.requireDeviceApproval = async () => true;
+  let owners = 0;
+  await assert.rejects(space({requireOwner:async () => {
+    if (++owners > 1) throw new Error("private");
+  }}).setMuseDeviceHealth({enabled:true}));
+  assert.deepEqual(changes,[]);
+  onUse.setDevicePolicy = async () => ({...policy,deviceEnabled:true});
+  await assert.rejects(space().setMuseDeviceHealth({enabled:true}));
+});
+
+test("expired trusted device can restore on use without exposing consent controls or a secret", async () => {
+  const {space,policy} = deviceInstallation();
+  policy.deviceEnabled = true;
+  const api = space({onUse:undefined,
+    check:async () => ({...policy,state:"sign_in",reason:"session_expired",useAllowed:false,renewUntil:null}),
+    use:async () => ({...policy,reason:"restored",renewedAt:checkedAt})});
+  const expired = await api.checkMuseHealth();
+  assert.equal(expired.state,"needs-sign-in");
+  assert.equal(expired.deviceEnabled,true);
+  assert.equal(expired.deviceAvailable,false);
+  assert.equal(expired.useAllowed,false);
+  assert.equal(api.setMuseDeviceHealth,undefined);
+  const restored = await api.useMuseHealth();
+  assert.equal(restored.reason,"restored");
+  assert.equal(restored.state,"ready");
+  assert.doesNotMatch(JSON.stringify([expired,restored]),/deviceKey|private|policyRevision/);
+  Object.assign(policy,{deviceEnabled:false, reason:"device_unavailable"});
+  assert.equal((await space().getMuseHealth()).reason,"device_unavailable");
 });
 
 function installation() {

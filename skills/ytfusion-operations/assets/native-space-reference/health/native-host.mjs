@@ -37,6 +37,11 @@ export function bindNativeHealth(python, stateDir) {
                 throw new Error('Invalid renewal choice');
             return invoke(enabled ? 'approve-use' : 'revoke-use', revision);
         },
+        setDevicePolicy: (enabled, revision) => {
+            if (typeof enabled !== 'boolean' || !validRevision(revision))
+                throw new Error('Invalid device choice');
+            return invoke(enabled ? 'approve-device' : 'revoke-device', revision);
+        },
         setPolicy: (operation, revision) => {
             if (operation === 'disable') return invoke('disable-daily');
             if (operation !== 'enable-daily' || !validRevision(revision))

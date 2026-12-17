@@ -84,7 +84,7 @@ class ReloginTests(unittest.TestCase):
         def respond(pid, path, session=None, form=None):
             if path == '/ping':
                 return 200, []
-            if path == '/api/status':
+            if path == '/api/test':
                 return (200 if session == 'demo-session' else 401), []
             if path == '/login':
                 posts.append(parse_qs(form))

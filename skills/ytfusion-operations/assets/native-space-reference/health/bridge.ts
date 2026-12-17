@@ -20,6 +20,12 @@ type UsePolicyHost = {
   requireUseApproval: (request: {
     enabled: boolean; mode: "off" | "use"; days: 90 | 0; policyRevision: string;
   }) => Promise<boolean>;
+  // Separate approval to restore an expired session on this device. The
+  // existing use permission sets the deadline, including when revoking.
+  requireDeviceApproval?: (request: {
+    enabled: boolean; mode: "use"; renewUntil: string; policyRevision: string;
+  }) => Promise<boolean>;
+  setDevicePolicy?: (enabled: boolean, revision: string) => Promise<Record<string, unknown>>;
 };
 export type Desktop = { online: boolean | null; control: boolean | null; transfer: boolean | null };
 export type Health = {
@@ -34,6 +40,8 @@ export type Health = {
   useAllowed: boolean;
   renewalMode: RenewalMode | null;
   useAvailable: boolean;
+  deviceEnabled?: boolean;
+  deviceAvailable?: boolean;
   daily: {
     enabled: boolean | null;
     available: boolean;
@@ -69,7 +77,7 @@ export type HealthHost = {
 // scheduler ID, raw bootstrap receipt, session, token or free-form host message.
 const reasons: Record<HealthState, string[]> = {
   ready: ["authenticated", "renewed", "enabled", "already_signed_in", "signed_in",
-    "renewal_unavailable", "policy_expired", "approval_required"],
+    "renewal_unavailable", "policy_expired", "approval_required", "restored", "device_unavailable"],
   "needs-sign-in": ["session_missing", "session_expired", "session_rejected", "login_rejected"],
   offline: ["engine_cold"],
   starting: ["starting"],
@@ -125,6 +133,11 @@ function hasUseControl(host: HealthHost) {
     typeof binding.requireUseApproval === "function";
 }
 
+function hasDeviceControl(host: HealthHost) {
+  return hasUseControl(host) && typeof host.requireOwner === "function" &&
+    typeof host.onUse?.requireDeviceApproval === "function" && typeof host.onUse.setDevicePolicy === "function";
+}
+
 function independentMode(host: HealthHost, row: Record<string, unknown>, schedule: Schedule | null) {
   const mode = renewalModeOf(row);
   if (row.state !== "ready" || typeof row.reason !== "string" || !reasons.ready.includes(row.reason) ||
@@ -133,33 +146,91 @@ function independentMode(host: HealthHost, row: Record<string, unknown>, schedul
   return mode;
 }
 
-async function configureUse(host: HealthHost, enabled: boolean) {
+function deviceDeadline(host: HealthHost, row: Record<string, unknown>, schedule: Schedule | null) {
+  const until = timestamp(row.renewUntil);
+  if (independentMode(host, row, schedule) !== "use" || row.useAllowed !== true ||
+      row.deviceSupported !== true || typeof row.deviceEnabled !== "boolean" ||
+      !until || Date.parse(until) <= Math.max(Date.now(), Date.parse(timestamp(row.checkedAt)!))) return null;
+  return until;
+}
+
+async function inspectUse(host: HealthHost) {
+  const row = await host.onUse!.readPolicy();
+  const schedule = await scheduleOf(host);
+  const mode = independentMode(host, row, schedule);
+  const revision = row.policyRevision;
+  if (!mode || typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision))
+    throw new Error("Renewal unavailable");
+  return {mode, revision, active: row.useAllowed === true, row, schedule};
+}
+
+async function configureDevice(host: HealthHost, enabled: boolean) {
   const control = host.onUse!;
   return control.exclusive(async () => {
     async function inspect() {
-      const row = await control.readPolicy();
-      const mode = independentMode(host, row, await scheduleOf(host));
-      const revision = row.policyRevision;
-      if (!mode || typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision))
-        throw new Error("Renewal unavailable");
-      return {mode, revision, active: row.useAllowed === true};
+      const {row, revision, schedule} = await inspectUse(host);
+      const until = deviceDeadline(host, row, schedule);
+      if (!until) throw new Error("Device approval unavailable");
+      return {revision, until, schedule, trusted: row.deviceEnabled === true};
     }
     const before = await inspect();
+    if (before.trusted !== enabled) {
+      const approved = await control.requireDeviceApproval!({
+        enabled, mode: "use", renewUntil: before.until, policyRevision: before.revision,
+      });
+      if (approved !== true) throw new Error("Device approval required");
+      await host.requireOwner();
+      const current = await inspect();
+      if (current.revision !== before.revision || current.until !== before.until || current.trusted !== before.trusted)
+        throw new Error("Device approval changed");
+      const result = await control.setDevicePolicy!(enabled, current.revision);
+      if (result.deviceEnabled !== enabled || deviceDeadline(host, result, current.schedule) !== before.until)
+        throw new Error("Device change unconfirmed");
+    }
+    const after = await probe(host, "check");
+    if (!after.deviceAvailable || after.deviceEnabled !== enabled || after.renewUntil !== before.until)
+      throw new Error("Device change did not match after readback");
+    return after;
+  });
+}
+
+async function configureUse(host: HealthHost, enabled: boolean) {
+  const control = host.onUse!;
+  return control.exclusive(async () => {
+    async function confirmed(method: "check" | "use") {
+      const after = await probe(host, method);
+      if (!after.useAvailable || after.useAllowed !== enabled || after.renewalMode !== (enabled ? "use" : "off"))
+        throw new Error("Renewal did not match after readback");
+      return after;
+    }
+    const before = await inspectUse(host);
     // Do not reset the consent window on a duplicate click. Inactive stored
     // use policies can still be explicitly revoked or reauthorized.
-    if (enabled ? before.active : before.mode === "off") return;
+    if (enabled ? before.active : before.mode === "off") return confirmed("check");
     const approved = await control.requireUseApproval({
       enabled, mode: before.mode, days: enabled ? 90 : 0, policyRevision: before.revision,
     });
     if (approved !== true) throw new Error("Approval required");
     await host.requireOwner();
-    const current = await inspect();
+    const current = await inspectUse(host);
     if (before.revision !== current.revision || before.mode !== current.mode || before.active !== current.active)
       throw new Error("Renewal changed");
     const result = await control.setUsePolicy(enabled, current.revision);
     if (result.state !== (enabled ? "ready" : "disabled") ||
         renewalModeOf(result) !== (enabled ? "use" : "off") || result.useAllowed !== enabled)
       throw new Error("Renewal unconfirmed");
+    const after = await confirmed("check");
+    if (result.reason === "renewal_unavailable" || result.reason === "device_unavailable")
+      return {...after, reason: result.reason};
+    // A newly enrolled, valid session can still need its first renewal.
+    // Respect native cooldowns and never replay a failed attempt or re-enroll.
+    if (enabled && result.reason === "enabled" && after.reason === "authenticated" &&
+        !result.renewedAt && !after.renewedAt && after.renewUntil &&
+        timestamp(result.renewUntil) === after.renewUntil && Date.parse(after.renewUntil) > Date.now()) {
+      await host.requireOwner();
+      return confirmed("use");
+    }
+    return after;
   });
 }
 
@@ -202,6 +273,11 @@ async function probe(host: HealthHost, method: "check" | "use", recover = false)
     useAllowed: row.useAllowed === true,
     renewalMode,
     useAvailable: hasUseControl(host) && independentMode(host, row, schedule) !== null,
+    // An expired login has no active session to renew. The private helper
+    // verifies device trust separately, even when renewUntil is redacted.
+    deviceEnabled: renewalMode === "use" && row.deviceEnabled === true &&
+      ((state === "ready" && row.useAllowed === true) || state === "needs-sign-in"),
+    deviceAvailable: hasDeviceControl(host) && deviceDeadline(host, row, schedule) !== null,
     daily: {
       enabled: schedule?.enabled ?? null,
       available: !!schedule && !!host.configureSchedule && renewalMode !== null &&
@@ -259,14 +335,9 @@ export function createMuseHealth(host: HealthHost) {
     useMuseHealth: () => owned(() => read(true)),
     checkMuseDesktop: host.checkDesktop ? () => owned(() => desktop(() => host.checkDesktop!())) : undefined,
     setMuseUseHealth: hasUseControl(host) ?
-        (input: {enabled: boolean}) => owned(() => change(async () => {
-      const enabled = choice(input);
-      await configureUse(host, enabled);
-      const after = await probe(host, "check");
-      if (!after.useAvailable || after.useAllowed !== enabled || after.renewalMode !== (enabled ? "use" : "off"))
-        throw new Error("Renewal did not match after readback");
-      return after;
-    })) : undefined,
+      (input: {enabled: boolean}) => owned(() => change(() => configureUse(host, choice(input)))) : undefined,
+    setMuseDeviceHealth: hasDeviceControl(host) ?
+      (input: {enabled: boolean}) => owned(() => change(() => configureDevice(host, choice(input)))) : undefined,
     setMuseDailyHealth: host.configureSchedule && host.readSchedule ?
         (input: {enabled: boolean}) => owned(() => change(async () => {
       const enabled = choice(input);

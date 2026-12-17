@@ -19,6 +19,13 @@ Retain the owner stop marker, cookie jar, policy, managed identity, existing
 schedule and task receipts across updates. Update the host helpers together
 with their matching private bridge. Recheck all mounted panels without
 enabling a schedule, resetting credentials or creating a second task.
+Update the managed supervisor together with the new app and `native_health.py`
+at idle. Preserve the same owner-only STATE and the private socket. Only the
+supervisor sets `YTFUSION_MUSE_STATE`. Confirm the lightweight protected
+`/api/test` returns 401 anonymously and 200 for a valid session. Check the
+owner-facing expiry and renewal separately. Do not grant trust or simulate an
+expired login for QC. Bind [authorized worker checks](../assets/native-space-reference/health/work.ts)
+at task start and continuation, and retain the guided fallback for missing actions.
 For System Status, follow the [Setup Assistant](muse-onboarding.md#setup-assistant)
 instructions. Bind `installMuseSetup` separately from `installMuseHealth`
 in Quick Actions. Use the existing private setup evidence, preserving

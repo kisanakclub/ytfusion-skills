@@ -53,6 +53,7 @@ trap 'exit 130' INT
 cd "$APP" || exit 1
 export HOME="<HOME>"
 export YTFUSION_HOST_IDENTITY=managed-vm
+export YTFUSION_MUSE_STATE="$STATE"
 export PYTHONPATH="$STATE/pyhooks"
 # Enable only on a host whose empty upload-status PUT framing was verified
 # incompatible; see pyhooks/README.md. Other requests remain native.

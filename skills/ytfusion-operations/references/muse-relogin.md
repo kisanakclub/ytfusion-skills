@@ -23,6 +23,13 @@ Only a fresh authenticated check confirms sign-in. Never paste a password
 into chat, a Space, task replies, a shared document, a support log or the
 command itself.
 
+**Trust this Muse** can restore a genuinely expired YtFusion session only on
+the same previously authorized installation. If a passive check shows expiry
+with active trusted recovery, reopen the Space once. The authorized host verifies
+the session before continuing. If sign-in is still required, follow the normal
+flow below. Never re-enable trust or renewal on a new login without fresh owner
+consent. See [session management](../assets/native-space-reference/health/README.md).
+
 ## Choose the right recovery
 
 - **First installation** follows [first native login](muse-onboarding.md#first-native-login-on-a-fresh-private-muse-vm).

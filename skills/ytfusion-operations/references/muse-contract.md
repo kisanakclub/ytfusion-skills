@@ -147,7 +147,11 @@ for native connection state across Spaces. Keep this distinct from individual
 task outcomes. Continue a confirmed [sign-in request](muse-relogin.md) on the
 same owner task. Give one immediate action and the required device. Preserve
 existing replies while waiting. The viewer never receives a credential field.
-Daily checks require explicit approval of recurrence, quota and renewal scope.
+Bind [the worker check](../assets/native-space-reference/health/work.ts) after
+owner and task authorization on start and continuation. Preserve receipts.
+Renewal on use and trusted restoration require separate confirmations. Neither
+creates a scheduled task. Daily checks require explicit approval of recurrence,
+quota and renewal scope.
 
 The same distinction applies to Quick Actions, Upload, Connections and Analytics:
 queued/running describe work, needs-action describes an unresolved owner step,

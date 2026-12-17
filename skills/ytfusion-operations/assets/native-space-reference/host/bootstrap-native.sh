@@ -31,7 +31,7 @@ fi
 
 publish() { python3 "$HELPER" publish "$CLAIM_ID" "$1" "$2" "${3:-0}"; }
 ping_ok() { curl -s -m 3 --unix-socket "$STATE/native.sock" http://127.0.0.1/ping 2>/dev/null | grep -q pong; }
-auth_status() { curl -s -m 5 --unix-socket "$STATE/native.sock" -b "$STATE/cookies.txt" -o /dev/null -w '%{http_code}' http://127.0.0.1/api/status 2>/dev/null; }
+auth_status() { curl -s -m 5 --unix-socket "$STATE/native.sock" -b "$STATE/cookies.txt" -o /dev/null -w '%{http_code}' http://127.0.0.1/api/test 2>/dev/null; }
 auth_ok() { [ "$(auth_status)" = "200" ]; }
 sup_alive() { local p; p=$(cat "$STATE/supervisor.pid" 2>/dev/null) && [ -n "$p" ] && kill -0 "$p" 2>/dev/null && grep -q "supervise-native" "/proc/$p/cmdline" 2>/dev/null; }
 wait_ready() {

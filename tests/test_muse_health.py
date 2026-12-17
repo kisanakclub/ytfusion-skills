@@ -67,7 +67,7 @@ class MuseHealthTests(unittest.TestCase):
         if pid != 32:
             raise AssertionError("Missing supervisor")
         cookie = f"session=synthetic-{self.now}; path=/; Max-Age=1209600; httponly; samesite=lax"
-        if path == "/api/status" and form is None:
+        if path == "/api/test" and form is None:
             return (401, []) if not session or session in self.rejected else (200, [cookie])
         if path == "/login" and not session:
             self.posts += 1
@@ -200,6 +200,87 @@ class MuseHealthTests(unittest.TestCase):
         self.assertEqual(daily.run()["reason"], "approval_required")
         self.assertEqual(native.login("fixture", "unused")["reason"], "already_signed_in")
         self.assertEqual(self.posts, 2)
+
+    def test_legacy_expiry_is_untrusted_until_verified(self):
+        for days in (28, 0):
+            with self.subTest(days=days):
+                self.seed(days=days)
+                if not days:
+                    self.jar.write_text(self.jar.read_text().replace(str(self.now), "0"))
+                original = self.jar.read_bytes()
+                self.assertIsNone(native.health()["expiresAt"])
+                native.health("enable-use")
+                self.assertEqual(self.jar.read_bytes(), original)
+                self.now += native.DAY
+                response = native.health("use")
+                self.assertTrue(response["renewed"])
+                self.assertEqual(native._cookie(self.jar.read_bytes())[2], self.now + 14 * native.DAY)
+                native.health("disable")
+
+    def test_failed_renewal_survives_passive_checks_until_verified(self):
+        native.health("enable-use")
+        self.now += native.DAY
+        def without_cookie(pid, path, session=None, form=None):
+            code, _ = self.request(pid, path, session, form)
+            return code, []
+        with patch.object(native, "_request", without_cookie):
+            self.assertEqual(native.health("use")["reason"], "renewal_unavailable")
+        self.assertEqual(native.health()["reason"], "renewal_unavailable")
+        self.assertTrue(native.health("use")["renewed"])
+        self.assertEqual(native.health()["reason"], "authenticated")
+
+    def test_trust_requires_separate_approval_and_restore_only_on_authorized_use(self):
+        def inspect():
+            return native._run("inspect-policy")[0]["policyRevision"]
+        operations = []
+        def device(pid, path, session=None, form=None, intent=None):
+            if path == native.DEVICE:
+                record = json.loads((self.state / native.INTENT).read_text())
+                self.assertEqual(record["proof"], native._hash(intent))
+                operations.append(record["action"])
+                (self.state / native.VERIFIER).write_text(record["next"])
+                return self.request(pid, native.STATUS, "device-accepted")
+            code, headers = self.request(pid, path, session, form)
+            result = native._Cookies(headers)
+            result.device = "off"
+            if session:
+                policy = native._policy(native.installation())
+                if policy.get("deviceKey") and policy.get("binding") == native._hash(session):
+                    self.assertEqual((self.state / native.VERIFIER).read_text(), native._hash(policy["deviceKey"]))
+                    result.device = "trusted"
+            return code, result
+        with patch.object(native, "_request", device):
+            self.assertEqual(native.set_device_policy(True, inspect())["state"], "blocked")
+            native.health("enable-use")
+            self.assertFalse(native.health()["deviceEnabled"])
+            stale = inspect()
+            self.now += native.DAY
+            self.assertTrue(native.health("use")["renewed"])
+            self.assertEqual(native.set_device_policy(True, stale)["reason"], "session_changed")
+            approved = native.set_device_policy(True, inspect())
+            self.assertTrue(approved["deviceEnabled"])
+            self.assertNotIn("deviceKey", json.dumps(approved))
+            self.assertFalse((self.state / native.INTENT).exists())
+            self.assertEqual(operations, ["trust"])
+            self.now += 16 * native.DAY
+            self.rejected.add(native._cookie(self.jar.read_bytes())[1])
+            self.assertEqual(native.health()["state"], "sign_in")
+            self.assertTrue(native.health()["deviceEnabled"])
+            self.assertFalse(native.health("daily")["dailyAllowed"])
+            self.assertEqual(operations, ["trust"])
+            restored = native.health("use")
+            self.assertEqual(restored["reason"], "restored")
+            self.assertEqual(restored["renewUntil"], approved["renewUntil"])
+            self.assertEqual(operations, ["trust", "restore"])
+            self.assertTrue(native.health()["deviceEnabled"])
+            revoked = native.set_device_policy(False, inspect())
+            self.assertEqual(revoked["state"], "ready")
+            self.assertTrue(revoked["useAllowed"])
+            self.assertFalse(revoked["deviceEnabled"])
+            self.now += 16 * native.DAY
+            self.assertEqual(native.health("use")["state"], "sign_in")
+            self.assertEqual(operations, ["trust", "restore"])
+            self.assertEqual(self.posts, 0)
 
     def test_expired_and_missing_are_distinct_from_offline_or_timeout(self):
         self.seed(days=-1)

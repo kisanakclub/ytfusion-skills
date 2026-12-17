@@ -141,6 +141,13 @@ Di **Agent Setup → Muse → Commands for an existing Muse**, pilih
 **Check & restore session** atau **Manage daily check**, lalu **Copy command**.
 Tempel di chat Muse yang sesuai. Tidak perlu mengisi ulang data channel.
 
+Untuk mengelola **Renew on use**, buka **System Status** atau pilih **Manage
+session renewal** di Agent Setup. Perpanjangan saat digunakan tidak memerlukan
+jadwal. **Trust this Muse** membutuhkan persetujuan terpisah untuk memulihkan
+sesi yang habis pada perangkat yang sama. Izin berakhir bersama Renew on use,
+maksimal 90 hari sejak izin perpanjangan diberikan. Menyalin petunjuk tidak
+mengirim pesan atau memberikan izin.
+
 **Daily check** bersifat opsional. Tinjau jam, zona waktu dan pemakaian kuota
 sebelum menyetujui [pemeriksaan harian](skills/ytfusion-operations/assets/native-space-reference/health/README.md).
 Jadwal yang tersimpan dan hasil pemeriksaan terakhir ditampilkan terpisah.

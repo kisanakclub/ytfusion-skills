@@ -6,6 +6,7 @@ type API = {
   useMuseHealth(): Promise<Health>;
   setMuseDailyHealth?(input: {enabled:boolean}): Promise<Health>;
   setMuseUseHealth?(input: {enabled:boolean}): Promise<Health>;
+  setMuseDeviceHealth?(input: {enabled:boolean}): Promise<Health>;
   openMuseSystemStatus?(): void | Promise<void>;
   reconnectMuseHealth?(): Promise<Health>;
   checkMuseDesktop?(): Promise<Desktop>;
@@ -29,28 +30,33 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   let reading: Promise<Health> | undefined;
   let changing: Promise<Health> | undefined;
   let recheck = false;
+  let using = false, requestedUse = false, resumeUse = false;
   let latest: Health | undefined;
+  function visiblePage() {
+    return !disposed && page.isConnected && !doc.hidden;
+  }
   function show(row: Health, version: number) {
     if (disposed || !page.isConnected || generation !== version) return row;
     latest = row;
     clearTimeout(timer);
     page.dispatchEvent(new CustomEvent("muse-health-update", {detail: row}));
     // Only wait for an active recovery. Never retry a login or a schedule change.
-    if (row.state === "starting" && !doc.hidden && checks++ < 60) {
-      timer = setTimeout(() => refresh(false), 5000);
+    if (row.state === "starting" && visiblePage()) {
+      if (checks++ < 60) timer = setTimeout(() => refresh(false), 5000);
+      else resumeUse = false;
     }
     return row;
   }
   // A native 401 can arrive after a probe has already sampled the session.
   // Reconcile a burst of rejections before publishing that older response.
-  async function reconcile(row: Health, version: number) {
+  async function reconcile(row: Health) {
     if (recheck) {
       recheck = false;
-      if (disposed || !page.isConnected || doc.hidden) return unavailable();
+      if (!visiblePage()) return unavailable();
       try { row = await api.checkMuseHealth(); }
       catch { row = unavailable(); }
     }
-    return show(row ?? unavailable(), version);
+    return row ?? unavailable();
   }
   function drainRecheck() {
     // A further rejection during reconciliation, or a lost change response.
@@ -58,13 +64,42 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
     recheck = false;
     refresh(false);
   }
+  async function sample(use: boolean) {
+    using = use;
+    requestedUse = false;
+    if (!visiblePage()) return unavailable();
+    let row: Health;
+    try { row = await (use ? api.useMuseHealth() : api.checkMuseHealth()); }
+    catch { row = unavailable(); }
+    return reconcile(row);
+  }
   function read(use: boolean) {
+    if (!visiblePage()) return Promise.resolve(unavailable());
     if (changing) return changing;
+    // An opening can upgrade an unsent check or follow an in-flight passive
+    // one. All callers await the same final result, including Check now.
+    if (use && !using) requestedUse = true;
     if (reading) return reading;
+    clearTimeout(timer);
     const version = ++generation;
-    reading = Promise.resolve().then(() => use ? api.useMuseHealth() : api.checkMuseHealth())
-      .catch(unavailable)
-      .then(row => reconcile(row, version)).finally(() => { reading = undefined; drainRecheck(); });
+    reading = Promise.resolve().then(async () => {
+      let row = await sample(requestedUse);
+      // Poll passively. Only finish an interrupted opening when the service
+      // can verify an existing renewal or a separate device authorization.
+      const eligible = (row.state === "ready" && row.useAllowed) ||
+        (row.state === "needs-sign-in" && row.deviceEnabled === true);
+      const finishing = !using && !requestedUse && resumeUse && eligible;
+      if (!using && !changing && visiblePage() && (requestedUse || finishing)) {
+        row = await sample(true);
+      }
+      if (!visiblePage()) return unavailable();
+      resumeUse = !changing && !finishing && row.state === "starting" && (using || resumeUse);
+      return show(row, version);
+    }).finally(() => {
+      reading = undefined;
+      using = false;
+      drainRecheck();
+    });
     return reading;
   }
   function refresh(use: boolean) {
@@ -74,16 +109,18 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   }
   function visible() {
     clearTimeout(timer);
+    requestedUse = resumeUse = false;
     if (!doc.hidden) { checks = 0; refresh(true); }
   }
   async function change(call: () => Promise<Health>) {
     if (changing || disposed) throw new Error("Unavailable");
     changing = Promise.resolve(reading).then(async () => {
       if (disposed || !page.isConnected) throw new Error("Unavailable");
+      requestedUse = resumeUse = false;
       const version = ++generation;
       try {
         const result = await call();
-        return reconcile(result, version);
+        return show(await reconcile(result), version);
       } catch {
         // A lost response may follow an accepted action. Clear stale state
         // until an explicit check reconciles it. Never resubmit automatically.
@@ -103,6 +140,9 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
   }
   if (api.setMuseUseHealth) {
     page.setMuseUseHealth = input => change(() => api.setMuseUseHealth!(input));
+  }
+  if (api.setMuseDeviceHealth) {
+    page.setMuseDeviceHealth = input => change(() => api.setMuseDeviceHealth!(input));
   }
   // The adapter resolves the exact owner destination. Never forward an event,
   // browser-supplied URL or task identifier to navigation.
@@ -132,6 +172,7 @@ export function installMuseHealth(page: HTMLElement & Partial<API>, api: API) {
     delete page.checkMuseHealth;
     delete page.setMuseDailyHealth;
     delete page.setMuseUseHealth;
+    delete page.setMuseDeviceHealth;
     delete page.openMuseSystemStatus;
     delete page.reconnectMuseHealth;
     delete page.checkMuseDesktop;

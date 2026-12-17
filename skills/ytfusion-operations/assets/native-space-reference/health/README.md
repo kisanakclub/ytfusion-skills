@@ -23,6 +23,8 @@ a cold service.
 | Service offline / Needs attention | Follow the specific message. Check the service and unfinished jobs without replaying the original operation. |
 | Sign in required | Choose **Sign in again** and follow [the existing task](../../../references/muse-relogin.md). If a Mac step is needed, open Muse Desktop on the same account. |
 | Renew on use | With approval, keep a valid session current when opening a Space or resuming authorized work. This creates no schedule and does nothing while unused. |
+| Trust this Muse | Approve restoration of a genuinely expired session only on this installation, up to the existing on-use deadline. Turn off to retire recovery and keep the current session. |
+| Copy instructions | When a control is unavailable, copy the review request to the assigned private Muse chat. It grants no permission. |
 | Approval needed | Reauthorize the current valid session or disable its renewal mode. A saved daily task can still consume quota while renewal is inactive. |
 | Schedule missing | Use **Revoke renewal** to clear the remaining policy or enable the schedule again with approval. |
 | Daily check · Not verified | Check the owner's existing schedule in Muse. The Space cannot verify it. Never infer an Off state or create a duplicate. A host without scheduling can still offer independent on-use renewal. |
@@ -36,9 +38,10 @@ connection procedure. Neither is fixed by renewing YtFusion.
 
 [Desktop System Status](../../muse-system-1180.png) · [Mobile System Status](../../muse-system-390.png) ·
 [Desktop consent](../../muse-health-desktop.png) · [Mobile recovery](../../muse-health-mobile.png).
+[Trust confirmation](../../muse-trust-1180.png) · [Private operator fallback](../../muse-operator-390.png).
 Synthetic captures from `tests/preview_muse_health.py` use YtFusion
-commit `9dbcecdc1b8c28482660a1174178ddfe540b8dfa` and the native template
-with SHA-256 `3070eea491569544ebf9987d458e7be2b27d0f3e47854f51d329f90b876c82a9`.
+commit `0453173749975d54bc427d89e716d584846475bd` and the native template
+with SHA-256 `f925510227121e8547c3b36bd50538f8420dd3612ee50de71dbe37b2d31f5d5f`.
 The example progress and schedule are fixture values. Verify each live owner
 independently.
 
@@ -89,6 +92,12 @@ lock. It does not change application session lifetime. Successful renewals
 are throttled to 23 hours to tolerate drift in daily runs. Approval expires
 after 90 days even when renewals succeed. A changed login needs new approval.
 Never auto-login with a password, synthesize cookies or modify auth settings.
+The Private supervisor exports `YTFUSION_MUSE_STATE` pointing to its existing
+0700 state directory. Preserve that launcher and use the assigned Unix socket.
+The lightweight authenticated probe uses `GET /api/test`. Confirm anonymous 401
+and signed 200 independently. A verified server timestamp takes precedence over
+a legacy cookie jar. Never use a guessed expiry as proof of a successful renewal.
+Keep renewal errors visible until a verified renewal, revocation or new login.
 
 ## Bind supported private actions
 
@@ -102,6 +111,9 @@ cannot establish the current owner, assignment or capability.
 const native = bindNativeHealth(assignedPython, assignedStateDir);
 const onUse = canConfirmUse ? {
   exclusive, requireUseApproval,
+  ...(canConfirmDevice ? {
+    requireDeviceApproval, setDevicePolicy: native.setDevicePolicy,
+  } : {}),
   readPolicy: native.readPolicy, setUsePolicy: native.setUsePolicy,
 } : undefined;
 const daily = scheduler && {
@@ -158,6 +170,21 @@ On unmount or owner change dispose the old adapter and remove the old panel.
 For Quick Actions workers and continuations perform the same authorized check
 before native work. Preserve queued receipts. Never resend an uncertain write.
 
+For the host worker use [work.ts](work.ts) in all four Spaces. Bind once
+per owner and installation. Await this hook once at authorized task start or
+continuation, after checking the task and owner and before calling native code.
+
+```ts
+const beforeMuseWork = createBeforeMuseWork({requireOwner, check: native.check, use: native.use});
+await beforeMuseWork();
+```
+
+On failure preserve the same task and use its existing recovery or sign-in
+flow. The hook performs no work replay, cold dispatch, scheduled wakeup or
+provider call. Do not attach it to passive polls or history views. The viewer
+can complete one pending use when a cold service becomes ready or requires
+a previously approved trusted restore. A passive **Check now** grants nothing.
+
 ## Enable or revoke renewal on use
 
 Install the matching Python helper, private binding, bridge and viewer together.
@@ -187,6 +214,35 @@ after approval. The helper compares the revision again under its native lock.
 A changed login, simultaneous change or unconfirmed result requires a fresh
 read. Never retry a change automatically. Verify the mode and permission with
 **Check now**. Record a later verified renewal separately from enrollment.
+
+## Trust this Muse
+
+The Private Linux installation must have a working native supervisor, the
+matching middleware, on-use permission, a valid session and an owner-only
+adapter. Enabling on-use can run its first authorized renewal immediately.
+Only expose `setMuseDeviceHealth({enabled: boolean})` when supported. The private
+host calls `requireDeviceApproval({enabled, mode, renewUntil, policyRevision})`
+for this exact owner, installation and session. Show the existing deadline.
+The opaque revision stays on the private host. Confirm each change separately
+under the same exclusive lock, then re-read the owner, policy and schedule
+before `setDevicePolicy(enabled, revision)`. Verify **Trusted recovery** and
+the unchanged **Permission until**. If the viewer cannot request approval,
+use **Copy instructions** or **Manage session renewal** in Agent Setup.
+On the assigned private operator host use the same inspect, approval and
+revision-checked adapter sequence. Keep all revisions out of chat. If safe
+confirmation is unavailable, leave the settings unchanged.
+
+Only authorized `use` can restore a signed but expired session. The fixed
+lifetime ends with the current on-use approval, at most 90 days after issuance.
+Rotation never changes that date. **Check now**, daily checks and startup
+polls cannot restore a session. Disabling on-use also revokes trust. A new
+login, new installation, missing jar, revoked access or invalid credential
+requires the regular sign-in or approval flow. Honor pauses. Never copy
+`health-policy.json`, the device verifier, intent or session jar across
+devices. The app and host rotate the private device credential on restoration
+and store no password. A restored session still needs an authenticated probe.
+Verify actual restoration only on a real authorized return, never by changing
+a live clock, session or policy for a test.
 
 ## Enable or cancel one daily run
 
