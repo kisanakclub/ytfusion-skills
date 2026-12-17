@@ -18,14 +18,30 @@ client/connection downloads. Follow
 local inventory and explicit export action. Its file-download transport needs
 deployed proof in addition to the existing read/refresh checks.
 
-The user starts in **Extra Features → Agent Setup → Muse** on their existing
-YtFusion installation, chooses future-job preferences and pastes the setup
-instructions into **Muse Desktop** on the intended account. See the native
-[desktop](../assets/agent-setup-muse.png) and
-[narrow](../assets/agent-setup-muse-mobile.png) examples with synthetic inputs.
-The setup, Add Channel and Tasks examples in this guide come from
-`tests/preview_agent_setup.py` and `tests/preview_muse_quick_actions.py`
+Open **Extra Features → Agent Setup → Muse** in the managing Private YtFusion
+installation. This local guide prepares instructions. Check live status and
+permissions in **Quick Actions → System Status** on the intended Muse account.
+
+- **New setup** ([desktop](../assets/agent-setup-muse.png),
+  [mobile](../assets/agent-setup-muse-mobile.png)). Check the Mac requirements,
+  enter the account assignment and choose future-job preferences. Select
+  **Copy setup instructions** and paste the result in private chat in **Muse Desktop**.
+  Follow **Verify installation** after handoff. **Recommended settings** are
+  optional and may be skipped without affecting setup progress.
+- **Existing Muse** ([desktop](../assets/agent-setup-session.png),
+  [mobile](../assets/agent-setup-session-mobile.png)). Keep the existing
+  assignment. Choose **System Status** for directions, **Sign-in & session**
+  for [session options](#keep-the-same-session-across-spaces), or
+  **Troubleshooting → Copy review request** for a read-only review. Use
+  **Add channel** or **Reconnect Google** on Muse Desktop for an assigned
+  Google change. **Update YtFusion & skills** prepares a separate maintenance
+  request for an idle installation. None of these require the new setup form.
+
+The four Agent Setup examples are synthetic captures from
+`tests/preview_agent_setup.py` at YtFusion revision `86653c4f82e426abe0cb36481a92c99245df4501`.
+The Add Channel and Tasks examples come from `tests/preview_muse_quick_actions.py`
 at YtFusion revision `9dbcecdc1b8c28482660a1174178ddfe540b8dfa`.
+
 For the first two phases, report progress in the original chat. Once the private service
 and login are verified, mount **Quick Actions → System Status → Setup Assistant**
 from the same checkpoint. Continue through the remaining Spaces there and keep
@@ -96,7 +112,7 @@ contract for its result.
 
 ### Required form inputs and saved project selection
 
-The current Agent Setup form shows four required Muse inputs: channel reference,
+The four required fields for **New setup** are the channel reference,
 YouTube login email, Drive email and Chrome profile. Workspace/project overrides,
 GCP owner, GitHub username, branding contact and preset upload preferences are
 in its optional disclosure. Resolve these additional choices from the assignment
@@ -124,7 +140,7 @@ user-facing version is **Agent Setup → Muse → How it works → Overview**.
 
 ```mermaid
 flowchart TD
-    P["Agent Setup → Muse"] --> S["Muse Desktop → same Muse account → Computer Control and private transfer ready"]
+    P["Agent Setup → Muse → New setup"] --> S["Muse Desktop → same Muse account → Computer Control and private transfer ready"]
     S --> A["GitHub access → install native YtFusion and skills on Muse"]
     A --> F["One native engine → persistent identity → device name → verified login and private bridge"]
     F --> Q["Quick Actions → System Status → Setup Assistant"]
@@ -266,15 +282,32 @@ Updating the clone alone does not update this runtime.
 During native setup, install the [service panel and host checks](../assets/native-space-reference/health/README.md).
 Verify the first login before enabling any upkeep. Install the supervisor's
 private state binding and the authorized worker hook in all four Spaces.
-Offer **Renew on use** without any schedule. Offer **Trust this Muse** only with
-separate confirmation under an existing on-use permission. Keep both off by
-default. If a control is missing, use **Copy instructions** or **Agent Setup →
-Muse → Manage session renewal** for a private review. Copying never authorizes
-a change. A trusted return after session expiry can succeed on genuine use. For an existing VM, follow
-[Sign in again](muse-relogin.md) if the native check confirms a rejected or
-expired session. Preserve its local policy. Distinguish Muse account login from
-the YtFusion session and Google grants. Show the one required owner action on
-the current task. Desktop availability must come from a paired-device check.
+Keep renewal, trusted recovery and daily scheduling off on a new installation.
+Preserve existing choices on an update. In Muse, check **Quick Actions →
+System Status → Sign-in & session** first. The local guide under **Agent Setup
+→ Muse → Existing Muse → Sign-in & session** offers three paths.
+
+| Local guide | Owner action on the assigned Muse |
+| --- | --- |
+| **Renewal** | For a valid session, offer **Renew on use** without a schedule. After activation, **Trust this Muse** needs separate approval to restore a genuinely expired session on this installation during use. Both end at the same deadline, at most 90 days after the first approval. If direct controls are unavailable, use **Copy session request** to review options. |
+| **Sign in again** | If **Check now** confirms **Sign in required**, resume [the original sign-in task](muse-relogin.md). Use **Copy sign-in request** if guided sign-in is unavailable. |
+| **Daily check** | Review **Advanced settings** and the assigned schedule. **Copy schedule request** asks for a review. Agree on time, zone, quota and renewal before any change. **Not verified** means the schedule could not be confirmed. Never create a duplicate. |
+
+Paste only the relevant request in private chat on that same account. Copying
+does not send a message, start a task or authorize a change. After approval,
+use **Check now** to verify the saved permission and deadline. **Last renewal**
+records a successful renewal separately. A passive check cannot restore an
+expired session. Keep Muse account login and Google grants separate from
+YtFusion sign-in. Verify Mac availability through a paired-device check.
+
+For direct on-use and trust decisions, the host can bind
+[owner-consent.mjs](../assets/native-space-reference/health/owner-consent.mjs)
+to a [trusted owner decision channel](../assets/native-space-reference/health/README.md#owner-decisions-without-a-recurring-agent).
+The adapter requires verified owner and installation identity, fresh approval
+for each change and one installation-wide lock across all policy writers.
+It supplies no decision channel or scheduler by itself. If the host lacks a
+verified path, omit the affected controls and preserve the current policy.
+A browser click or copied request cannot stand in for a host approval.
 
 During viewer QC, inspect Quick Actions, Upload, Analytics and Connections on
 the same assignment. Verify the service notice, Add channel Mac guidance and
@@ -824,12 +857,16 @@ the verified installation. Return only the following evidence to the adapter.
   `check-now`. Open the saved task for details. Keep commands, private
   request IDs, file locations, credentials and raw records out of this projection.
 
-An existing installation with no verified milestones shows **Verification
-pending** with guidance to review setup and no percentage. **Open task** needs
-the matching owner task in the list or the supported `openMuseTask` action.
-If the host cannot read the checkpoint, omit the API and use **Copy
-instructions** to review the saved evidence in the same private account.
-The local copy-only page offers **Open Agent Setup**. Keep session recovery
+An existing installation under review with missing evidence and no known
+pending milestone shows **History incomplete**. With no verified milestones
+it shows no percentage. A working **Connected** session can coexist with
+missing historical evidence. Review the checkpoint without reinstalling.
+**Verification pending** covers checks still outstanding or unavailable.
+**Open task** needs the matching owner task in the list or the supported
+`openMuseTask` action.
+If the host cannot read the checkpoint, omit the API and use **Copy setup
+request** to review the saved evidence in the same private account.
+The local guide links to **Existing Muse**. Keep session recovery
 in [Sign in again](muse-relogin.md). Verify the owner viewer shows the same
 checkpoint after reopening and that an unsupported host shows no invented
 progress. Record those checks separately from first-run evidence.

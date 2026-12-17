@@ -131,26 +131,25 @@ draft dan pengaturan tanggal tidak otomatis mengizinkan upload.
 
 ## Mulai di Muse
 
-**Sudah pernah masuk?** Buka status YtFusion di Quick Actions atau Space yang
-terhubung. Pilih **Check now**. Jika muncul **Sign in required**, pilih
-**Sign in again** dan ikuti [panduan login ulang](skills/ytfusion-operations/references/muse-relogin.md).
-Jika tombol belum tersedia, tulis “Pulihkan sesi YtFusion di perangkat ini”
-di chat Muse pada akun yang sama. Jangan kirim kata sandi ke chat.
+Di YtFusion Private, buka **Extra Features → Agent Setup → Muse**.
+Pilih **New setup** untuk instalasi pertama atau **Existing Muse** untuk
+mengelola instalasi yang sudah ada tanpa mengisi ulang data channel.
 
-Di **Agent Setup → Muse → Commands for an existing Muse**, pilih
-**Check & restore session** atau **Manage daily check**, lalu **Copy command**.
-Tempel di chat Muse yang sesuai. Tidak perlu mengisi ulang data channel.
+| Kebutuhan | Tempat dan tindakan |
+| --- | --- |
+| Cek koneksi saat ini | Di akun Muse yang dituju, buka **Quick Actions → System Status → Check now**. Halaman lokal YtFusion hanya menampilkan panduan. |
+| Login ulang | Saat muncul **Sign in required**, pilih **Sign in again**. Jika tombol tidak tersedia, gunakan **Copy sign-in request** dan ikuti [panduan login ulang](skills/ytfusion-operations/references/muse-relogin.md). |
+| Tetap masuk tanpa jadwal | Di **Sign-in & session**, tinjau **Renew on use** saat sesi masih valid. Setelah aktif, **Trust this Muse** dapat memulihkan sesi yang habis pada instalasi yang sama. Kedua izin perlu persetujuan terpisah dan berakhir bersamaan, maksimal 90 hari sejak persetujuan awal. |
+| Pemeriksaan terjadwal | Lihat **Advanced settings**. [Daily check](skills/ytfusion-operations/assets/native-space-reference/health/README.md) bersifat opsional dan bisa memakai kuota. Pastikan jam dan zona waktu sebelum menyetujui. Jika statusnya **Not verified**, periksa Scheduled tasks di Muse. |
+| Mengelola akun atau aplikasi | Buka **Existing Muse**. Pilih **Add channel**, **Reconnect Google**, **Update YtFusion & skills** atau **Troubleshooting**. Gunakan Muse Desktop di Mac untuk perubahan akun Google. |
 
-Untuk mengelola **Renew on use**, buka **System Status** atau pilih **Manage
-session renewal** di Agent Setup. Perpanjangan saat digunakan tidak memerlukan
-jadwal. **Trust this Muse** membutuhkan persetujuan terpisah untuk memulihkan
-sesi yang habis pada perangkat yang sama. Izin berakhir bersama Renew on use,
-maksimal 90 hari sejak izin perpanjangan diberikan. Menyalin petunjuk tidak
-mengirim pesan atau memberikan izin.
-
-**Daily check** bersifat opsional. Tinjau jam, zona waktu dan pemakaian kuota
-sebelum menyetujui [pemeriksaan harian](skills/ytfusion-operations/assets/native-space-reference/health/README.md).
-Jadwal yang tersimpan dan hasil pemeriksaan terakhir ditampilkan terpisah.
+Jika persetujuan langsung belum tersedia, gunakan **Copy session request**
+di Muse atau **Existing Muse → Sign-in & session → Renewal**
+di YtFusion. Tempel permintaan di chat privat Muse pada akun yang sama.
+Menyalin permintaan tidak mengirim pesan atau memberikan izin. Setelah
+persetujuan, periksa **Renew on use** dan **Permission until** di Muse.
+**Last renewal** menunjukkan perpanjangan yang benar-benar berhasil.
+Jangan kirim kata sandi melalui chat.
 
 **Telegram di Muse Private bersifat opsional.** Ikuti
 [panduan koneksi dan notifikasi](skills/ytfusion-operations/references/muse-telegram.md).
@@ -165,7 +164,7 @@ Copas perintah berikut ke chat **Muse Desktop** pada akun yang akan disetup. Gan
 untuk Regular/Live. Akun, project, channel, sumber dan jadwal ditentukan dari
 penugasan instance itu; tidak ada data pilot yang perlu disalin.
 
-Di aplikasi: **Extra Features → Agent Setup → Muse**. Pilih preferensi lalu
+Di **New setup**, periksa persyaratan, isi akun dan pilih preferensi lalu
 salin instruksi ke Muse Desktop. Setup awal, tambah channel, koneksi ulang Drive
 dan pengaturan GCP/Firebase memakai Muse Desktop pada akun yang sama, dengan
 Computer Control dan transfer file perangkat siap. Pengguna menjalankan perintah
@@ -194,8 +193,12 @@ video diterima. Periksa cakupan channel dan isi pesan sebelum mengaktifkannya.
 Pertahankan pilihan lain. Laporkan koneksi, sakelar dan pengiriman secara
 terpisah. Lewati langkah ini bila tidak ditugaskan. Jangan kirim pesan contoh.
 
-Siapkan Drive, channel YouTube, upload video final dan Channel Analytics bersama,
-dengan execution_mode native_app dan tiga Space privat memakai kit/aset native:
+Periksa instalasi sebelum menyiapkan akun. Jika instalasi sudah ada tanpa
+tugas setup yang sedang dilanjutkan, cukup tinjau bukti dan laporkan hasilnya.
+Pada setup baru, setelah layanan dan login terverifikasi, pasang Quick Actions
+dan tampilkan progres di System Status → Setup Assistant. Siapkan Drive,
+channel YouTube, upload video final dan Channel Analytics bersama,
+dengan execution_mode native_app dan tiga Space privat lain memakai kit/aset native:
 YT Upload, Channel Analytics, Connections. Connections memakai halaman native
 /connections untuk unduh client JSON/cadangan melalui transport privat yang diuji
 dengan file sintetis. Channel baru memakai muse_channel.py di VM, receiver
@@ -205,8 +208,10 @@ Di Quick Actions, siapkan command receiver resmi siap salin untuk Terminal Mac,
 kolom alamat receiver pada task yang sama, lalu lanjutkan consent Google.
 Ikuti references/muse-relogin.md dan assets/native-space-reference/health/README.md
 untuk pemeriksaan Mac dan status YtFusion di keempat Space. Pertahankan
-pengaturan yang ada. Tunggu persetujuan pemilik untuk jadwal dan perpanjangan
-sesi otomatis, termasuk jam, zona waktu, durasi izin dan kuota.
+pengaturan yang ada. Sesudah login tawarkan Renew on use tanpa jadwal dan
+jelaskan Trust this Muse dengan persetujuan terpisah. Pemilik boleh melewati
+keduanya. Daily check perlu izin khusus untuk jadwal, zona waktu, durasi dan
+kuota. Jangan mengaktifkan opsi apa pun hanya karena setup selesai.
 Pasang skill terkait dan verifikasi discovery. Kumpulkan sekali data yang belum
 ada: akses GitHub, pemilik GCP/profil browser, channel, Drive/sumber dan branding.
 Akun boleh berbeda; jangan menebak akun atau memakai data pilot. Buat project

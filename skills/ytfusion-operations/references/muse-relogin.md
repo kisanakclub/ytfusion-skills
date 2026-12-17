@@ -9,10 +9,10 @@ named in the Terminal command, run it yourself and enter the YtFusion password
 at the hidden prompt. After the task verifies login, choose **Check now** if
 the Space has not refreshed.
 
-If the host cannot start guided sign-in, copy the recovery instruction from
-**System Status** when available or use **Agent Setup → Muse → Check & restore
-session** on the managing installation. Send only the instruction to the same
-private Muse account. You can also use this wording for the current task.
+If the host cannot start guided sign-in, use **Copy sign-in request** in the
+affected Space or in **Agent Setup → Muse → Existing Muse → Sign-in & session
+→ Sign in again** on the managing installation. Send only that request to the
+same private Muse account. You can also use this wording for the current task.
 
 > Periksa sesi YtFusion perangkat ini. Ikuti muse-relogin.md dan lanjutkan
 > tugas yang sama. Minta izin sebelum transfer privat. Jangan ulangi pekerjaan
@@ -30,13 +30,22 @@ the session before continuing. If sign-in is still required, follow the normal
 flow below. Never re-enable trust or renewal on a new login without fresh owner
 consent. See [session management](../assets/native-space-reference/health/README.md).
 
+For a valid session, use **Renewal → Copy session request** to review future
+renewal and trusted recovery if the direct controls are unavailable. Use
+**Daily check → Copy schedule request** only to review scheduled checks.
+Both paths start under **Existing Muse → Sign-in & session**. They require
+separate approvals and cannot repair a rejected sign-in.
+
 ## Choose the right recovery
 
 - **First installation** follows [first native login](muse-onboarding.md#first-native-login-on-a-fresh-private-muse-vm).
   The owner does not supply a password for the approved fresh VM setup.
 - **Cold, starting, stopped or blocked** follows [native recovery](native-space.md).
   A timeout or a paused engine does not establish that login expired.
-- **Setup incomplete** follows [Setup Assistant](muse-onboarding.md#setup-assistant).
+- **History incomplete** or **Verification pending** follows
+  [Setup Assistant](muse-onboarding.md#setup-assistant). Use **Copy setup
+  request** to review saved evidence if needed. Missing history alone does
+  not call for another login or installation.
   Retain its verified milestones when a session expires. A replacement session
   cannot confirm missing setup evidence. For an expired Muse account, sign in
   to Muse. For rejected Google grants, use the affected account's connection

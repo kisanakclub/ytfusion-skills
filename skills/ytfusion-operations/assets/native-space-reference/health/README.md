@@ -7,8 +7,9 @@ schedule per owner and installation. Routine use works with the schedule off.
 
 ## What the owner sees
 
-Open **Quick Actions → System Status** to inspect the service, sign-in and
-renewal choices. Use the [Setup Assistant](../../../references/muse-onboarding.md#setup-assistant)
+Open **Quick Actions → System Status** on the intended Muse account to inspect
+the service, sign-in and renewal choices. **Advanced settings** contains the
+optional daily check. Use the [Setup Assistant](../../../references/muse-onboarding.md#setup-assistant)
 to review the existing setup checkpoint. The compact YtFusion row in YT Upload,
 Channel Analytics and Connections keeps **Check now** available. It checks the
 local service without launching it, extending the session or contacting Google.
@@ -24,10 +25,22 @@ a cold service.
 | Sign in required | Choose **Sign in again** and follow [the existing task](../../../references/muse-relogin.md). If a Mac step is needed, open Muse Desktop on the same account. |
 | Renew on use | With approval, keep a valid session current when opening a Space or resuming authorized work. This creates no schedule and does nothing while unused. |
 | Trust this Muse | Approve restoration of a genuinely expired session only on this installation, up to the existing on-use deadline. Turn off to retire recovery and keep the current session. |
-| Copy instructions | When a control is unavailable, copy the review request to the assigned private Muse chat. It grants no permission. |
+| Copy session request | If direct permission controls are unavailable, copy the request to review the session options in the same private Muse account. |
+| Copy sign-in request | When guided sign-in cannot start directly, ask the same private Muse account to resume the existing sign-in task. |
+| Copy setup request | Request a read-only review. A connected installation with missing historical evidence can show **History incomplete**. Return to the active task to continue setup. |
 | Approval needed | Reauthorize the current valid session or disable its renewal mode. A saved daily task can still consume quota while renewal is inactive. |
 | Schedule missing | Use **Revoke renewal** to clear the remaining policy or enable the schedule again with approval. |
 | Daily check · Not verified | Check the owner's existing schedule in Muse. The Space cannot verify it. Never infer an Off state or create a duplicate. A host without scheduling can still offer independent on-use renewal. |
+
+The actions **Renew on use**, **Trust this Muse** and **Set up daily check**
+open a confirmation. Use **Turn off renewal**, **Turn off recovery** or
+**Stop daily check** to review the corresponding change. Keep the last verified
+state until the host confirms the new state.
+
+Copying a request never sends it, starts a task, approves a change or confirms
+success. Verify the result in **System Status** after the owner responds.
+Renewal, trusted recovery and scheduling are optional. Skipping these choices
+does not block ordinary work or lower the setup verification score.
 
 **Add channel → Check Mac** tests the paired device on demand. A missing or
 offline Desktop, disabled Computer Control, and unavailable private transfer
@@ -40,8 +53,8 @@ connection procedure. Neither is fixed by renewing YtFusion.
 [Desktop consent](../../muse-health-desktop.png) · [Mobile recovery](../../muse-health-mobile.png).
 [Trust confirmation](../../muse-trust-1180.png) · [Private operator fallback](../../muse-operator-390.png).
 Synthetic captures from `tests/preview_muse_health.py` use YtFusion
-commit `0453173749975d54bc427d89e716d584846475bd` and the native template
-with SHA-256 `f925510227121e8547c3b36bd50538f8420dd3612ee50de71dbe37b2d31f5d5f`.
+commit `86653c4f82e426abe0cb36481a92c99245df4501` and the native template
+with SHA-256 `081027a7b07ef64e9731c2e07179e4ea6cf14e2b780efde7f65daa81f97c18ad`.
 The example progress and schedule are fixture values. Verify each live owner
 independently.
 
@@ -109,15 +122,13 @@ cannot establish the current owner, assignment or capability.
 ```js
 // Private, per authenticated assignment. No client controls these paths.
 const native = bindNativeHealth(assignedPython, assignedStateDir);
-const onUse = canConfirmUse ? {
-  exclusive, requireUseApproval,
-  ...(canConfirmDevice ? {
-    requireDeviceApproval, setDevicePolicy: native.setDevicePolicy,
-  } : {}),
-  readPolicy: native.readPolicy, setUsePolicy: native.setUsePolicy,
-} : undefined;
+const onUse = await bindOwnerConsent({
+  python: assignedPython, stateDir: assignedStateDir, ownerId, installationId,
+  deviceLabel, requireOwner, requestOwnerDecision,
+});
 const daily = scheduler && {
-  exclusive, requireApproval, readSchedule, setScheduled,
+  exclusive: createPolicyLock(assignedPython, assignedStateDir),
+  requireApproval, readSchedule, setScheduled,
   readPolicy: native.readPolicy, setPolicy: native.setPolicy,
 };
 const actions = createMuseHealth({
@@ -128,7 +139,8 @@ const actions = createMuseHealth({
 });
 ```
 
-Use [native-host.mjs](native-host.mjs), [bridge.ts](bridge.ts) and
+Use [native-host.mjs](native-host.mjs), [owner-consent.mjs](owner-consent.mjs),
+[bridge.ts](bridge.ts) and
 [schedule.ts](schedule.ts). Bind only the returned supported actions through
 the existing private transport. Omit unsupported optional callbacks. Have
 `requireOwner` reject unauthorized viewers on every invocation. Use the same
@@ -185,6 +197,53 @@ provider call. Do not attach it to passive polls or history views. The viewer
 can complete one pending use when a cold service becomes ready or requires
 a previously approved trusted restore. A passive **Check now** grants nothing.
 
+## Owner decisions without a recurring agent
+
+An existing trusted private approval surface can support direct changes
+without a chat or scheduler. The binding is a server adapter. The reference
+Muse scaffold does not establish that a trusted prompt exists on any given
+installation. Check the assigned host before offering controls. Leave
+`requestOwnerDecision` undefined if it cannot provide the following guarantees.
+
+- Resolve one owner, installation, display label, Python executable and private
+  state directory on the server. `requireOwner()` resolves to `undefined` on
+  success and must reject on any uncertainty about the authenticated caller or
+  assignment, including account changes.
+- Map `requestOwnerDecision(request, signal)` to a trusted confirmation on the
+  authenticated owner's device. Require a fresh, explicit human decision.
+  Display the supplied device label, title, message and expiry as plain text.
+  Never trust a viewer-provided flag, browser dialog, task completion, copied
+  request or arbitrary chat reply as a host approval.
+- The private action creates a single-use request ID for one change
+  (`renew-on`, `renew-off`, `trust-on` or `trust-off`). On acceptance the trusted
+  channel returns `{requestId, action, decision: "approve", ownerId, installationId}`.
+  Derive ownership and target from authenticated channel metadata. The adapter
+  checks those values and the request against the original assignment. Never
+  construct a positive receipt from the prompt alone. Deny on cancellation,
+  transport failure, timeout (90 seconds) or a missing, stale or mismatched
+  receipt. Dismiss the prompt on abort. Keep receipts and policy revisions out
+  of chat, Space payloads and logs. The bridge rechecks the session and policy
+  revision after confirmation and verifies the resulting status.
+- Use `createPolicyLock` across all four Spaces, the private operator and daily
+  changes on the **same** Linux VM, local filesystem and owner-only state
+  directory. The Python subprocess uses `flock` on an inherited descriptor for
+  `.muse-policy.lock`. The host holds it through confirmation and readback.
+  A concurrent change fails without waiting or replay. Never remove a live
+  lock. Verify contention between separate privileged handlers on the target
+  runtime before enabling controls. If the host cannot share this lock, keep
+  changes unavailable or retain an existing verified installation-wide lock
+  and approval adapter for every writer. Do not mix lock mechanisms.
+
+The binding returns no controls when the owner channel or lock is unavailable.
+Rebind after an owner or capability change. Existing hosts with separate verified
+`requireUseApproval` and `requireDeviceApproval` callbacks can continue using
+their current bridge. Omit the latter callback if it cannot independently verify
+device approval. Use the matching native policy methods as described below.
+
+Run `node --test tests/test_muse_owner_consent.mjs tests/test_muse_health.mjs`
+from the skill checkout with Node 24 for synthetic decision and lock checks.
+These tests do not certify the target host's private approval or deployment.
+
 ## Enable or revoke renewal on use
 
 Install the matching Python helper, private binding, bridge and viewer together.
@@ -225,9 +284,9 @@ host calls `requireDeviceApproval({enabled, mode, renewUntil, policyRevision})`
 for this exact owner, installation and session. Show the existing deadline.
 The opaque revision stays on the private host. Confirm each change separately
 under the same exclusive lock, then re-read the owner, policy and schedule
-before `setDevicePolicy(enabled, revision)`. Verify **Trusted recovery** and
+before `setDevicePolicy(enabled, revision)`. Verify **Trust this Muse** and
 the unchanged **Permission until**. If the viewer cannot request approval,
-use **Copy instructions** or **Manage session renewal** in Agent Setup.
+use **Copy session request** or **Existing Muse → Sign-in & session → Renewal** in Agent Setup.
 On the assigned private operator host use the same inspect, approval and
 revision-checked adapter sequence. Keep all revisions out of chat. If safe
 confirmation is unavailable, leave the settings unchanged.

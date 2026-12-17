@@ -36,9 +36,13 @@ existing guides; they do not authorize editing or publishing either repository.
    and carry out authorized preparation, not just a list of user instructions.
    Report its four stable setup phases and verified 0–100% milestones in the
    main chat, including the next step and any required owner action. Full setup
-   prepares Upload, Analytics and Connections Spaces. Setup and Google account
-   changes use [Muse Desktop](references/muse-onboarding.md#desktop-for-setup-browser-for-daily-work);
-   daily work with saved connections can use browser chat/Spaces.
+   mounts Quick Actions first, then YT Upload, Channel Analytics and Connections.
+   In **Agent Setup → Muse**, use **New setup** for a fresh installation or
+   **Existing Muse** for targeted help. Check actual status in **Quick Actions
+   → System Status** on the assigned Muse account. **History incomplete** alone
+   requires no reinstall. Setup and Google account changes use
+   [Muse Desktop](references/muse-onboarding.md#desktop-for-setup-browser-for-daily-work).
+   Daily work with saved connections can use browser chat/Spaces.
    For a new Muse, follow the required architecture in [Muse contract](references/muse-contract.md#required-architecture-for-a-new-muse)
    and [Native behind Space](references/native-space.md). Do not choose an
    independent executor. Inspect a legacy instance's existing mode without
@@ -60,7 +64,7 @@ existing guides; they do not authorize editing or publishing either repository.
    | Update Mac/Ubuntu/Debian, repair GitHub access, or restart safely | [Maintenance](references/maintenance.md) | Installed platform updater and service |
    | New Muse instance or incomplete setup | [Muse onboarding](references/muse-onboarding.md) | Host skills, accounts and chosen executor |
    | Muse session expired, login again, or “pulihkan sesi YtFusion” | [Sign in again](references/muse-relogin.md) | Check the existing managed VM and resume the original task |
-   | Muse status, Renew on use, Trust this Muse or Daily check | [Service panel and daily checks](assets/native-space-reference/health/README.md) | Owner-only host checks and the assigned scheduler |
+   | Muse status, Renew on use, Trust this Muse or Daily check | [Session options](references/muse-onboarding.md#keep-the-same-session-across-spaces) and [host checks](assets/native-space-reference/health/README.md) | Existing Muse → Sign-in & session. Verify owner approval separately for each change. |
    | Muse native service, private bridge, Space controls and recovery | [Native behind Space](references/native-space.md) | Existing native engine and maintained host adapter |
    | Private Muse Telegram setup or owner-requested Startup and Upload alerts | [Telegram for Muse](references/muse-telegram.md) | Check the saved destination first, then preview assigned switches on the VM |
    | Private Mac/VPS Telegram setup, transfer or alerts | [Private notifications](references/yt-upload.md#optional-private-yt-upload-alerts) | YT Upload → Telegram on direct localhost |
