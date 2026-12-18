@@ -7,6 +7,8 @@ import subprocess
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from urllib.request import urlopen
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'skills/ytfusion-operations/scripts/muse_channel.py'
@@ -16,6 +18,26 @@ spec.loader.exec_module(helper)
 
 
 class PrivateHandoffTests(unittest.TestCase):
+    def test_manager_requires_explicit_brand_choice_and_updated_vm(self):
+        args = SimpleNamespace(save_brand_manager=False, allow_brand_alias=True, email='preview@gmail.com')
+        native = SimpleNamespace(login_access=SimpleNamespace(CORRECT_USERNAME='vm', ACCESS_ENABLED=True),
+                                 commit_channel=lambda: None)
+        self.assertEqual(helper.manager_assignment(args, native), {})
+        args.save_brand_manager = True
+        with self.assertRaises(helper.ConnectionCheckError):
+            helper.manager_assignment(args, native)
+        native.commit_channel = lambda *, brand_manager=None: None
+        with patch.dict('sys.modules', channel_managers=SimpleNamespace(
+                gmail=lambda value: value if value.endswith('@gmail.com') else '')):
+            self.assertEqual(helper.manager_assignment(args, native), {'brand_manager': ('vm', args.email)})
+            args.allow_brand_alias = False
+            with self.assertRaises(helper.ConnectionCheckError):
+                helper.manager_assignment(args, native)
+            args.allow_brand_alias = True
+            args.email = 'brand@pages.plusgoogle.com'
+            with self.assertRaises(helper.ConnectionCheckError):
+                helper.manager_assignment(args, native)
+
     def test_standalone_command_runs_without_a_local_checkout(self):
         with tempfile.TemporaryDirectory() as folder:
             env = dict(os.environ, TMPDIR=folder)

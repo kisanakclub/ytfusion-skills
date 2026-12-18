@@ -26,7 +26,8 @@ the matching portions of these files when available:
 
 | Connection | Installed implementation to inspect |
 | --- | --- |
-| Channel Manager / Add Channel | `src/templates/channel_manager.html`, `src/templates/add_channel.html`; `/add_channel`, `_google_client_for_login`, and `oauth2_callback_route` in `src/app.py` |
+| Channel Manager | `src/templates/channel_manager.html`, `src/static/css/channel_manager.css`, `src/static/js/channel_manager.js`, `src/channel_managers.py`, `src/channel_identity.py`, `src/channel_statistics_cache.py` |
+| Add Channel | `src/templates/add_channel.html`, `/add_channel`, `_google_client_for_login` and `oauth2_callback_route` in `src/app.py`, `src/channel_oauth_commit.py` |
 | Drive login/import/status | `src/templates/gdrive_downloader.html`, `src/static/js/gdrive_connection.js`, `src/google_oauth_routes.py`, and relevant `src/gdrive_downloader.py` methods |
 
 Follow the form fields, selected method, project selector, status checks, and
@@ -86,32 +87,52 @@ Muse VM setup keeps its maintained helper path in onboarding.
    key and the YouTube channel ID when available. Cached auth metadata is useful
    identification, not proof of a fresh API request or successful video upload.
 
-Channel Manager shows Desktop app or Web app beneath the GCP project, from the
-selected channel's actual saved client JSON (`installed` or `web`). This is local
-metadata, with no added Google request. Unknown type means the client could not
-be classified; do not infer the type from OS, filename, channel name or an old
-setup note. Client type is distinct from runtime location and current grant validity.
-The project stays on one line with ellipsis and its full ID in a hover title;
-the client type is a small secondary label. Keep project/type visible in narrow
-layouts and reserve room for action buttons. Use the
-[anonymous Channel Manager reference](../assets/channel-manager-connections.png)
-with the current native template, not a separate stylesheet. Regenerate it with
-tests/preview_channel_manager.py in the assigned app source. The fixture covers
-Desktop/Web/unknown labels from the actual local auth-info handler, project
-filtering and desktop/narrow layout; it does not verify a live grant.
+### Channel Manager account settings
 
-Use **Manager Email** and **Monetization** above the channel list for local
-bulk edits. Search by name or Gmail, choose **Select matches**, then review all
-selected channels before saving. Editing one field preserves the other. Scope
-is this login, installation, channel and OAuth connection. Recheck after a
-connection change. See `src/channel_managers.py` for the versioned assignments.
+Use [Simple](../assets/channel-manager-simple.png) for everyday edits. In
+[Advanced](../assets/channel-manager-connections.png), each channel also shows
+its description, OAuth account, GCP project with Desktop/Web client type and
+YouTube ID when available. Click a column heading to sort. **Filters** contains
+the GCP project, category, account type, Gmail and monetization filters, plus
+more sorting options. The connection guide sits by the channel count.
+**Auth tools** groups bulk authentication updates and backups. This page reads the
+local registry and saved Statistics in one request without refreshing Google.
+Client type comes from the saved client JSON. It does not establish grant
+validity or account type. Regenerate both anonymous references with
+`tests/preview_channel_manager.py` from the assigned app source. The compact
+references use Git blob revisions `dd591fba6c2e` (template), `ddaa0e9e8205`
+(CSS), `6dfaa07ea3e9` (JavaScript) and `7330f863c59a` (fixture).
 
-- Assign a manager Gmail to Brand channels or choose **Use connected account**
-  to clear the override. Gmail Finder still searches by email.
-- For YT Upload, choose **Monetized**, **Not monetized** or **Unknown**. The
-  badge under a channel name shows an explicit local choice. **Unknown** takes
-  precedence over cached data. **Use statistics** restores the saved Statistics
-  fallback. This choice never changes YouTube ads, grants or reported metrics.
+- Open **Account** on the uploading installation. Click the Gmail address,
+  **Add Gmail** or **Review Gmail**, enter the confirmed manager Gmail and
+  choose **Save**. **Use auto** clears that choice. Automatic Gmail requires
+  a usable connected Gmail. Never copy a Brand alias, GCP owner or Drive email
+  as the manager. Review the actual channel again after a connection change.
+- Choose **Set type** to record a confirmed **Brand** or **Personal** account.
+  **Automatic** recognizes a saved Brand alias. A Gmail address alone cannot
+  establish the type. **Advanced → Check type** opens the
+  [Google Brand Accounts list](https://myaccount.google.com/brandaccounts).
+  Confirm the selected Google account before drawing any conclusion.
+- **Monetization** automatically uses the latest matching Channel Statistics
+  snapshot. Hover over the status to see its source. Manual selections keep a
+  visible **Manual** label. Older snapshots must match the local Insights connection and YouTube
+  channel ID. **No data** means the status is unavailable or unverified.
+  Check its tooltip before requesting a new Overview load. A manual choice,
+  including **Unknown**, overrides the saved value for YT Upload.
+  **Use statistics** restores automatic reporting. These edits leave
+  Google login, YouTube ads and reported metrics unchanged.
+- For **Bulk edit**, filter first and choose **Manager Gmail** or
+  **Monetization**. Review the selected matches before saving. Only visible
+  eligible channels are offered. Editing one field preserves the others.
+
+Settings are scoped to the installation, login, channel and OAuth connection.
+For a single **Send to Server → Fresh Setup** or **Update Auth**, check
+**Include account settings** only when authorized to send the manual choices.
+It appears when choices exist and starts unchecked. A matching receiver uses
+them for the same login and connection. Its local edits and resets take
+precedence. Bulk auth and Full Copy omit the manager profile. Updates made later
+stay local. For an existing destination, edit **Account** there directly.
+Do not replace a token just to correct Gmail. See `src/channel_managers.py`.
 
 If consent is cancelled or incomplete, inspect the native error and retry that
 login only after its cause is addressed. Preserve working credentials and data.

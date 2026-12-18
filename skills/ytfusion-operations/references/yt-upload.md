@@ -172,8 +172,11 @@ publication and sends no follow-up when the schedule passes.
 Saving **Upload notifications** off cancels pending
 messages and reminders. Do not cycle it to test delivery.
 
-- **YT Upload → Message details** controls the fields shared with recipients. **Copy Gmail**
-  copies the manager or connected Gmail. **Upload duration** measures
+- **YT Upload → Message details → Manager Gmail & Copy Gmail** uses the
+  assigned manager first, then the connected Gmail for the same channel grant.
+  When enabled with no usable Gmail, Uploaded and Scheduled show a short
+  Channel Manager hint and omit the copy button. Check **Account** on the sender.
+  **Upload duration** measures
   transfer time until acceptance when known. **Direct** or **via Drive**
   identifies the route on the uploading device. **YouTube & Studio links**
   starts off and can expose Private and Unlisted video links.
@@ -184,7 +187,9 @@ messages and reminders. Do not cycle it to test delivery.
 - **Startup → Startup notification** applies from the next backend launch.
   **Overview → Device name** sets an optional label for both types of notice.
   With no override the backend uses the device profile when available.
-  Startup may fall back to the hostname. Check this before enabling it.
+  Startup may fall back to the hostname. With **Show device name** and Startup
+  enabled for this chat, a generic VPS label can use the same safe name for
+  uploads. Set an explicit device name to keep it stable across restarts.
   New connections default to **Device, OS & public IP** in **Startup details**.
   The second line shows the Private edition and the actual launch time in WIB.
   Choose **Device only** to omit OS and IP.
@@ -207,7 +212,11 @@ messages and reminders. Do not cycle it to test delivery.
   before saving or sending.
 - **Activity → Refresh** reads this installation's saved **Upcoming reminders**
   and **Recent deliveries** for upload alerts in WIB. **Ready** means a reminder is pending.
-  **Sent** confirms Telegram accepted a message. Both lists keep the recorded
+  **Sent** confirms Telegram accepted a message. New deliveries show
+  **included**, **off** or **unavailable** for applicable Gmail and IP fields.
+  **Gmail unavailable** opens the matching Account on the sender when that
+  channel still exists. Verify the channel and current login before editing.
+  Earlier activity has no field history. Both lists keep the recorded
   delivery time after a lead time change. For **Unconfirmed**, check
   the destination before any further action. Check actual publication only
   when assigned. Verify finishing, receipt and cleanup separately.

@@ -169,6 +169,11 @@ forge a local request or edit the connection or outbox directly.
    device and time. New connections use the available public IP for all
    five upload-related topics without OS. Video links, thumbnails and ad
    confirmation start off. Resolve any unwanted settings first.
+   Check [Account on this VM](accounts.md#channel-manager-account-settings)
+   for the correct manager. Brand aliases need an explicitly assigned Gmail.
+   **Telegram → Activity** shows field availability for new deliveries without
+   retaining a copy of the address in the delivery status. Never trigger an
+   upload to populate that history.
 3. For approved Upload alerts, preview changes before the first authorized
    upload. The helper sets `enabled=true` and `success=true`. It preserves the
    separate **Scheduled** switch, reminder settings and Startup. If the

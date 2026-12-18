@@ -565,6 +565,13 @@ Inspect differing review counts separately before changing any package status.
    Account, use --allow-brand-alias with helper revision b94a111 or later. This
    accepts a Google Brand alias only after exactly one authenticated channel
    matches the expected UC ID. Keep exact email matching for ordinary accounts.
+   For a new Brand channel, add `--save-brand-manager` alongside
+   `--allow-brand-alias` only if the owner explicitly assigned the Gmail in
+   `--email` as this installation's manager. The helper checks native support
+   before login and requires the verified Brand alias and exact channel ID.
+   Without that option, or on an existing VM, use
+   [Channel Manager → Account](accounts.md#channel-manager-account-settings)
+   on the VM. A separate Mac assignment does not change the VM.
    On headless Muse pass `--callback-file ABSOLUTE_NEW_VM_PATH` at startup,
    inside an owner-only directory (0700). Keep the printed consent URL private.
    The owner runs the Mac receiver when local shell access is unavailable.

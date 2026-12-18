@@ -120,6 +120,20 @@ def read_handoff(path):
     raise ConnectionCheckError("Private handoff expired; check native registry")
 
 
+def manager_assignment(args, native):
+    """Use the verified VM login's scope, never infer a manager from an alias."""
+    if not args.save_brand_manager:
+        return {}
+    if ('brand_manager' not in inspect.signature(native.commit_channel).parameters
+            or not args.allow_brand_alias or not native.login_access.ACCESS_ENABLED):
+        raise ConnectionCheckError("Check native Account support and Brand selection")
+    from channel_managers import gmail
+    address = gmail(args.email)
+    if not address:
+        raise ConnectionCheckError("Use an explicitly assigned manager Gmail")
+    return {'brand_manager': (native.login_access.CORRECT_USERNAME, address)}
+
+
 def connect(args):
     from google_auth_oauthlib.flow import Flow
     from google.auth.transport.requests import AuthorizedSession
@@ -132,6 +146,7 @@ def connect(args):
     if (native.sanitize_channel_name(args.channel) != args.channel
             or (Path(native.CHANNELS_DIR) / args.channel).exists()):
         raise ConnectionCheckError("Use a new valid channel key")
+    manager = manager_assignment(args, native)
     config = native.GoogleClientStore(native.PROJECT_ROOT).resolve('localhost', args.project_key)
     if config.get('installed', {}).get('project_id') != args.project:
         raise ConnectionCheckError("Desktop client project mismatch")
@@ -165,10 +180,13 @@ def connect(args):
     brand_alias = email.casefold().endswith('@pages.plusgoogle.com')
     if email.casefold() != args.email.casefold() and not (args.allow_brand_alias and brand_alias):
         raise ConnectionCheckError("Google email differs from assignment; verify Brand Account selection")
+    if manager and not brand_alias:
+        raise ConnectionCheckError("Expected the assigned Brand Account alias before saving the manager")
     native.commit_channel(native.CHANNELS_DIR, args.channel, config, creds,
                           dict(gcp_email=email, youtube_channel=channels[0]['snippet']['title'],
-                               project_id=args.project), native.initialize_channel_folders,
-                          Path(native.USER_DATA_DIR) / 'channel_template')
+                               youtube_channel_id=args.channel_id, project_id=args.project),
+                          native.initialize_channel_folders, Path(native.USER_DATA_DIR) / 'channel_template',
+                          **manager)
     print('Connected', args.channel_id, flush=True)
     try:
         asyncio.run(native.backup_channel_auth(args.channel, trigger='add_channel'))
@@ -188,6 +206,8 @@ if __name__ == '__main__':
     vm.add_argument('--project-key', default='')
     vm.add_argument('--allow-brand-alias', action='store_true',
                     help='Accept a Brand Account alias after exact assigned channel ID verification')
+    vm.add_argument('--save-brand-manager', action='store_true',
+                    help='Save the explicitly assigned --email as Manager Gmail for this new Brand channel')
     vm.add_argument('--callback-file', type=Path, help='New VM path for atomic private handoff')
     vm.add_argument('--earnings', action='store_true')
     args = parser.parse_args()
