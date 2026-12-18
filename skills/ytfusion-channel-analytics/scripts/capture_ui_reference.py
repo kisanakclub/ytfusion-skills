@@ -26,7 +26,7 @@ SOURCE_FILES = (
     'src/app.py', 'src/templates/base.html', 'src/templates/channel_statistics.html',
     'src/templates/partials/channel_publishing.html',
     'src/static/css/channel_publishing.css', 'src/static/js/channel_publishing.js',
-    'src/static/js/hds_time.js', 'src/channel_analytics.py', 'src/channel_publishing.py',
+    'src/static/js/hds_time.js', 'src/channel_analytics.py', 'src/channel_publishing.py', 'src/channel_publishing_queue.py',
     'src/static/css/channel_insights.css', 'src/static/js/channel_insights.js',
     'src/channel_insights.py', 'src/channel_reach.py',
     'src/channel_content.py', 'src/static/js/channel_content.js', 'src/static/js/agent_setup.js',
@@ -109,6 +109,17 @@ def fixtures(source):
         publications.append(publishing.summarize(dict(internal_name=name, title=title,
             thumbnail_url='/avatar-' + str(index) + '.svg', status='available', checked_at=NOW.isoformat(),
             videos=videos, scanned_videos=50, complete=False, next_page_token='synthetic-next'), now=NOW))
+        row = publications[-1]
+        row.update(queue_status='available', queue_partial=False)
+        if index == 0:
+            row['to_verify'] = [dict(video_id='synthetic-past',reason='elapsed',title='Early Morning Light',
+                                      publish_at=(NOW - timedelta(hours=2)).isoformat())]
+        for day in range((3, 0, 1)[index]):
+            mode = 'public' if day == 0 else 'scheduled'
+            at = (NOW + timedelta(days=1 + day, hours=5)).isoformat()
+            row['queued'].append(dict(id=str(day), mode=mode, at=at, queue_id='sample-' + mode,
+                title=['Courtyard House', 'A Room for Reading', 'Designing for Winter'][day],
+                state='queued', paused=index == 2))
     return channels, publications
 
 
@@ -142,7 +153,11 @@ async def capture(args):
         url_path=lambda path: path, root_path='', url_for=lambda *a, **kw: '/',
         get_flashed_messages=lambda request: [], request={'app': {'state': {}}}, username='UI reference',
         installation_device=lambda: 'local', dashboard_home=lambda request: '/')
-    channels, publications = fixtures(source)
+    sys.path.insert(0, str(source / 'src'))
+    try:
+        channels, publications = fixtures(source)
+    finally:
+        sys.path.pop(0)
     errors, writes, detail_calls = [], [], []
     schedule_calls = []
     dense_activity = False
@@ -327,7 +342,7 @@ async def capture(args):
             elif path == '/api/channel-statistics':
                 await request.fulfill(json=dict(success=True, channels=channels, last_updated=NOW.isoformat()))
             elif path == '/api/channel-publishing':
-                await request.fulfill(json=dict(success=True, channels=publications))
+                await request.fulfill(json=dict(success=True, channels=publications, queue_links=True))
             elif path == '/api/categories':
                 await request.fulfill(json={'categories': [{'name': 'Studio', 'count': 2}, {'name': 'Music', 'count': 1}]})
             elif path == '/api/status':
@@ -407,7 +422,7 @@ async def capture(args):
             return {x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-14')),
                     y:box.y+currentChart.scales.publications.top+12};}''')
         await page.mouse.click(point['x'],point['y'])
-        await page.locator('#chartActivity .ca-detail').get_by_text('14 Nov 2026 · 2 videos',exact=True).wait_for()
+        await page.locator('#chartActivity .ca-detail').get_by_text('14 Nov 2026 · Pacific · 2 videos',exact=True).wait_for()
         await page.mouse.move(point['x'],point['y']);await page.clock.run_for(350)
         await page.locator('#activityCanvasTooltip').get_by_text('2 videos published',exact=True).wait_for()
         assert await page.locator('#activityCanvasTooltip li').count()==2
@@ -446,8 +461,8 @@ async def capture(args):
         await page.locator('[data-activity-plans]').click()
         assert await page.locator('.ca-plans tbody tr').count()==3
         assert 'Scheduled on YouTube' in await page.locator('.ca-plans tbody tr').first.inner_text()
-        assert 'Queued · planned publish' in await page.locator('.ca-plans tbody tr').nth(1).inner_text()
-        assert 'Queued · upload start' in await page.locator('.ca-plans tbody tr').nth(2).inner_text()
+        assert 'Queued · Schedule mode · target publish' in await page.locator('.ca-plans tbody tr').nth(1).inner_text()
+        assert 'Queued · Publish mode · upload start' in await page.locator('.ca-plans tbody tr').nth(2).inner_text()
         await page.locator('#chartActivity').screenshot(path=str(output/'statistics-plans-expanded.png'))
         await page.set_viewport_size({'width':430,'height':1000})
         assert await page.locator('.ca-plans').evaluate('node=>node.scrollWidth<=node.clientWidth+1')
@@ -488,7 +503,7 @@ async def capture(args):
             x:box.x+currentChart.scales.x.getPixelForValue(currentChart.data.labels.indexOf('2026-11-29')),
             y:box.y+currentChart.chartArea.top+30};}''')
         await page.mouse.move(point['x'],point['y']);await page.clock.run_for(350)
-        await page.locator('#activityCanvasTooltip').get_by_text('2026-11-29',exact=True).wait_for()
+        await page.locator('#activityCanvasTooltip').get_by_text('2026-11-29 · Pacific',exact=True).wait_for()
         assert 'Scheduled on YouTube: 1' in await page.locator('#activityCanvasTooltip').inner_text()
         assert 'Queued publish: 1' in await page.locator('#activityCanvasTooltip').inner_text()
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-upcoming-hover.png'))
@@ -744,6 +759,14 @@ async def capture(args):
         await area.screenshot(path=str(output / 'statistics-privacy.png'))
         await page.locator('#privacyBtn').click()
         await page.get_by_role('tab', name='Publishing', exact=True).click()
+        await page.locator('.cp-channel').first.wait_for()
+        await area.screenshot(path=str(output / 'publishing-simple.png'))
+        await page.locator('button[data-view=advanced]').click()
+        await page.set_viewport_size({'width':1800,'height':1000})
+        assert await page.locator('.cp-identity').first.evaluate("el=>getComputedStyle(el).position==='sticky'")
+        await area.screenshot(path=str(output / 'publishing-advanced.png'))
+        await page.locator('button[data-view=simple]').click()
+        await page.set_viewport_size({'width':1600,'height':1000})
         await page.locator('[data-cp-action="expand"]').first.click()
         await page.locator('.cp-details').wait_for()
         assert '2 days' in await page.locator('#cpRows').inner_text()
@@ -772,7 +795,7 @@ async def capture(args):
             y:currentChart.scales.publications.top+12})""")
         await page.locator('#analyticsChart').click(position=point)
         try:
-            await page.locator('#chartActivity .ca-detail').get_by_text('21 Nov 2026 · 1 video',exact=True).wait_for(timeout=3000)
+            await page.locator('#chartActivity .ca-detail').get_by_text('21 Nov 2026 · Pacific · 1 video',exact=True).wait_for(timeout=3000)
         except Exception:
             await page.locator('.chart-modal-content').screenshot(path='/private/tmp/ytfusion-density-click-debug.png')
             print('DENSE_CLICK_DEBUG',json.dumps(dict(point=point,body=await page.locator('#insightsBody').bounding_box(),plot=await page.locator('#insightsPlot').bounding_box(),canvas=await page.locator('#analyticsChart').bounding_box(),details=await page.locator('#chartActivity').inner_text(),scroll=await page.locator('#insightsBody').evaluate('node=>node.scrollTop'))))

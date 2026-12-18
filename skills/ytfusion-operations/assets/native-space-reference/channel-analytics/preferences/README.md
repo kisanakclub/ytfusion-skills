@@ -14,7 +14,7 @@ refresh requests, jobs, or ledger).
 
 | File | What it is |
 |---|---|
-| `actions.ts` | The two `defineAction` entries exactly as deployed (request/response schemas, key allowlist, validation, caps), plus the shared `NATIVE_LOCAL_STORAGE_KEYS` allowlist constant. |
+| `actions.ts` | The two `defineAction` entries with the same preference validation as [the connector wrappers](../connector/action-wrappers.ts). |
 | `schema.ts` | The one Drizzle table definition the actions read/write: `native_local_storage`. |
 | `migration.sql` | The DDL that creates that table (a new Space adds it as its next `drizzle/` migration). |
 | `wiring-example.ts` | Minimal registration into the SDK scaffold: how the entries join the `Actions` map in `server/src/actions.ts`, and how the client reaches them through the typed action client. |
@@ -23,9 +23,7 @@ refresh requests, jobs, or ledger).
 
 One row per key in the `native_local_storage` table
 (`key` TEXT PRIMARY KEY, `value` TEXT NOT NULL, `updated_at` INTEGER
-millisecond timestamp). It durably backs exactly the seven
-localStorage keys the bundled native frontend itself persists —
-UI selections only, never analytics data:
+millisecond timestamp). It stores the eight UI selections below.
 
 | Key | Written by | Semantics |
 |---|---|---|
@@ -34,15 +32,16 @@ UI selections only, never analytics data:
 | `channelStatsRpmBasis` | statistics inline script | RPM basis selection. |
 | `channelStatsPrivacyMode` | statistics inline script | Privacy mode on/off (masks identities/earnings in the UI). |
 | `channelStatsTab` | publishing module | Active Statistics/Publishing tab. |
+| `channelPublishingView` | publishing module | `simple` (default) or `advanced`. Switching view uses the same data. |
 | `channelActivityUpcoming` | activity module | Publication-activity upcoming selection. |
 | `channelActivityHorizon` | activity module | Publication-activity horizon selection. |
 
-Values are the native code's own localStorage strings, stored
-verbatim; the server never interprets them. A key with no row is
-simply absent — the native code's built-in defaults apply, exactly
-as on a fresh native profile.
+Values are native localStorage strings. For `channelPublishingView`, the
+server rejects other values on save and ignores malformed rows on read.
+Missing selections use the native defaults. Existing installations keep
+the same table. An update needs no migration or preference reset.
 
-### Contract, exactly as deployed
+### Contract
 
 - `getNativeLocalStorage` — request `{}`; response
   `{ entries: Record<string, string> }`. Reads the whole table but
@@ -51,12 +50,14 @@ as on a fresh native profile.
 - `setNativeLocalStorage` — request `{ entries }` where `entries`
   is a record with **keys ≤ 64 chars, values ≤ 512 chars, at most
   16 entries per save** (schema-level caps). The handler then
-  rejects any key outside the seven-key allowlist with an error
+  rejects any key outside the allowlist with an error
   naming the key, before writing anything. Each accepted entry is
   upserted on the `key` primary key with a fresh `updated_at`;
   response `{ saved: number }` is the count of entries written.
-- The allowlist is one shared constant used by both actions; the
-  mount keeps a client-side set with exactly the same seven keys.
+- Keep both server variants and the [base mount](../mount/mount.ts)
+  aligned with the [cold-bootstrap mount](../../cold-bootstrap/channel-analytics/mount.ts).
+  Register the two actions once. When copying them inline, include
+  `NATIVE_LOCAL_STORAGE_KEYS` and `isNativeSelection` from the same source.
 
 ## How the mount's bridge consumes it
 

@@ -238,8 +238,8 @@ manifest["notes"] = [
     "enableAnalyticsAPIForChannel is defined by the template but has no caller in this source revision; its dialog transform is still applied so the bundled copy can never hit the sandbox-blocked window.confirm/alert.",
 ]
 manifest["gaps"] = [
-    "POST /api/channel-publishing/schedule (publishing schedule WRITE) is deliberately NOT mapped in the connector: the mount router answers a concrete 501 JSON error and the native Publishing code surfaces it in its schedule editor. No schedule write can cross the Space boundary.",
-    "GET/POST /api/gdrive/get-token and /re-authenticate/* are never called: the native 'Enable earnings' / 'Reconnect Analytics' anchors point at /re-authenticate/<channel>; the mount intercepts clicks on same-origin native page links (including the Publishing panel's /fitur_tambahan/yt_upload upload link) and shows a concrete not-connected message instead of navigating.",
+    "The mount sets window.__csReadOnlyPublishing before boot. Publishing omits native upload links and schedule editing. The connector rejects POST /api/channel-publishing/schedule with a 501 JSON error.",
+    "GET/POST /api/gdrive/get-token and /re-authenticate/* stay unavailable. The mount intercepts native links, including older /fitur_tambahan/yt_upload anchors, and explains the restriction without navigating.",
     "Any other /api/* path the bundled native code might request is unmapped by design: the mount router answers a concrete 501 JSON error naming the path — requests never fall through to the network.",
 ]
 

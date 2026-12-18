@@ -240,6 +240,10 @@ indicator. A successful check can retain the same reporting end date.
 
 ## Publishing
 
+![Simple groups typical interval and time alongside local plans and YouTube schedules](ui/publishing-simple.png)
+
+![Advanced separates upload start, target publish, scheduled range and check times](ui/publishing-advanced.png)
+
 ![Native Publishing overview with one channel's scheduled-video details expanded](ui/publishing-desktop.png)
 
 Preserve Statistics / Publishing as separate tabs, the shared filters, observed
@@ -270,7 +274,7 @@ Read these together:
 - src/templates/partials/channel_publishing.html,
   src/static/css/channel_publishing.css and src/static/js/channel_publishing.js
   for the second tab and the shared header. Read referenced helpers as needed.
-- src/channel_analytics.py, src/channel_publishing.py, the matching src/app.py
+- src/channel_analytics.py, src/channel_publishing.py, src/channel_publishing_queue.py, the matching src/app.py
   handlers and docs/channel-publishing.md for real data and action contracts.
 - src/channel_insights.py, src/channel_reach.py, src/static/js/channel_insights.js
   and src/static/css/channel_insights.css for lazy detail requests, cache behavior,

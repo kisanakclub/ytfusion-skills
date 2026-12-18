@@ -63,5 +63,5 @@ export const Actions = {
 //   void api.setNativeLocalStorage({ entries }).catch(() => undefined);
 //
 // See ../mount/mount.ts for the full bridge (shim, debounce, and the
-// matching client-side key set, which must name exactly the same
-// seven keys as the server allowlist in actions.ts).
+// matching client-side key set, which must name the same keys as
+// the server allowlist in actions.ts and connector/action-wrappers.ts).

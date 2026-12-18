@@ -1,9 +1,8 @@
 // Generic package — UI-preferences actions for the native frontend's
 // localStorage bridge.
 //
-// Verbatim copies of the two defineAction entries as deployed in the
-// reference Space's server actions, together with the key allowlist
-// they share. They persist the bundled native frontend's own
+// Keep these two defineAction entries and their key allowlist in sync
+// with connector/action-wrappers.ts. They persist the native frontend's
 // localStorage selection keys to the Space's durable
 // native_local_storage table (see schema.ts in this folder) so the
 // mount's localStorage bridge can hydrate before the native scripts
@@ -24,7 +23,7 @@ import * as schema from "./schema";
 export const NativeLocalStorageActions = {
   getNativeLocalStorage: defineAction({
     description:
-      "Returns the durable host-side values for the allowlisted localStorage keys the bundled native Channel Statistics frontend persists (mini-chart period, RPM basis, privacy mode, active tab, activity upcoming/horizon, base theme), so the mount's localStorage bridge can hydrate before the native scripts boot. Keys with no stored row are absent from the result — the native code's own defaults apply. UI selections only; never analytics data.",
+      "Returns the saved native Channel Statistics preferences for theme, mini-chart period, RPM basis, privacy mode, active tab, Publishing view and activity filters. Missing selections use the native defaults.",
     request: z.object({}),
     response: z.object({
       entries: z.record(z.string(), z.string()),
@@ -34,7 +33,7 @@ export const NativeLocalStorageActions = {
       const rows = await db.select().from(schema.nativeLocalStorage);
       const entries: Record<string, string> = {};
       for (const row of rows) {
-        if (NATIVE_LOCAL_STORAGE_KEYS.includes(row.key)) {
+        if (isNativeSelection(row.key, row.value)) {
           entries[row.key] = row.value;
         }
       }
@@ -57,10 +56,10 @@ export const NativeLocalStorageActions = {
       ctx,
       args,
     ): Promise<{ saved: number }> {
-      for (const key of Object.keys(args.entries)) {
-        if (!NATIVE_LOCAL_STORAGE_KEYS.includes(key)) {
+      for (const [key, value] of Object.entries(args.entries)) {
+        if (!isNativeSelection(key, value)) {
           throw new Error(
-            `setNativeLocalStorage: "${key}" is not an allowlisted native localStorage key.`,
+            `setNativeLocalStorage: Invalid preference for "${key}".`,
           );
         }
       }
@@ -93,6 +92,12 @@ const NATIVE_LOCAL_STORAGE_KEYS: string[] = [
   "channelStatsRpmBasis",
   "channelStatsPrivacyMode",
   "channelStatsTab",
+  "channelPublishingView",
   "channelActivityUpcoming",
   "channelActivityHorizon",
 ];
+
+function isNativeSelection(key: string, value: string): boolean {
+  return NATIVE_LOCAL_STORAGE_KEYS.includes(key) &&
+    (key !== "channelPublishingView" || value === "simple" || value === "advanced");
+}

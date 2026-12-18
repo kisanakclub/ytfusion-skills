@@ -115,8 +115,9 @@ UI language choice overrides that default. Follow the native hierarchy:
   detail section on demand and retain its dated cache; see the data contract.
 
 For a full channel-stats-style dashboard, include the read-only
-[Publishing overview](publishing.md) with its observed cadence, scheduled-video
-details and separate refresh/coverage. An explicitly narrower report can omit
+[Publishing overview](publishing.md) with Simple and Advanced views, observed
+cadence, separate Publish and Schedule queue plans, YouTube schedules and
+To verify details. Preserve independent refresh and coverage. An explicitly narrower report can omit
 that tab. Do not implement schedule writes merely because native screenshots
 show the editor; those require an assigned operation and supported backend.
 

@@ -16,7 +16,7 @@ implementation has these entry points:
 | `fetch_channel_statistics`, `fetch_channel_analytics` in `src/app.py`; `src/channel_analytics.py` | Channel credentials, Data API identity/status/totals, dated independent Analytics reports and calendar aggregation |
 | `src/channel_insights.py`, `src/channel_reach.py` | Connection-bound persistent detail cache, one-day Reach imports, revision replacement and weighted CTR |
 | `GET /api/channel-publishing`; `POST /api/channel-publishing/refresh` | Separate cached publication/schedule overview and explicit per-channel refresh; see [Publishing](publishing.md) |
-| `src/channel_publishing.py`; `docs/channel-publishing.md` | Reviewed-upload coverage, observed cadence, WIB clocks and guarded schedule actions; not daily Analytics data |
+| `src/channel_publishing.py`, `src/channel_publishing_queue.py`, `docs/channel-publishing.md` | Reviewed-upload coverage, current installation's queue, observed cadence, WIB clocks and guarded schedule actions |
 
 Use an existing authenticated session, preserve origin/CSRF checks and never import
 `src/app.py` into a helper just to call it. Inspect responses for per-channel
@@ -503,6 +503,23 @@ last successful data; avoid repeated login loops or a dashboard that spins forev
 - [Current YouTube Discovery schema](https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest)
 
 - [YouTube RPM definition and view bases](https://support.google.com/youtube/answer/9314357?hl=en)
+## Publishing and dates
+
+Use WIB for exact instants including publication, schedule, upload start and
+saved/checked times across Publishing, Content, Top videos and Overview. Keep
+date-only Analytics/Reporting buckets and the corresponding chart axis in
+Pacific time. A UTC timestamp can fall on the next calendar date in Jakarta.
+Do not infer a public release from a private video's upload timestamp.
+
+The Publishing snapshot and per-channel refresh return `queued` with mode
+`public` (earliest upload start) or `scheduled` (planned release), status,
+pause flag and times. `queue_status` and `queue_partial` are separate from
+YouTube review coverage. At most 1,000 outstanding and 1,000 completed jobs
+are examined per channel. `scheduled` can include confirmed receipt observations.
+Keep `to_verify` (pending or elapsed) separate from `unpublished` and from
+scheduled counts. The native `queue_links` flag only indicates support for
+opening a matching YT Upload queue. Keep Space read-only.
+
 ## Cached publication activity
 
 Native `POST /api/channel-statistics/activity` with `{channel}` reads the current
@@ -516,8 +533,10 @@ Draw visible icons/counts per Pacific date on the native chart's separate
 publication axis, aligned above its date labels. Canvas clicks open saved
 titles/links; the total control also opens an accessible date list.
 `published` requires public metadata; `scheduled` is a saved
-YouTube schedule; `queued` is a local plan with separate upload/publish timing
-and pause state. An elapsed schedule needs confirmation, not inferred Published.
+YouTube schedule or a `confirmation_due` record displayed as To verify.
+`queued` is a local plan with separate upload/publish timing and pause state.
+Separate paused, failed/interrupted and private/unlisted jobs from active plans.
+Keep at most three plotted lanes and show precise state labels in details.
 Keep plans separate from historical performance. Retain coverage/completeness,
 source times, partial queue limits and local-device scope; never imply all VPS
 queues are known. Cache-only clicks/date/metric changes must not request Google.

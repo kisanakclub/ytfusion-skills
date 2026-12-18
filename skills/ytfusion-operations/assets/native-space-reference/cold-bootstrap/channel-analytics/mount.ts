@@ -20,9 +20,9 @@
 //   2. The localStorage bridge replaces window.localStorage with a
 //      Storage shim: the sandboxed viewer has an opaque origin, so
 //      the native code's own localStorage reads/writes would throw
-//      or vanish. The seven keys the bundled native frontend
-//      persists (base theme, mini-chart period, RPM basis, privacy
-//      mode, Statistics/Publishing tab, activity upcoming/horizon)
+//      or vanish. The native selections (base theme, mini-chart
+//      period, RPM basis, privacy mode, active tab, Publishing
+//      view, activity upcoming/horizon)
 //      are hydrated from — and saved back to — the Space's durable
 //      native_local_storage table; every other key lives in the
 //      shim's in-memory map for the session. Defaults stay the
@@ -37,8 +37,8 @@
 //      auto-OK.
 //   4. The link guard intercepts clicks on same-origin native page
 //      links the bundled code renders (/re-authenticate/<channel>
-//      "Enable earnings" / "Reconnect Analytics" anchors, the
-//      Publishing panel's /fitur_tambahan/yt_upload upload link):
+//      "Enable earnings" / "Reconnect Analytics" anchors or a
+//      /fitur_tambahan/yt_upload link from an older bundle):
 //      those routes are never called and the click never navigates
 //      the viewer away; a concrete not-connected note is shown
 //      instead. External links (YouTube Studio, watch pages, Google
@@ -511,10 +511,10 @@ function runStatisticsRefresh(): Promise<NativeCallResult> {
 
 // ---- localStorage bridge ----------------------------------------------
 //
-// The bundled native frontend persists seven selection keys in
+// The bundled native frontend persists selection keys in
 // localStorage (base.html theme; the statistics inline script's
 // mini-chart period / RPM basis / privacy mode; channel_activity's
-// upcoming + horizon; channel_publishing's active tab). Under the
+// upcoming + horizon; channel_publishing's active tab and view). Under the
 // viewer's opaque origin the real localStorage throws on access, so
 // the mount replaces it with this shim BEFORE any native script
 // runs: reads/writes hit an in-memory map that is hydrated from the
@@ -529,6 +529,7 @@ const LS_DURABLE_KEYS = new Set([
   "channelStatsRpmBasis",
   "channelStatsPrivacyMode",
   "channelStatsTab",
+  "channelPublishingView",
   "channelActivityUpcoming",
   "channelActivityHorizon",
 ]);
@@ -613,7 +614,7 @@ async function hydrateLocalStorage() {
 //
 // The bundled native code renders anchors to native PAGES outside
 // the Space surface: /re-authenticate/<channel> ("Enable earnings" /
-// "Reconnect Analytics") and the Publishing panel's upload link
+// "Reconnect Analytics") and older Publishing panels' upload link
 // (/fitur_tambahan/yt_upload). Those routes must never be called
 // from the Space (no re-authentication flow, no second app), and
 // following them would navigate the sandboxed viewer to a dead
@@ -662,6 +663,7 @@ function installNativeLinkGuard() {
 
 declare global {
   interface Window {
+    __csReadOnlyPublishing?: boolean;
     __csConfirmHook?: (message: string) => Promise<boolean>;
     __csAlertHook?: (message: string) => Promise<void>;
     __csPromptHook?: (
@@ -2095,6 +2097,9 @@ let mounted = false;
 export async function mountNativeAnalytics(root: HTMLElement) {
   if (mounted) return;
   mounted = true;
+  // Suppress native-only Publishing actions before loading any frontend scripts.
+  // The connector independently refuses schedule writes and queue operations.
+  window.__csReadOnlyPublishing = true;
   installHandlerDiagnostics();
   installNativeTransport();
   installLocalStorageBridge();

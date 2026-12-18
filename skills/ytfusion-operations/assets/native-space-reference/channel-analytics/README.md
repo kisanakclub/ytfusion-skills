@@ -13,9 +13,8 @@ through a fixed host-side connector to the native backend on its
 private Unix socket. A new Muse instance can rebuild this
 integration from this package without rewriting the adapter layer.
 
-This package is an **export of code already in production use** in
-the reference Space, scrubbed of instance specifics (see
-*Placeholders*). It deliberately does **not** contain:
+This reference package omits instance specifics (see *Placeholders*).
+Rebuild and verify each assigned Space after an update. The package excludes
 
 - copies of the native CSS/JS/template assets — those are always
   regenerated from the YtFusion repo by `extraction/` (there is no
@@ -120,7 +119,7 @@ One privileged host contract, `nativeChannelStats`. Security shape:
   | `statistics_detail` | POST `/api/channel-statistics/detail` | One channel report (insights contract). |
   | `statistics_content` | POST `/api/channel-statistics/content` | One Content page/group operation. |
   | `statistics_activity` | POST `/api/channel-statistics/activity` | Saved publication activity projection; local stores only. |
-  | `publishing_get` | GET `/api/channel-publishing` | Cached publishing snapshot read. |
+  | `publishing_get` | GET `/api/channel-publishing` | Cached YouTube data and the signed-in owner's local queue projection. |
   | `publishing_refresh` | POST `/api/channel-publishing/refresh` | Explicit per-channel publishing refresh. |
   | `status_get` | GET `/api/status` | Worker status the page polls. |
   | `categories_get` | GET `/api/categories` | Category list for the filter. |
@@ -270,10 +269,10 @@ frontend; it contains no native business logic.
   origin the real `localStorage` throws on access, so the mount
   installs a `Storage` shim before any native script runs: reads
   and writes hit an in-memory map hydrated from the Space's
-  durable store before boot, and the seven keys the bundled native
+  durable store before boot, and the eight keys the bundled native
   frontend persists — `theme`, `channelStatsMiniPeriod`,
   `channelStatsRpmBasis`, `channelStatsPrivacyMode`,
-  `channelStatsTab`, `channelActivityUpcoming`,
+  `channelStatsTab`, `channelPublishingView`, `channelActivityUpcoming`,
   `channelActivityHorizon` — are saved back (debounced) through
   `setNativeLocalStorage`. Every other key lives in memory for the
   session only. Defaults stay the native code's own when a key has
@@ -298,10 +297,21 @@ frontend; it contains no native business logic.
   `false`, prompt → `null`) — cancel fails closed, nothing
   auto-approves, and the confirm dialog focuses Cancel by default.
   These hooks do not replace `window.confirm/alert/prompt`.
+- **Publishing in the Space.** Set `window.__csReadOnlyPublishing = true`
+  before any native script runs. Both the base and cold-bootstrap mounts
+  do this. The existing `publishing_get` operation includes the signed-in
+  owner's `queued` entries on this VM and a separate `to_verify` list.
+  Publish shows upload start. Schedule shows the target publication time.
+  Neither a queued job nor an elapsed target proves a video is public.
+  Display times in WIB. Keep upload links, queue controls and schedule
+  editing out of the Space. Retain the existing connector allowlist and
+  the explicit per-channel refresh. The Simple and Advanced views reuse
+  one response and persist only the view choice in `channelPublishingView`.
+  Verify the choice survives reopening without starting a scan.
 - **Link guard.** Clicks on same-origin native page links the
   bundled code renders (`/re-authenticate/<channel>` "Enable
-  earnings" / "Reconnect Analytics" anchors, the Publishing
-  panel's `/fitur_tambahan/yt_upload` upload link) are intercepted:
+  earnings" / "Reconnect Analytics" anchors, legacy
+  `/fitur_tambahan/yt_upload` links) are intercepted:
   those routes are never called and the click never navigates the
   viewer away; a concrete not-connected note is shown instead.
   External links (YouTube Studio, watch pages, Google Cloud

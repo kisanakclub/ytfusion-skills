@@ -207,6 +207,13 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   The native header groups the title, role and storage beside compact
   sync and other actions. Muse supplies its own shell. Keep the Private
   Telegram controls on the native dashboard only.
+- On the native dashboard, Publishing links with `channel` select the
+  channel for an explicitly opened **New queue** dialog. A server link
+  can also supply `queue_mode=public` or `queue_mode=scheduled` to reveal
+  matching queues after the first successful load. An optional `queue_id`
+  must match both fields. A missing queue never starts a replacement.
+  Opening a link leaves paused jobs paused. The Analytics Space displays
+  queue information without linking to the native workspace.
 - `src/static/js/yt_drive_inbox.js`, `yt_drive_jobs.js`, `hds_upload_sync.js`:
   source facets, package/status/selection rendering and refresh contract.
   The updated `yuDriveLibraryRow` checks `manifest.thumbnailFile` and

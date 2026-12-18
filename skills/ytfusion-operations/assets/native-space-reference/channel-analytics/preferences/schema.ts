@@ -12,7 +12,7 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 // Durable host-side backing for the native frontend's localStorage
 // selections: one row per allowlisted key the bundled native Channel
 // Statistics code persists (mini-chart period, RPM basis, privacy
-// mode, Statistics/Publishing tab, activity upcoming/horizon, base
+// mode, active tab, Publishing view, activity upcoming/horizon, base
 // theme). The sandboxed viewer has no usable localStorage (opaque
 // origin), so the mount bridges those keys to this table through
 // getNativeLocalStorage / setNativeLocalStorage; defaults stay the

@@ -2,7 +2,7 @@
 
 Read this for the Publishing tab or questions about actual publication patterns
 and scheduled YouTube videos. Follow the assigned source's
-docs/channel-publishing.md, src/channel_publishing.py, matching src/app.py routes,
+docs/channel-publishing.md, src/channel_publishing.py, src/channel_publishing_queue.py, matching src/app.py routes,
 and the page's Publishing partial/CSS/JS. View the bundled
 [UI references](ui-reference.md) for composition.
 
@@ -13,20 +13,41 @@ sharing category/search and Privacy while preserving their separate data,
 refresh state and last-successful check time. Opening a tab, expanding cached
 details, filtering or inspecting a chart must not trigger a Google refresh.
 
-The Publishing summary follows native column order:
+**Simple** is the default. Its columns are Channel, Last published, Posting
+pattern, YT Upload · This device, YouTube scheduled and Action. Keep typical
+interval and typical WIB time together. Include the next start or target by
+mode, and next/latest dates for confirmed YouTube schedules.
 
-Channel | Last published | Typical interval | Typical time · WIB |
-Next publish | Scheduled | Last scheduled | supported Action.
+**Advanced** separates Typical interval from Typical time. Group Queue mode,
+Queued, Next and Last planned under YT Upload. Keep Next publish, Scheduled
+and Last scheduled under YouTube. Show Last checked per channel. Preserve
+`channelPublishingView` (simple/advanced) separately from the active tab.
+Both views use the same data. On narrow screens keep counts with their mode.
+Space mounts set `window.__csReadOnlyPublishing` before boot and show Details
+instead of native queue navigation or schedule editing.
 
 Use channel avatars/name/internal name, with privacy masking. Zero scheduled
 videos is a real zero and can still expand private/unlisted details; missing
-data is unavailable. Expand to Scheduled and Private / unlisted lists, with
+data is unavailable. Click a channel for All plans. Expand the Scheduled,
+To verify and Private / unlisted lists, with
 titles, dates, Studio links, reviewed-upload coverage and an explicit Older
 uploads action. Failed refreshes retain the previous result and its check time.
 Do not present counts as the whole channel when only some pages were reviewed.
 
-- Last published is the latest publication timestamp among reviewed public
-  videos. Queued jobs not yet uploaded to YouTube do not appear here.
+- Last published is the latest publication time among reviewed public videos.
+  Exclude future, failed, deleted and rejected videos from posting history.
+- YT Upload scope is the signed-in user's active collection on this installation.
+  **Publish** shows the earliest upload start. **Schedule** shows the target
+  YouTube release while the job still awaits upload. Keep paused and interrupted
+  or failed work outside active counts and next/last times. Running jobs count
+  as active, but a Publish upload in progress already started. Distinguish empty,
+  partial and unavailable data. Do not infer the state of other devices.
+- Once a video ID is known, remove it from the upload count. Accept a receipt
+  as a YouTube schedule only when the native projection confirms channel,
+  private status, timestamp and future target. Follow per-video freshness.
+  **To verify** covers incomplete evidence and elapsed targets. Move elapsed
+  entries locally while the page is open. Only a public observation proves
+  publication. Keep completed uploads separate from private drafts.
 - Scheduled means a private video with a future publishAt. Next/last schedule
   are the earliest/latest such timestamps. A passed schedule is not proof of
   successful publication; a fresh status read establishes that.
@@ -46,6 +67,12 @@ Do not present counts as the whole channel when only some pages were reviewed.
 Native endpoints are GET /api/channel-publishing and
 POST /api/channel-publishing/refresh with a channel and optional more flag.
 Use an existing authenticated native session when assigned native operation.
+The tab reopens from local data. Refresh publishing checks the currently
+filtered channels. Older uploads preserves the latest-page check time.
+Refreshing schedules in Overview checks only that channel. Invalidate its
+saved view after a successful edit or refresh in Publishing. Keep the original
+check time and indicate failed refreshes. A YouTube edit with a cache warning
+needs another successful check before relying on local data.
 In agent_executor mode, use existing assigned credentials through the trusted
 backend and the native algorithm as a reference; do not start YtFusion or
 forward native relative URLs into the artifact.

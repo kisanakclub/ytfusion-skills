@@ -155,7 +155,7 @@ export const NativeChannelStatsActions = {
 
   getNativeLocalStorage: defineAction({
     description:
-      "Returns the durable host-side values for the allowlisted localStorage keys the bundled native Channel Statistics frontend persists (mini-chart period, RPM basis, privacy mode, active tab, activity upcoming/horizon, base theme), so the mount's localStorage bridge can hydrate before the native scripts boot. Keys with no stored row are absent from the result — the native code's own defaults apply. UI selections only; never analytics data.",
+      "Returns the saved native Channel Statistics preferences for theme, mini-chart period, RPM basis, privacy mode, active tab, Publishing view and activity filters. Missing selections use the native defaults.",
     request: z.object({}),
     response: z.object({
       entries: z.record(z.string(), z.string()),
@@ -165,7 +165,7 @@ export const NativeChannelStatsActions = {
       const rows = await db.select().from(schema.nativeLocalStorage);
       const entries: Record<string, string> = {};
       for (const row of rows) {
-        if (NATIVE_LOCAL_STORAGE_KEYS.includes(row.key)) {
+        if (isNativeSelection(row.key, row.value)) {
           entries[row.key] = row.value;
         }
       }
@@ -188,10 +188,10 @@ export const NativeChannelStatsActions = {
       ctx,
       args,
     ): Promise<{ saved: number }> {
-      for (const key of Object.keys(args.entries)) {
-        if (!NATIVE_LOCAL_STORAGE_KEYS.includes(key)) {
+      for (const [key, value] of Object.entries(args.entries)) {
+        if (!isNativeSelection(key, value)) {
           throw new Error(
-            `setNativeLocalStorage: "${key}" is not an allowlisted native localStorage key.`,
+            `setNativeLocalStorage: Invalid preference for "${key}".`,
           );
         }
       }
@@ -224,6 +224,12 @@ const NATIVE_LOCAL_STORAGE_KEYS: string[] = [
   "channelStatsRpmBasis",
   "channelStatsPrivacyMode",
   "channelStatsTab",
+  "channelPublishingView",
   "channelActivityUpcoming",
   "channelActivityHorizon",
 ];
+
+function isNativeSelection(key: string, value: string): boolean {
+  return NATIVE_LOCAL_STORAGE_KEYS.includes(key) &&
+    (key !== "channelPublishingView" || value === "simple" || value === "advanced");
+}
