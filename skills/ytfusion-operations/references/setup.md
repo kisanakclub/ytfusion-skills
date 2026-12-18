@@ -173,7 +173,8 @@ or silently substitute a different hosting scheme.
    authenticated status 200, and an authenticated read through the Space bridge.
    After saving the native device name, follow
    [Private Telegram](muse-telegram.md) when assigned. Check the saved
-   destination first. New enrollment enables compact Startup only.
+   destination first. New enrollment enables Startup only. Confirm sharing the
+   device, OS and available public IP before pairing.
    For assigned Upload alerts, verify the saved scope after channel setup
    and [preview the switches](muse-telegram.md#enable-assigned-alerts)
    before applying them. Keep these controls on the VM. Skip unassigned

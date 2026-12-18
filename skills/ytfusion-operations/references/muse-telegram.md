@@ -37,9 +37,10 @@ a test message.
      in this process. A credential mounted only in the supervisor may be
      unavailable in a separate shell. Check the deployment before pairing.
 3. A dedicated credential provisioned by the owner for this VM or an approved
-   VM-specific sealed response authorizes **Device only** Startup in the owner's
-   private chat. It shares the saved device name, Private edition and actual
-   launch time in WIB. The VM obtains full bot
+   VM-specific sealed response enables Startup in the owner's private chat.
+   Confirm the owner approves the saved device name, OS, public IP when
+   available from `api.ipify.org`, Private edition and launch time in WIB
+   before enrollment. The VM obtains full bot
    access. Never infer permission from repository access, a label or the topic
    map. If pairing was assigned but this VM lacks approval, include this one
    choice with the existing onboarding questions. Never ask for a token in chat.
@@ -115,8 +116,8 @@ map. On a mismatch or network failure, check the label, identity, permissions,
 proxy and topic map. Never force a write or create topics.
 
 Run `venv/bin/python -m private_features.yt_muse status` again. Immediately
-after new enrollment expect `configured`, `startup` and `device` true,
-`routes` 6, and `details`, `confirm_ads` and `upload` false. Confirm the
+after new enrollment expect `configured`, `startup`, `details` and `device`
+true, `routes` 6 and both `confirm_ads` and `upload` false. Confirm the
 assigned device label and mode 0600 on the saved connection. Stop here for
 Startup-only enrollment. Preserve existing settings on ordinary updates.
 
@@ -139,8 +140,11 @@ forge a local request or edit the connection or outbox directly.
    Read `events`, `lead_minutes` and `fields` for saved preferences. A saved
    event still requires `upload=true`. Older runtimes can lack separate
    switches or reminder intervals.
-   Use the existing authenticated host session to inspect the full panel
-   settings if needed. Send `POST /api/hds/yt_upload/telegram` with JSON
+   In the native Private sidebar open **Telegram → Overview** for device
+   settings. **Startup** controls launch notices. **YT Upload** contains
+   upload events, reminders and **Message details**. The YT Upload shortcut
+   opens `/telegram#yt-upload`. For an authenticated host read, use the
+   existing session. Send `POST /api/hds/yt_upload/telegram` with JSON
    `{"action":"get"}`, the matching `Origin` and `X-Requested-With: YtFusion`.
    Keep the session, response and channel list private. Inspect
    `settings.success` for **Uploaded** and `settings.scheduled` for **Scheduled**.
@@ -162,8 +166,9 @@ forge a local request or edit the connection or outbox directly.
    engine can restore future reminders from this installation's existing
    queue and receipts. Review the [alert routes](yt-upload.md#optional-private-yt-upload-alerts)
    before activation. Messages can include the manager email, title, channel,
-   device and time. Video links, public IP, thumbnails and ad confirmation
-   start off. Resolve any unwanted settings first.
+   device and time. New connections use the available public IP for all
+   five upload-related topics without OS. Video links, thumbnails and ad
+   confirmation start off. Resolve any unwanted settings first.
 3. For approved Upload alerts, preview changes before the first authorized
    upload. The helper sets `enabled=true` and `success=true`. It preserves the
    separate **Scheduled** switch, reminder settings and Startup. If the
@@ -171,14 +176,18 @@ forge a local request or edit the connection or outbox directly.
    ```sh
    venv/bin/python -I "$ops/scripts/muse_telegram.py" --enable-upload
    ```
+   If sharing the stored public IP is approved, include `--approve-upload-ip`
+   in both preview and apply commands. For Startup with OS and IP, use
+   `--approve-startup-details` only with that separate approval. These flags
+   preserve saved formats. Neither enables a field that was off.
    For Startup alone use `--enable-startup` instead. For both, include both
    flags. Preview reports the current switches and proposed `changes`.
    A blocked command exits with code 2. Resolve the reported condition
    before retrying. If already active, skip the
    write. Otherwise repeat the approved preview command with `--apply`.
-   For example, to apply Upload alone and read it back, run
+   For example, with approved upload IP sharing, run
    ```sh
-   venv/bin/python -I "$ops/scripts/muse_telegram.py" --enable-upload --apply
+   venv/bin/python -I "$ops/scripts/muse_telegram.py" --enable-upload --approve-upload-ip --apply
    venv/bin/python -I "$ops/scripts/muse_telegram.py"
    ```
    Expect `upload=true`, `success=true`, the assigned `startup` value and
@@ -187,10 +196,10 @@ forge a local request or edit the connection or outbox directly.
    The helper sends no message.
    Do not use an off/on cycle for verification. Disabling Upload cancels
    pending messages and reminders.
-4. The helper blocks new Upload or Uploaded activation with stored `show_ip`
+4. Without its approval flag, activating Upload or Uploaded with `show_ip` is blocked
    (`review_upload_public_ip`). It also blocks enabling the master Upload
    switch with stored `confirm_ads` (`review_callback_receiver`).
-   New Startup activation with `startup_details` is blocked separately
+   Activating Startup with `startup_details` without its approval flag returns
    (`review_device_details`). Preserve these choices and use native settings
    for an approved change. One installation per bot may receive callbacks.
    Full Startup shares the device label, OS and public IP when available.
@@ -216,7 +225,7 @@ forge a local request or edit the connection or outbox directly.
   **Scheduled**. Both reminder modes use **Reminders**. No second acceptance
   alert follows when a schedule passes. Check receipt and cleanup separately.
   For an authenticated read of this installation's saved reminders and
-  recent deliveries, use **Activity → Refresh** or send `{"action":"activity"}`
+  recent deliveries, use **Telegram → Activity → Refresh** or send `{"action":"activity"}`
   to the same panel endpoint with the existing session and headers.
   **Ready** indicates a pending reminder. **Sent** records Telegram acceptance.
   On the next authorized upload, verify the matching native outbox entry

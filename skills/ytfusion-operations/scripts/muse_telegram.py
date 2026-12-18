@@ -42,7 +42,8 @@ def inspect_connection(service, muse):
     return cfg
 
 
-def run(service, muse, *, upload=False, startup=False, apply=False):
+def run(service, muse, *, upload=False, startup=False, apply=False,
+        approve_upload_ip=False, approve_startup_details=False):
     previous = inspect_connection(service, muse)
     current = previous['settings']
     requested = {}
@@ -54,11 +55,11 @@ def run(service, muse, *, upload=False, startup=False, apply=False):
         raise Blocked('select_alerts_first')
     changes = [key for key in requested if not current[key]]
     activating_upload = 'enabled' in changes or 'success' in changes
-    if activating_upload and current.get('show_ip'):
+    if activating_upload and current.get('show_ip') and not approve_upload_ip:
         raise Blocked('review_upload_public_ip')
     if 'enabled' in changes and current['confirm_ads']:
         raise Blocked('review_callback_receiver')
-    if 'startup' in changes and current['startup_details']:
+    if 'startup' in changes and current['startup_details'] and not approve_startup_details:
         raise Blocked('review_device_details')
     if changes:
         wanted = {**current, **requested}
@@ -96,12 +97,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--enable-upload', action='store_true',
                         help='Enable Upload notifications and Uploaded for the saved scope. Preserve Scheduled.')
-    parser.add_argument('--enable-startup', action='store_true', help='Enable the saved compact Startup notice')
+    parser.add_argument('--enable-startup', action='store_true', help='Enable Startup with its saved format')
+    parser.add_argument('--approve-upload-ip', action='store_true',
+                        help='Confirm owner approval for the saved public IP option on upload alerts')
+    parser.add_argument('--approve-startup-details', action='store_true',
+                        help='Confirm owner approval for the saved OS and public IP option on Startup')
     parser.add_argument('--apply', action='store_true', help='Save the explicitly assigned switches')
     args = parser.parse_args()
     try:
         result = run(*native(Path.cwd().resolve()), upload=args.enable_upload,
-                     startup=args.enable_startup, apply=args.apply)
+                     startup=args.enable_startup, apply=args.apply,
+                     approve_upload_ip=args.approve_upload_ip, approve_startup_details=args.approve_startup_details)
     except Blocked as exc:
         result = dict(blocked=str(exc))
     except Exception:

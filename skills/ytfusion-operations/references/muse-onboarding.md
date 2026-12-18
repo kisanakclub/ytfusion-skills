@@ -70,7 +70,9 @@ upload events separately. Skip unassigned Telegram work and continue onboarding.
 
 After saving the device name, follow [Telegram for Private Muse](muse-telegram.md).
 Check existing settings first. New enrollment via the assigned host credential
-or encrypted pairing enables Startup only. For approved Upload alerts, check
+or encrypted pairing enables Startup only. New connections include OS and
+available public IP for Startup and public IP for upload-related alerts by
+default. Confirm disclosure before pairing. For approved Upload alerts, check
 the channel scope and [enable Upload](muse-telegram.md#enable-assigned-alerts)
 before the first authorized upload. Preserve prior choices and pending messages.
 Keep credentials and controls out of chat and Spaces. Report saved settings,

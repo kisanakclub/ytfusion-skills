@@ -68,7 +68,7 @@ existing guides; they do not authorize editing or publishing either repository.
    | Muse status, Renew on use, Trust this Muse or Daily check | [Session options](references/muse-onboarding.md#keep-the-same-session-across-spaces) and [host checks](assets/native-space-reference/health/README.md) | Existing Muse → Sign-in & session. Verify owner approval separately for each change. |
    | Muse native service, private bridge, Space controls and recovery | [Native behind Space](references/native-space.md) | Existing native engine and maintained host adapter |
    | Private Muse Telegram setup or owner-requested Startup and Upload alerts | [Telegram for Muse](references/muse-telegram.md) | Check the saved destination first, then preview assigned switches on the VM |
-   | Private Mac/VPS Telegram setup, transfer or alerts | [Private notifications](references/yt-upload.md#optional-private-yt-upload-alerts) | YT Upload → Telegram on direct localhost |
+   | Private Mac/VPS Telegram setup, transfer or alerts | [Private notifications](references/yt-upload.md#optional-private-yt-upload-alerts) | Telegram in the Private sidebar on direct localhost |
    | Muse Drive Inbox, persistent visual queue and upload History | [Upload Workspace](../ytfusion-upload-workspace/SKILL.md) | Private Space actions and the native engine |
    | Own GCP project, APIs, public branding pages, publishing, or clients | [Google project](references/google-project.md) | Google Cloud / site hosting / native client import |
    | Check a saved Google connection, download a client or move a grant | [Connections](references/connections.md) | `/connections` |

@@ -102,7 +102,8 @@ wake this path; it does not run while the VM sleeps or promise 24/7 uptime.
 After the native device name is saved, follow
 [Telegram for Private Muse](muse-telegram.md) if assigned. Check the same
 managed runtime and its proxy context. Preserve a previous disconnect, disabled
-settings and any outbox. First enrollment enables compact Startup only. For
+settings and any outbox. First enrollment enables Startup only. Confirm the owner
+approves sharing the device, OS and available public IP before pairing. For
 separately authorized YT Upload notifications, follow the host-side procedure
 in that guide and read back both switches. Leave unassigned choices intact.
 Keep the token, destination, pairing files and notification controls outside

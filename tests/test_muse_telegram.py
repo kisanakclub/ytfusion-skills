@@ -100,6 +100,29 @@ class TelegramSwitchTests(unittest.TestCase):
                 self.settings[key] = old
         self.service.configure.assert_not_called()
 
+    def test_separate_approvals_preserve_saved_formats_and_require_apply(self):
+        self.settings.update(show_ip=True, startup_details=True)
+        both = dict(upload=True, startup=True)
+        with self.assertRaisesRegex(helper.Blocked, 'review_device_details'):
+            self.run_helper(**both, approve_upload_ip=True, apply=True)
+        with self.assertRaisesRegex(helper.Blocked, 'review_upload_public_ip'):
+            self.run_helper(**both, approve_startup_details=True, apply=True)
+        approved = dict(both, approve_upload_ip=True, approve_startup_details=True)
+        self.assertEqual(self.run_helper(**approved)['changes'], ['enabled', 'success', 'startup'])
+        self.service.configure.assert_not_called()
+        self.assertTrue(self.run_helper(**approved, apply=True)['applied'])
+        self.assertEqual(self.cfg['settings'], dict(self.settings, enabled=True, success=True, startup=True))
+
+    def test_approval_never_turns_on_sharing_or_bypasses_callback_review(self):
+        self.settings.update(show_ip=False, startup_details=False, confirm_ads=True)
+        approved = dict(upload=True, startup=True, approve_upload_ip=True, approve_startup_details=True, apply=True)
+        with self.assertRaisesRegex(helper.Blocked, 'review_callback_receiver'):
+            self.run_helper(**approved)
+        self.service.configure.assert_not_called()
+        self.settings['confirm_ads'] = False
+        self.run_helper(**approved)
+        self.assertEqual(self.cfg['settings'], dict(self.settings, enabled=True, success=True, startup=True))
+
     def test_refuses_missing_owner_wrong_routes_changed_config_and_readable_secret(self):
         with self.assertRaises(helper.Blocked):
             self.run_helper(apply=True)

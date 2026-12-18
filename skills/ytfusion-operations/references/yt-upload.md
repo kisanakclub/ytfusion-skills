@@ -37,7 +37,8 @@ schedule**. Newer matching observations can move or remove those entries.
 ## Optional Private YT Upload alerts
 
 On a managed Private Muse, follow [Telegram for Muse](muse-telegram.md).
-New pairing enables compact Startup. For assigned Upload notifications,
+New pairing enables Startup with device, OS and available public IP.
+For assigned Upload notifications,
 [preview the saved switches on that VM](muse-telegram.md#enable-assigned-alerts)
 and verify the result. Use the local browser procedure below on Mac and VPS.
 
@@ -46,9 +47,19 @@ and notification choices. Skip enrollment during updates. If the owner also
 asks for activation, reuse the saved connection and change only the requested
 switches. Never derive a token from repository history.
 
+**Open Telegram** in the Private sidebar. The page at `/telegram` opens
+**Overview**, with the connection and device name for this installation.
+Open **Startup** (`#startup`) for launch notifications and **YT Upload**
+(`#yt-upload`) for channel scope, upload events, reminders and message details.
+Use **Activity** (`#activity`) to check upload deliveries.
+The YT Upload header links to `/telegram#yt-upload`. Its **Telegram · Upload on**
+or **Telegram · Upload off** label reflects only the upload switch.
+Remote sessions can view settings and Activity. Changes, previews and tests
+require local access. Keep notification settings outside all Spaces.
+
 **Check a saved connection.** On localhost or through an SSH tunnel,
-**YT Upload → Telegram → Connection settings** opens a dialog. **Back** returns
-to the notification panel on the same page. Direct access through
+**Telegram → Overview → Connection settings** opens a dialog. **Back** returns
+to the current Telegram tab. Direct access through
 `/yt-upload/telegram/setup` remains available. **Koneksi tersimpan** shows
 the topic IDs, a masked chat ID and only the token suffix. **Lihat ID**
 reveals only the chat ID after password confirmation. Use **Ganti** only
@@ -98,14 +109,12 @@ begins on the next launch and upload alerts stay off. No connection is
 installed by a pull alone. Existing settings, even after disconnection, and
 existing notification queues are left alone.
 
-The Private dashboard header reads **Telegram · Upload off** or
-**Telegram · Upload on** for the upload switch alone. Open the panel to
-check the connection and **Startup** separately. Both switches default to
-off. Discuss the recipient and shared fields before enabling either. Remote
-sessions can view settings and Activity. Changes, previews and tests require local access.
-Clients and Spaces sharing the backend use its existing connection.
+For manual setup, both master switches start off. Check the recipient
+and shared fields before enabling either. The optional login offer enables
+Startup with the device, OS and available public IP. Existing devices retain
+their settings. Clients and Spaces use the same backend connection.
 
-For an assigned new connection, the owner opens **YT Upload → Telegram → Connection settings**
+For an assigned new connection, the owner opens **Telegram → Overview → Connection settings**
 through direct localhost or an SSH tunnel. Use **How it works** for guidance.
 Enter the token from **@BotFather** only in the local
 form. Open the bot and press **Start**, or add it to the intended group.
@@ -138,7 +147,7 @@ or rename in Telegram before retrying. Ordinary updates leave topics alone.
 
 ### Configure alerts on the uploading installation
 
-Use **Notifications → Upload notifications** to choose the channel scope
+Use **Telegram → YT Upload → Upload notifications** to choose the channel scope
 and events. Both reminder modes default to 60 minutes for monetized channels.
 Each mode has its own switch and lead time. **Monetized channels only** under
 **Reminders** filters both modes within the wider **Channel scope**.
@@ -163,7 +172,7 @@ publication and sends no follow-up when the schedule passes.
 Saving **Upload notifications** off cancels pending
 messages and reminders. Do not cycle it to test delivery.
 
-- **Messages** controls the fields shared with recipients. **Copy Gmail**
+- **YT Upload → Message details** controls the fields shared with recipients. **Copy Gmail**
   copies the manager or connected Gmail. **Upload duration** measures
   transfer time until acceptance when known. **Direct** or **via Drive**
   identifies the route on the uploading device. **YouTube & Studio links**
@@ -173,13 +182,14 @@ messages and reminders. Do not cycle it to test delivery.
   dicek**. This never changes ads. Use one receiver per bot with no webhook
   or other update consumer.
 - **Startup → Startup notification** applies from the next backend launch.
-  **Startup → Device name** sets an optional label for both types of notice.
+  **Overview → Device name** sets an optional label for both types of notice.
   With no override the backend uses the device profile when available.
   Startup may fall back to the hostname. Check this before enabling it.
-  **Device only** is the default. The two lines show the device and the
-  Private edition with the actual launch time in WIB. **Device, OS & public IP**
-  adds OS and available public IP on the first line.
-- **Messages → Public IP** controls upload-related notices independently.
+  New connections default to **Device, OS & public IP** in **Startup details**.
+  The second line shows the Private edition and the actual launch time in WIB.
+  Choose **Device only** to omit OS and IP.
+- **YT Upload → Message details → Public IP** defaults to on independently
+  for new connections. Upload notices omit the OS.
   It covers accepted uploads, scheduled videos, both reminder modes, upload
   failures and system alerts. The address comes from the sending device at
   delivery time. For older receipts without a device label, a successful lookup
@@ -187,15 +197,16 @@ messages and reminders. Do not cycle it to test delivery.
   Review the recipient and HTTPS request to `api.ipify.org` before either
   IP option. This address can be shared by several machines. A successful
   lookup is cached in memory for five minutes. A failed lookup omits the
-  address and may be retried after 30 seconds. Disabling **Messages → Device
-  name** clears both IP options.
+  address and may be retried after 30 seconds. Disabling **Overview → Show device name** clears both IP options.
 - **Live preview** shows fictional examples using unsaved choices, even
   without a bot. **Send example** needs separate authorization. It sends a
   fictional message to the saved route even with alerts off. It does not
   save changes, acknowledge ad review or schedule a reminder. Use **Save
-  changes** for agreed preferences.
+  changes** for agreed preferences across tabs. If another tab changed
+  the settings or the engine restarted, reload and review the destination
+  before saving or sending.
 - **Activity → Refresh** reads this installation's saved **Upcoming reminders**
-  and **Recent deliveries** in WIB. **Ready** means a reminder is pending.
+  and **Recent deliveries** for upload alerts in WIB. **Ready** means a reminder is pending.
   **Sent** confirms Telegram accepted a message. Both lists keep the recorded
   delivery time after a lead time change. For **Unconfirmed**, check
   the destination before any further action. Check actual publication only
