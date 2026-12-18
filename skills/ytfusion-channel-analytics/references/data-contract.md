@@ -18,6 +18,12 @@ implementation has these entry points:
 | `GET /api/channel-publishing`; `POST /api/channel-publishing/refresh` | Separate cached publication/schedule overview and explicit per-channel refresh; see [Publishing](publishing.md) |
 | `src/channel_publishing.py`, `src/channel_publishing_queue.py`, `docs/channel-publishing.md` | Reviewed-upload coverage, current installation's queue, observed cadence, WIB clocks and guarded schedule actions |
 
+**Retry** after a failed snapshot read repeats the affected Statistics or
+Publishing GET only. Keep a pending read, an error and a successful empty
+list distinct. Prevent overlapping reads and refreshes for the same table.
+Reuse the same initial `/api/status` response for worker status and channel
+categories. Sorting uses the current rows without a connector call.
+
 Use an existing authenticated session, preserve origin/CSRF checks and never import
 `src/app.py` into a helper just to call it. Inspect responses for per-channel
 and per-metric errors. The overview cache preserves successful values after a

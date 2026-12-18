@@ -132,6 +132,14 @@ to remove filtering/chart architecture from a reusable multi-channel UI.
 
 ### Filtering and chart interactions
 
+Show a compact spinner and **Loading statistics…** while reading saved
+rows. Wait for a successful empty result before showing the empty state.
+Offer **Retry** on a failed read and keep **Refresh overview** disabled
+during that read. Reapply any search, category and sort choices when the
+rows arrive. Keep existing rows visible during a manual refresh and show
+progress on the active control. Give report dialogs their own busy indicator
+and respect reduced motion. A slow chart library must not block the table.
+
 Native category metadata comes from `/api/categories` and the channel mapping in
 `/api/status`. In executor mode, use assigned/native metadata available to that
 instance; missing category is **Uncategorized**. Populate **All Categories** and

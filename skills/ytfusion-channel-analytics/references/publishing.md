@@ -26,6 +26,27 @@ Both views use the same data. On narrow screens keep counts with their mode.
 Space mounts set `window.__csReadOnlyPublishing` before boot and show Details
 instead of native queue navigation or schedule editing.
 
+Start with **Last published** ascending. Click a sortable header to sort
+ascending, then click it again to reverse the order. Show the active arrow
+and `aria-sort`. On stacked cards use **Sort by** and the direction button.
+Keep filters and expanded details attached to the same channel. Sort saved
+rows locally, keeping missing values last in both directions and counting
+a known zero as a number.
+
+| Header | Sort by |
+| --- | --- |
+| Channel | Display name in natural order, then internal name |
+| Last published, Last checked | Actual publication or check timestamp |
+| Posting pattern, Typical interval | Median gap between public videos |
+| Typical time | Median WIB clock time |
+| YT Upload · This device, Queued | Total active jobs across Publish and Schedule |
+| Next, Last planned | Earliest or latest active queue time across both modes |
+| YouTube scheduled, Scheduled | Known future YouTube schedule count |
+| Next publish, Last scheduled | Earliest or latest known YouTube schedule |
+
+When switching views, keep a shared sort key and direction. If the chosen
+column is absent, return to **Last published** ascending.
+
 Use channel avatars/name/internal name, with privacy masking. Zero scheduled
 videos is a real zero and can still expand private/unlisted details; missing
 data is unavailable. Click a channel for All plans. Expand the Scheduled,
@@ -67,8 +88,12 @@ Do not present counts as the whole channel when only some pages were reviewed.
 Native endpoints are GET /api/channel-publishing and
 POST /api/channel-publishing/refresh with a channel and optional more flag.
 Use an existing authenticated native session when assigned native operation.
-The tab reopens from local data. Refresh publishing checks the currently
-filtered channels. Older uploads preserves the latest-page check time.
+The tab reopens from local data. Show **Loading publishing data…** during
+the first read. Hide the channel count until it resolves. On return, keep
+saved rows visible while reading the snapshot again. **Retry** repeats the
+saved read. **Refresh publishing** checks the channels visible when clicked
+and reports the number checked against that total. Older uploads preserves
+the latest-page check time.
 Refreshing schedules in Overview checks only that channel. Invalidate its
 saved view after a successful edit or refresh in Publishing. Keep the original
 check time and indicate failed refreshes. A YouTube edit with a cache warning

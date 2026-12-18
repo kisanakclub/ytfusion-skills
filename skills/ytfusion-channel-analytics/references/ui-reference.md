@@ -240,6 +240,11 @@ indicator. A successful check can retain the same reporting end date.
 
 ## Publishing
 
+Use the clickable headers and active direction arrow in both views. On a
+narrow viewport, use **Sort by** and the arrow above the cards. Keep the
+existing rows visible during refresh. Show the loading indicator until
+the first saved read finishes, before showing an empty result or **Retry**.
+
 ![Simple groups typical interval and time alongside local plans and YouTube schedules](ui/publishing-simple.png)
 
 ![Advanced separates upload start, target publish, scheduled range and check times](ui/publishing-advanced.png)
