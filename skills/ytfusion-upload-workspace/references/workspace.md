@@ -85,7 +85,9 @@ Use the native distinctions, with one projection for Inbox, queue and History:
 
 | Evidence | Operator-facing state |
 | --- | --- |
-| Source exists in the saved inventory; no assigned work | Ready in Drive, with the inventory's actual check time |
+| Peer coverage missing or expired | Checking… until a successful device check verifies availability |
+| Executor reports acceptance while its matching receipt is missing | History pending, held until reconciled |
+| Source exists in the saved inventory with verified coverage and no assigned work | Ready in Drive, with the inventory's actual check time |
 | Saved draft or held plan; executor has not accepted it | Prepared / Draft · Not started |
 | Executor accepted the exact revision; no active claim | Queued, Paused or Waiting for schedule, according to its actual control/timing state |
 | Current executor report/claim | Processing and the measured stage/progress; show last report time |
@@ -188,6 +190,13 @@ Already prepared or accepted non-cancelled work is not eligible for selection
 again. Keep its Prepared/Queued row visible in the facet. At the action boundary,
 a repeated request returns the same unchanged job; a conflicting queue/target
 requires an explicit supported move, never an implicit reassignment.
+Show **Loading Drive Inbox…** during the first read. On later reads keep the
+last list, search, page and filters usable with **Updating…**. Keep the
+selection tied to package identity. Revoke upload eligibility if the evidence
+changes, even when a package remains selected for an explicit deletion.
+Use the [native cached Inbox contract](native-drive-state.md#cached-inbox-on-the-native-dashboard-and-in-a-space)
+for queue evidence, refresh times and full metadata before Add.
+
 Open the Inbox on **Newest in Drive**. Sort by the creation time of the
 metadata file when the index has it, with the manifest's recorded creation time
 as fallback. Show the same date in the **Drive added** column (native

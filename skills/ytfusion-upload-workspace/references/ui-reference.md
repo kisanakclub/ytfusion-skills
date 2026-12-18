@@ -216,6 +216,11 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   queue information without linking to the native workspace.
 - `src/static/js/yt_drive_inbox.js`, `yt_drive_jobs.js`, `hds_upload_sync.js`:
   source facets, package/status/selection rendering and refresh contract.
+  Keep the small progress indicator beside the result count. A background
+  read preserves the current page. Show the count of waiting or unavailable
+  items when present. Keep **Checking…** and **History pending** out of Ready.
+  Use the full manifests from the native Space bridge as described in the
+  [cached Inbox contract](native-drive-state.md#cached-inbox-on-the-native-dashboard-and-in-a-space).
   The updated `yuDriveLibraryRow` checks `manifest.thumbnailFile` and
   `manifestPath`, excluding `identityConflict` and `reviewOnly` rows.
   `yuPreviewInboxThumbnail` requests the image with `uploadMetadataRevision`.

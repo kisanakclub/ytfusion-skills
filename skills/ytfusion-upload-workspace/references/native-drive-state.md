@@ -12,6 +12,7 @@ the deployed native behavior below.
 | --- | --- |
 | Workspace/system folder | `src/hds_drive_system.py`: `select_parent`, `logical`, `path`; registered marker/binding |
 | Device schema/freshness | `src/hds_shared_activity.py`: `validate`, `ActivityCache.accept`, `observations`, `DriveTransport.read` |
+| Native cached Inbox | `src/hds_inbox_status.py` joins verified activity and history to packages. `src/hds_inbox_dashboard.py` builds the compact index and validates the selected detail pages. |
 | Package-scoped pending work | `src/static/js/yt_project_activity.js`: `find`, `pendingYouTube`, `packageQueueRows`, `yuInboxQueueActivity` |
 | Facets/selection/destinations | `src/static/js/yt_drive_inbox.js`: `yuFilterDriveRows`; `yt_drive_jobs.js`: `yuDriveRowPresentation`, `yuInboxQueueDestinations` |
 | Manifest inventory/receipts | `src/hds_drive_index.py`, `hds_drive_upload_bridge.py`: normalization, `inbox_snapshot`, `package_history`, receipt validation |
@@ -105,6 +106,33 @@ to release an attempt. Before real insertion/cleanup, implement the applicable
 registered native coordination with supported transport. A local SQL/log claim
 only coordinates that executor. If this leg is unavailable, hold execution and
 report the specific gap; do not claim native coordination.
+
+## Cached Inbox on the native dashboard and in a Space
+
+The native dashboard requests `X-YT-View: inbox-v1` on cached reads. It keeps
+a small index for instant filters, sorting and cross-page selection. Before Add
+it requests full metadata from `POST /api/hds/yt_upload/drive_inbox/details`
+in pages of up to 50 selected `detailVersion` values. These are opaque keys
+bound to the account, root, package and video. Preserve the selection across
+pages, reject a changed version or assignment, and prepare drafts only after
+every page has passed. Reading details never starts a transfer.
+
+The existing Space bridge requests the regular full-manifest response from
+`/drive_inbox?cached_only=true`. It includes the native queue projection and
+requires no new action or header. Keep this contract together. A bridge that
+requests compact rows must also implement the validated details operation.
+Do not treat a title-only manifest as complete metadata or invent missing
+descriptions, thumbnail settings or tags.
+
+Use `queueCheckedAt` for the device check, `checkedAt` for the inventory and
+`snapshotReadAt` for the server read. A local page reload or HTTP 304 never
+advances the device check. A failed or incomplete check, a missing verified
+peer report or more than 20 minutes since the last successful device check
+holds unconfirmed candidates in **Checking…**. Keep matching pending reports
+visible even when old. **History pending** holds a reported upload until its
+receipt or an explicit reopening of that same upload is verified. An older
+completed job cannot reverse the reopening. If the source file is gone, show
+the missing source. Never infer an active upload from a historical entry alone.
 
 ## Efficient refresh and acceptance
 

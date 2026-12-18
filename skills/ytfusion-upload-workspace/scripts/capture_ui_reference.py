@@ -99,6 +99,17 @@ def fixtures():
                          manifestPath=f'Studio/Metadata/{index}.json',
                          driveCreatedAt=(NOW - timedelta(hours=index)).isoformat(),
                          video=dict(id=f'synthetic-file-{index}', name=f'{title}.mp4', size=320000000)))
+    # Native Space bridges can return complete manifests. Device coverage is
+    # separate from the time that Drive metadata was last checked.
+    for index, row in enumerate(rows):
+        row.update(queueKnown=True, queueCheckedAt=NOW.timestamp() - 60, queueActivity=[])
+        if row['video']:
+            row['video']['path'] = f'Studio/Videos/{index}.mp4'
+    rows[5].update(queueKnown=False, historyPending=True)
+    rows[6]['queueActivity'] = [dict(kind='youtube', state='queued', local=False,
+                                    packageId=rows[6]['manifest']['jobId'], draft='Final',
+                                    device='synthetic-peer', deviceLabel='Studio VPS',
+                                    channel='Quiet Atlas', runAt=NOW.timestamp() + 86400)]
     return rows, dict(jobs=jobs, queues=queues, paused=[], reservations=[])
 
 
@@ -177,7 +188,8 @@ async def capture(args):
                     if parse_qs(parsed.query).get('stream') == ['true']:
                         await request.fulfill(content_type='application/x-ndjson', body=body)
                     else:
-                        await request.fulfill(json=dict(success=True, rows=rows, available=True, checkedAt=NOW.timestamp()))
+                        await request.fulfill(json=dict(success=True, rows=rows, available=True,
+                                                       checkedAt=NOW.timestamp(), snapshotReadAt=NOW.timestamp()))
                     return
                 elif path.endswith('/channel_queue'):
                     data.update(snapshot, server_now=NOW.timestamp())
@@ -197,9 +209,13 @@ async def capture(args):
                     data.update(state='done', lastSuccess=NOW.timestamp(), revision=1,
                                 refresh=dict(state='done', finishedAt=NOW.timestamp(),
                                              parts={key: dict(state='done', checkedAt=NOW.timestamp())
-                                                    for key in ('drive', 'history', 'device')}))
+                                                    for key in ('drive', 'history', 'devices')}))
                 elif path.endswith('/project_activity'):
-                    data.update(projects=[], version=1)
+                    data.update(projects=[dict(projectId=rows[6]['manifest']['projectId'],
+                                               title=rows[6]['manifest']['youtube']['title'],
+                                               observations=rows[6]['queueActivity'])],
+                                version=1, connected=True, queueError=False,
+                                health=dict(lastSuccess=NOW.timestamp() - 60))
                 elif path.endswith('/collection-location'):
                     data.update(activePath='/synthetic/Studio Collection',
                                 available=True, status='ready')
@@ -228,6 +244,11 @@ async def capture(args):
         assert 'Mulai upload' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
         assert await page.locator('#yuInboxPagination').is_visible()
         assert await page.locator('#yuDriveRows .yu-library-row').count() == 50
+        assert await page.locator('#yuDriveRows [data-index="4"] .yu-drive-select').get_attribute('data-selectable') == 'true'
+        assert await page.locator('#yuDriveRows [data-index="5"] .yu-inbox-badge').inner_text() == 'History pending'
+        assert 'Studio VPS' in await page.locator('#yuDriveRows [data-index="6"] .yu-inbox-queue-destination').inner_text()
+        for index in (5, 6):
+            assert await page.locator(f'#yuDriveRows [data-index="{index}"] .yu-drive-select').get_attribute('data-selectable') == 'false'
         assert not await page.locator('#yuDriveMsg').inner_text()
         area = page.locator('.yu-page')
         await area.screenshot(path=str(output / 'drive-inbox-desktop.png'))
@@ -366,6 +387,7 @@ async def capture(args):
                     scenarios=dict(
                         completed='Two completed upload jobs, one future schedule and one elapsed schedule with its saved time.',
                         accepted='Two accepted private queued jobs with recorded upload starts.',
+                        inbox='Verified device reports, a queued package on a second server, and a completed upload awaiting history.',
                         thumbnail_preview='Inbox and server queue with and without a declared thumbnail. The read-only viewer opens a synthetic revisioned image.',
                         prepared='One scheduled draft with source Extended settings; Prepared badge, no worker destination.',
                         package_deletion='Fictional confirmation and simulated progress lifecycle; all requests intercepted, no real deletion.',
