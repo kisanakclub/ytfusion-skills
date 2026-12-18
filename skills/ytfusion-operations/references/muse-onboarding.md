@@ -62,11 +62,11 @@ to execute them. Prepare any required approval with its actual scope at the poin
 of action. Setup cannot remove the user's login/2FA or grant responsibilities.
 
 For assigned Private Telegram setup, record the owner's choices for this VM
-separately. **Startup** reports a backend launch. **Upload selesai** alerts
-the owner as soon as YouTube accepts a video uploaded by this installation.
-Confirm the intended channels, other enabled events and shared fields with
-the other outstanding setup choices. Skip unassigned Telegram work and
-continue onboarding.
+separately. **Startup** reports a backend launch. **Uploaded** and **Scheduled**
+report acceptance on this installation, with separate switches. Confirm the
+intended channels, reminders, other enabled events and shared fields with the
+other outstanding setup choices. Review public IP disclosure for Startup and
+upload events separately. Skip unassigned Telegram work and continue onboarding.
 
 After saving the device name, follow [Telegram for Private Muse](muse-telegram.md).
 Check existing settings first. New enrollment via the assigned host credential

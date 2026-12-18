@@ -1,9 +1,9 @@
 # Telegram on a Private Muse installation
 
 The native engine owns the connection, alerts and delivery. Keep credentials
-and controls outside every Space. A launch can send **YtFusion Startup**.
-**Upload selesai** reports a new upload accepted by YouTube on this installation.
-Neither alert needs an agent task or timer. A sleeping VM may still need
+and controls outside every Space. A launch can send **Startup**.
+**Uploaded** and **Scheduled** report accepted videos on this installation.
+The engine handles both reminder modes without an agent timer. A sleeping VM may still need
 [cold recovery](native-space.md) to start the engine.
 
 ## Decide once during native setup
@@ -37,9 +37,9 @@ a test message.
      in this process. A credential mounted only in the supervisor may be
      unavailable in a separate shell. Check the deployment before pairing.
 3. A dedicated credential provisioned by the owner for this VM or an approved
-   VM-specific sealed response authorizes Startup Ringkas in the owner's
-   private chat. It shares the saved device name, Private status and WIB launch
-   time, plus the last confirmed time when available. The VM obtains full bot
+   VM-specific sealed response authorizes **Device only** Startup in the owner's
+   private chat. It shares the saved device name, Private edition and actual
+   launch time in WIB. The VM obtains full bot
    access. Never infer permission from repository access, a label or the topic
    map. If pairing was assigned but this VM lacks approval, include this one
    choice with the existing onboarding questions. Never ask for a token in chat.
@@ -136,14 +136,16 @@ forge a local request or edit the connection or outbox directly.
    venv/bin/python -I "$ops/scripts/muse_telegram.py"
    ```
    Check the active owner and expected private destination with six routes.
-   Read `events` and `fields` for enabled event and visibility preferences.
+   Read `events`, `lead_minutes` and `fields` for saved preferences. A saved
+   event still requires `upload=true`. Older runtimes can lack separate
+   switches or reminder intervals.
    Use the existing authenticated host session to inspect the full panel
    settings if needed. Send `POST /api/hds/yt_upload/telegram` with JSON
    `{"action":"get"}`, the matching `Origin` and `X-Requested-With: YtFusion`.
    Keep the session, response and channel list private. Inspect
-   `settings.success` for **Upload selesai**. Top-level `success` on the
-   panel only confirms the request.
-2. Review scope and content before turning on **Notifikasi YT Upload**.
+   `settings.success` for **Uploaded** and `settings.scheduled` for **Scheduled**.
+   Top-level `success` on the panel only confirms the request.
+2. Review scope and content before turning on **Upload notifications**.
    A new connection defaults to `scope=all`. For `selected`, verify the saved
    IDs against the current native channel list after connecting those channels.
    For `monetized`, unknown or unmonetized channels are excluded at delivery.
@@ -153,15 +155,19 @@ forge a local request or edit the connection or outbox directly.
    enabling alerts. Never widen a failed selection.
 
    The master switch also activates other saved choices. New defaults include
-   failures, post-upload issues, 30-minute reminders and monetization guidance.
-   Messages can include the manager email, title, channel, device and time.
-   Video links, thumbnails and ad confirmation start off. Review existing
-   choices, especially links to private or unlisted videos. If the request
-   covers only acceptance and other events would be unwanted, resolve the
-   settings first.
+   both acceptance events, failures, system issues and ad guidance. Both
+   reminders default to 60 minutes for monetized channels. **Publish Mode**
+   uses `upload_minutes` before a queued public upload starts. **Schedule Mode**
+   uses `minutes` before the accepted video's scheduled publish time. The
+   engine can restore future reminders from this installation's existing
+   queue and receipts. Review the [alert routes](yt-upload.md#optional-private-yt-upload-alerts)
+   before activation. Messages can include the manager email, title, channel,
+   device and time. Video links, public IP, thumbnails and ad confirmation
+   start off. Resolve any unwanted settings first.
 3. For approved Upload alerts, preview changes before the first authorized
-   upload. The helper sets `enabled=true` and `success=true` and keeps Startup
-   unchanged.
+   upload. The helper sets `enabled=true` and `success=true`. It preserves the
+   separate **Scheduled** switch, reminder settings and Startup. If the
+   assignment needs a different combination, use native settings instead.
    ```sh
    venv/bin/python -I "$ops/scripts/muse_telegram.py" --enable-upload
    ```
@@ -181,11 +187,14 @@ forge a local request or edit the connection or outbox directly.
    The helper sends no message.
    Do not use an off/on cycle for verification. Disabling Upload cancels
    pending messages and reminders.
-4. If activation would start ad callbacks (`confirm_ads`) or expose full
-   Startup details (`startup_details`), the helper refuses that change.
-   Preserve the settings. One installation per bot may receive callbacks.
-   Full Startup shares hostname, OS and public IP. Review these separately
-   with the owner. Resolve a missing connection with native `yt_muse status`
+4. The helper blocks new Upload or Uploaded activation with stored `show_ip`
+   (`review_upload_public_ip`). It also blocks enabling the master Upload
+   switch with stored `confirm_ads` (`review_callback_receiver`).
+   New Startup activation with `startup_details` is blocked separately
+   (`review_device_details`). Preserve these choices and use native settings
+   for an approved change. One installation per bot may receive callbacks.
+   Full Startup shares the device label, OS and public IP when available.
+   Resolve a missing connection with native `yt_muse status`
    first. Never repeat enrollment to clear a settings error.
 
 ## Verify delivery separately
@@ -195,11 +204,15 @@ forge a local request or edit the connection or outbox directly.
   `startup_notice` row for the same destination and launch. Its `confirmed`
   time must have advanced to that launch or later, at whole-second precision.
   A reserved launch can still carry the previous confirmation.
-- **Upload selesai** is queued as soon as YouTube returns the accepted
+- **Uploaded** or **Scheduled** is queued as soon as YouTube returns the accepted
   video ID and the uploader records it, before optional finishing work.
-  Public uploads go to **Published**, scheduled uploads to **Scheduled**,
-  and private or unlisted uploads to **System**. No second alert follows
-  when a schedule passes. Check publication, receipt and cleanup separately.
+  Public, Private and Unlisted go to **Uploaded**, scheduled uploads to
+  **Scheduled**. Both reminder modes use **Reminders**. No second acceptance
+  alert follows when a schedule passes. Check receipt and cleanup separately.
+  For an authenticated read of this installation's saved reminders and
+  recent deliveries, use **Activity → Refresh** or send `{"action":"activity"}`
+  to the same panel endpoint with the existing session and headers.
+  **Ready** indicates a pending reminder. **Sent** records Telegram acceptance.
   On the next authorized upload, verify the matching native outbox entry
   (`kind=success`, `state=sent`) read-only for that destination, channel
   and video. A queued alert or accepted video ID alone cannot confirm delivery.

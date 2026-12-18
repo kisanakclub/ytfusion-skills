@@ -164,10 +164,12 @@ on use** tanpa tugas harian.
 [panduan koneksi dan notifikasi](skills/ytfusion-operations/references/muse-telegram.md).
 Gunakan koneksi yang sudah tersimpan. Untuk VM kosong yang disetujui, gunakan
 kredensial host atau paket terenkripsi khusus VM tersebut. Pemasangan awal
-mengaktifkan **Startup**. Untuk menerima **Upload selesai**, tugaskan juga
-aktivasi YT Upload pada VM dan cakupan channel yang dimaksud. Pesan dipicu
-setelah YouTube menerima video dan ID-nya tercatat, termasuk untuk video
-terjadwal. Penerbitan video dan penyelesaian riwayat Drive diperiksa terpisah.
+mengaktifkan **Startup**. Untuk menerima notifikasi upload, tentukan VM,
+cakupan channel serta pilihan **Uploaded** dan **Scheduled**. Pesan dikirim
+setelah YouTube menerima video dan ID-nya tercatat. Pengingat **Publish Mode**
+mengikuti waktu mulai upload, sedangkan **Schedule Mode** mengikuti jadwal
+tayang. Periksa pilihan berbagi IP publik secara terpisah. Tetap verifikasi
+riwayat Drive untuk paket yang diunggah. Cek penayangan bila diminta.
 
 Copas perintah berikut ke chat **Muse Desktop** pada akun yang akan disetup. Ganti tugas awal bila instance ditujukan
 untuk Regular/Live. Akun, project, channel, sumber dan jadwal ditentukan dari

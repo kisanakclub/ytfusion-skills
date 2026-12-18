@@ -53,6 +53,9 @@ def run(service, muse, *, upload=False, startup=False, apply=False):
     if apply and not requested:
         raise Blocked('select_alerts_first')
     changes = [key for key in requested if not current[key]]
+    activating_upload = 'enabled' in changes or 'success' in changes
+    if activating_upload and current.get('show_ip'):
+        raise Blocked('review_upload_public_ip')
     if 'enabled' in changes and current['confirm_ads']:
         raise Blocked('review_callback_receiver')
     if 'startup' in changes and current['startup_details']:
@@ -75,16 +78,24 @@ def run(service, muse, *, upload=False, startup=False, apply=False):
             if inspect_connection(service, muse) != updated:
                 raise Blocked('verify_saved_settings')
             current = updated['settings']
+    # Older engines share the two acceptance switches and reminder intervals.
+    # Only report settings present on the assigned runtime. Never return the
+    # saved device alias, selected channels, addresses or other free text.
+    events = ('scheduled', 'failure', 'system', 'monetization', 'upload_reminder',
+              'reminder', 'reminder_monetized')
     return dict(configured=True, routes=6, upload=current['enabled'], success=current['success'],
                 startup=current['startup'], scope=current['scope'], confirm_ads=current['confirm_ads'],
                 details=current['startup_details'], changes=changes, applied=bool(apply and changes),
-                events={k: current[k] for k in ('failure', 'system', 'monetization', 'reminder')},
-                fields={k: v for k, v in current.items() if k.startswith('show_') and type(v) is bool})
+                events={k: current[k] for k in events if type(current.get(k)) is bool},
+                lead_minutes={k: current[k] for k in ('upload_minutes', 'minutes') if type(current.get(k)) is int},
+                fields={k: v for k, v in current.items()
+                        if (k.startswith('show_') or k in ('thumbnail', 'hashtags')) and type(v) is bool})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--enable-upload', action='store_true', help='Enable YT Upload and success for the saved scope')
+    parser.add_argument('--enable-upload', action='store_true',
+                        help='Enable Upload notifications and Uploaded for the saved scope. Preserve Scheduled.')
     parser.add_argument('--enable-startup', action='store_true', help='Enable the saved compact Startup notice')
     parser.add_argument('--apply', action='store_true', help='Save the explicitly assigned switches')
     args = parser.parse_args()

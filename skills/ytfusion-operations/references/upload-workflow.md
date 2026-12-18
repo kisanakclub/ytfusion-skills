@@ -183,7 +183,9 @@ If an upload result includes `youtube`, preserve its saved visibility, timestamp
 and matching channel/video IDs. The native queue can also read matching local
 Publishing/Content observations. **Public** describes visibility and
 **Scheduled for** preserves an elapsed schedule. The Private Telegram
-**Published** topic reports acceptance of public uploads only. Verify actual
+**Uploaded** topic covers Public, Private and Unlisted acceptance. **Scheduled**
+reports acceptance with a future publishing time. See the
+[alert routes](yt-upload.md#optional-private-yt-upload-alerts). Verify actual
 publication separately when assigned. Check finishing, cleanup and shared
 receipt sync against the same job, even after an acceptance message.
 When an earlier upload exists only in the private ledger, reconcile its saved

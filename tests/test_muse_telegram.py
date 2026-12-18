@@ -62,6 +62,34 @@ class TelegramSwitchTests(unittest.TestCase):
         self.assertTrue(result['startup'])
         self.assertEqual(self.cfg['settings'], dict(self.settings, startup=True))
 
+    def test_split_event_choices_remain_private_and_unchanged(self):
+        self.settings.update(scheduled=False, upload_reminder=True, reminder_monetized=True,
+                             upload_minutes=15, minutes=45, show_ip=False, show_duration=True,
+                             thumbnail=True, hashtags=False, device_name='private-device')
+        result = self.run_helper(upload=True, apply=True)
+        self.assertEqual(self.cfg['settings'], dict(self.settings, enabled=True, success=True))
+        self.assertFalse(result['events']['scheduled'] or result['events']['reminder'])
+        self.assertTrue(result['events']['upload_reminder'] and result['events']['reminder_monetized'])
+        self.assertEqual(result['lead_minutes'], dict(upload_minutes=15, minutes=45))
+        self.assertTrue(result['fields']['thumbnail'] and result['fields']['show_duration'])
+        self.assertFalse(result['fields']['show_ip'] or result['fields']['hashtags'])
+        self.assertNotIn('private-', json.dumps(result))
+
+    def test_upload_ip_requires_review_but_does_not_change_compact_startup(self):
+        self.settings.update(show_ip=True, device_name='private-device')
+        self.assertTrue(self.run_helper()['fields']['show_ip'])
+        for enabled, success in ((False, False), (False, True), (True, False)):
+            self.settings.update(enabled=enabled, success=success)
+            for apply in (False, True):
+                with self.subTest(enabled=enabled, success=success, apply=apply):
+                    with self.assertRaisesRegex(helper.Blocked, 'review_upload_public_ip'):
+                        self.run_helper(upload=True, startup=True, apply=apply)
+        self.service.configure.assert_not_called()
+        self.settings.update(enabled=True, success=True)
+        self.assertFalse(self.run_helper(upload=True, apply=True)['applied'])
+        self.assertTrue(self.run_helper(startup=True, apply=True)['startup'])
+        self.assertEqual(self.cfg['settings'], dict(self.settings, startup=True))
+
     def test_no_partial_write_on_invalid_selection_callback_or_details(self):
         for key in ('confirm_ads', 'startup_details', 'selected'):
             with self.subTest(key=key):
