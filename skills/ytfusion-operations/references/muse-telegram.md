@@ -199,6 +199,12 @@ forge a local request or edit the connection or outbox directly.
 
 ## Verify delivery separately
 
+- For approved IP sharing, verify `details` for Startup and `fields.show_ip`
+  for upload-related alerts separately. With the owner's approval for lookup,
+  check `bool(yt_startup.public_ip())` from `private_features` under the
+  managed engine's normal proxy and TLS settings. Report availability only.
+  The address can belong to a shared egress proxy. A lookup failure leaves
+  the address out of the message. Keep the host proxy and TLS checks intact.
 - **Startup** can send on the launch that enrolled this VM. A CLI install or
   later enablement waits for the next full launch. Check the local
   `startup_notice` row for the same destination and launch. Its `confirmed`

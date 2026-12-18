@@ -180,6 +180,10 @@ messages and reminders. Do not cycle it to test delivery.
   Private edition with the actual launch time in WIB. **Device, OS & public IP**
   adds OS and available public IP on the first line.
 - **Messages → Public IP** controls upload-related notices independently.
+  It covers accepted uploads, scheduled videos, both reminder modes, upload
+  failures and system alerts. The address comes from the sending device at
+  delivery time. For older receipts without a device label, a successful lookup
+  can show the current sender and IP without inferring the original upload route.
   Review the recipient and HTTPS request to `api.ipify.org` before either
   IP option. This address can be shared by several machines. A successful
   lookup is cached in memory for five minutes. A failed lookup omits the
