@@ -7,6 +7,35 @@ from the dashboard name or copy an HDS upload API payload into Studio.
 
 ## Match the task to the channel pipeline
 
+On the Regular Dashboard, **Overview** lists configured batches (including Manual
+and schedules switched off), active work and issues. **Not configured** shows
+incomplete batches and channels without batches. A channel with a mix can appear
+in both counts. Search includes all channels and respects the other filters.
+Each channel header and its batch rows share one border. Match the channel ID
+and Regular batch number together. Choose **Configure** or
+**Add Batch → Set up #** to use an existing empty batch. **+ Add Batch** creates a
+new batch, which starts with the scheduler off even when copying a schedule.
+Review its sources and times before enabling it. Use Channel Manager for
+channel-level removal. Filters never remove data.
+
+Times and upload days use WIB (Asia/Jakarta). The batch toggle and central
+scheduler are independent. An amber **On** switch with **Paused** saves the
+batch for the next scheduler start. A green **On** enables automatic execution
+while the scheduler is running. A gray **Off** excludes future slots. A blue
+switch means the saved choice is on while status is being checked. Confirm an
+actual slot with **Queued**. A configured time alone is only a forecast.
+
+Turning a batch off or stopping the central scheduler leaves work in progress
+alone. During **Stopping**, wait for the active worker to finish before starting
+again. A scheduled worker handles one render slot. Check **Needs attention**
+details and the upload result before retrying. If a refresh fails, the last
+displayed state can be stale.
+
+Open **Server monitor** to check CPU, RAM and disk space. The **Storage** gauge
+shows the percentage used. The figure marked **free** is the remaining space.
+The monitor refreshes every five seconds while the panel and page are visible.
+Closing the panel stops resource checks and leaves scheduler monitoring active.
+
 Read the saved assignment and current worker/queue status. Match the channel ID,
 its Studio operation type, media folders, mode, title/description/tag rules,
 thumbnail/playlist, privacy and publication schedule. A channel configured for

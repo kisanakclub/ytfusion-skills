@@ -32,6 +32,22 @@ authorized. API Live can have a different media-processing pipeline.
 
 ## Live with API
 
+Both Live pages have a **Server monitor** for CPU, RAM and free disk space.
+The **Storage** gauge shows how much disk space is used. The figure marked
+**free** is the remaining capacity. Samples refresh every five seconds while
+the panel and page are visible.
+Closing the panel stops resource checks and leaves stream monitoring active.
+
+Each channel header and its batch rows share one border.
+Use **Overview** for configured Live batches, active work and issues. Search or
+use **Not configured** and **All** to find unused channels. Open **Configure**
+for an existing empty batch instead of adding another. Check the Live batch
+number independently of Regular. A One-Time Run can start without a daily
+schedule. The dashboard displays times in WIB and refreshes worker snapshots
+while visible. **Fetch Viewers** is a separate action. **Clean up streams** can
+end selected YouTube broadcasts and requires explicit scope. Channel removal
+belongs in Channel Manager.
+
 Inspect the connected channel, native schedule, existing broadcast/stream IDs,
 and worker state. Confirm that YouTube permits Live for the account. Native
 creation/binding/transition controls should own the broadcast lifecycle. If a
@@ -44,6 +60,12 @@ ingest health, and broadcast transition where the installed interface exposes
 them. Distinguish a future broadcast, an encoder connection, and a live broadcast.
 
 ## Live without API
+
+The stream list shows all saved encoders by default. **Active** includes
+connecting and reconnecting senders, so it can overlap **Issues**. **Ready**
+identifies an idle entry. Confirm the current server video before starting.
+Use **Refresh** to recheck status and **Activity** for details. If the dashboard
+reports a failed refresh, treat prior values as stale until it recovers.
 
 Use an existing authorized broadcast/key from YouTube Studio; this workflow does
 not create or manage broadcasts through the YouTube Data API. Save/select the
