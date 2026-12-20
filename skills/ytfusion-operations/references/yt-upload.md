@@ -40,7 +40,7 @@ On a managed Private Muse, follow [Telegram for Muse](muse-telegram.md).
 New pairing enables Startup with device, OS and available public IP.
 For assigned Upload notifications,
 [preview the saved switches on that VM](muse-telegram.md#enable-assigned-alerts)
-and verify the result. Use the local browser procedure below on Mac and VPS.
+and verify the result. Use the browser procedure below on Mac and VPS.
 
 Routine updates in the same checkout retain the bot connection, topic routes
 and notification choices. Skip enrollment during updates. If the owner also
@@ -54,18 +54,22 @@ Open **Startup** (`#startup`) for launch notifications and **YT Upload**
 Use **Activity** (`#activity`) to check upload deliveries.
 The YT Upload header links to `/telegram#yt-upload`. Its **Telegram · Upload on**
 or **Telegram · Upload off** label reflects only the upload switch.
-Remote sessions can view settings and Activity. Changes, previews and tests
-require local access. Keep notification settings outside all Spaces.
+Sign in on the registered HTTPS dashboard of the target Private VPS or
+on localhost to manage settings and run authorized tests. A VPS checks
+its own enabled YtFusion dashboard domains. Other signed-in sessions can
+view settings, Activity and Live preview. Keep notification settings outside
+all Spaces.
 
-**Check a saved connection.** On localhost or through an SSH tunnel,
+**Check a saved connection.** On the VPS dashboard or localhost,
 **Telegram → Overview → Connection settings** opens a dialog. **Back** returns
 to the current Telegram tab. Direct access through
-`/yt-upload/telegram/setup` remains available. **Koneksi tersimpan** shows
-the topic IDs, a masked chat ID and only the token suffix. **Lihat ID**
-reveals only the chat ID after password confirmation. Use **Ganti** only
-for an assigned change.
+`/yt-upload/telegram/setup` remains available. **Bot & destination** shows
+a masked chat ID and the token suffix. **Telegram topics** lists the topic
+IDs. Use **Change** only for an assigned change. Only direct localhost or a
+tunnel to localhost offers **Lihat ID** after password confirmation,
+encrypted file transfer and Private source preparation.
 
-**Transfer to another trusted Private device or VPS.** Under
+**Transfer to another trusted Private device or VPS.** On localhost, under
 **Perangkat lain & VPS**, the owner selects **Ekspor koneksi** and transfers
 the encrypted JSON privately. Keep the password separate. The transfer
 requires no Git access or token disclosure. On the unconnected target, use
@@ -93,7 +97,7 @@ belong there. Leave the existing notification settings intact.
 
 **Separate Private source workflow.** An owner may prepare an encrypted
 connection once in any configured Private
-source checkout. In **Connection settings**, enter the current password and select
+source checkout. In **Connection settings** on localhost, enter the current password and select
 **Siapkan untuk VPS**. This creates the encrypted file
 `release_admin/telegram/connection.json` locally. It does not publish
 or deploy anything. Anyone with that file and password can control the bot.
@@ -115,14 +119,14 @@ Startup with the device, OS and available public IP. Existing devices retain
 their settings. Clients and Spaces use the same backend connection.
 
 For an assigned new connection, the owner opens **Telegram → Overview → Connection settings**
-through direct localhost or an SSH tunnel. Use **How it works** for guidance.
-Enter the token from **@BotFather** only in the local
-form. Open the bot and press **Start**, or add it to the intended group.
-Enter the numeric chat ID manually. For a dedicated bot, **Cari ID** can
+on the registered HTTPS dashboard of the target VPS or on localhost.
+Use **How it works** for guidance. Enter the token from **@BotFather** only
+in the connection form. Open the bot and press **Start**, or add it to the intended group.
+Enter the numeric chat ID manually. For a dedicated bot, **Find ID** can
 look up the displayed command sent by the owner to one destination in the
 last ten minutes. Verify the match. Use manual entry if a webhook, ad
 confirmation receiver or another application reads updates. Confirm with
-the current app password and **Simpan koneksi**.
+the current app password and **Save connection**.
 
 When the owner saves a changed bot token or chat, the backend checks both
 with Telegram before replacing the connection. This check sends no message.
@@ -135,7 +139,7 @@ details while preserving upload reminders. Recheck permissions before enabling
 anything again.
 
 Save known IDs first. Topic creation requires separate authorization. Use
-**Buat topik yang belum terpisah** only for genuinely new topics.
+**Create missing topics** only for genuinely new topics.
 It can enable bot-wide topic mode and a sidebar in
 private chats. Forum groups require bot permission to manage topics.
 The existing **Published** and **Monetization** threads retain their IDs for
@@ -185,11 +189,14 @@ messages and reminders. Do not cycle it to test delivery.
   dicek**. This never changes ads. Use one receiver per bot with no webhook
   or other update consumer.
 - **Startup → Startup notification** applies from the next backend launch.
-  **Overview → Device name** sets an optional label for both types of notice.
-  With no override the backend uses the device profile when available.
-  Startup may fall back to the hostname. With **Show device name** and Startup
-  enabled for this chat, a generic VPS label can use the same safe name for
-  uploads. Set an explicit device name to keep it stable across restarts.
+  **Overview → Device name** overrides the name for Telegram only.
+  **YT Upload → Devices → Edit this device** sets the shared display name.
+  Clear it to return to automatic naming without changing the device ID.
+  A VPS uses its safe hostname or, for numeric provider names, a unique
+  dashboard subdomain when available. With **Show device name** and Startup
+  enabled for this chat, uploads can use the same automatic hostname.
+  With Startup off, an unnamed VPS uses a short code. Device labels containing
+  private identifiers or addresses may be omitted from Telegram.
   New connections default to **Device, OS & public IP** in **Startup details**.
   The second line shows the Private edition and the actual launch time in WIB.
   Choose **Device only** to omit OS and IP.
@@ -203,8 +210,9 @@ messages and reminders. Do not cycle it to test delivery.
   IP option. This address can be shared by several machines. A successful
   lookup is cached in memory for five minutes. A failed lookup omits the
   address and may be retried after 30 seconds. Disabling **Overview → Show device name** clears both IP options.
-- **Live preview** shows fictional examples using unsaved choices, even
-  without a bot. **Send example** needs separate authorization. It sends a
+- **Live preview** shows the permitted device label with fictional message
+  details and unsaved choices, even without a bot. Previewing sends nothing.
+  **Send example** needs separate authorization. It sends a
   fictional message to the saved route even with alerts off. It does not
   save changes, acknowledge ad review or schedule a reminder. Use **Save
   changes** for agreed preferences across tabs. If another tab changed
