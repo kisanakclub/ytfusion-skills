@@ -134,9 +134,18 @@ local-ahead, collision and channel errors. Inspect the actual failure rather tha
 substituting `git reset --hard`, deleting files, or bypassing validation. Recovery
 backups outside the checkout are intentional and are not full media/venv backups.
 
+On Mac, the updater uses Git `--progress`. A steady object percentage with
+increasing bytes still indicates progress. It reports a wait after 15 seconds
+without Git output and retries the fetch once after 90 seconds of silence or a
+recognized network failure. Check access separately for authentication errors.
+The first run from an older installation still uses its previous updater.
+
 If code advanced but dependency installation failed, resolve that step before
-activation. On Linux, install the recorded requirements explicitly when needed;
-a retry at the same commit may no longer see the original requirements delta.
+activation. On Mac, `bash mac/update.sh --repair` checks for updates and runs
+the saved profile's package installation even at the same commit. Confirm
+`Update complete` and the expected revision and profile. On Linux, install the
+recorded requirements explicitly when needed. A retry at the same commit may
+no longer see the original requirements delta.
 
 ## Activate and verify
 
@@ -144,6 +153,14 @@ Restart for backend/dependency changes after affected work is idle. Documentatio
 alone needs no application restart. Reload the page for changed browser assets.
 For extension changes follow the app's build/update coordinator; a built package
 does not establish that the browser has activated it.
+
+On Mac, `bash mac/stop.sh --dry-run` lists the target server and processes for
+this installation without stopping them. After verifying idle, stop with
+`bash mac/stop.sh` or Ctrl+C in the server Terminal. The script waits up to
+20 seconds by default. Inspect remaining PIDs before retrying. Use `--force`
+only with explicit authorization. Start with `bash mac/start.sh` and wait for
+Uvicorn's `Application startup complete` before checking the local HTTP response.
+If port 5050 is occupied, identify its owner before taking any action.
 
 For the standard VPS service, use the account's permitted restart operation:
 `sudo systemctl restart ytfusionx`, or the installed domain helper's `restart`
