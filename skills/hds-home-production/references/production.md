@@ -91,6 +91,42 @@ its own content groups. Use **Manage project references** to rearrange them.
 In Batch, click a reference count in the channel summary to inspect its boards.
 The arrows and group selector work across boards without closing the gallery.
 
+### Midjourney thumbnail optimization
+
+In **Single → Images** or **Batch → Setup / Image options**, open
+**Thumbnail optimization** when Midjourney handles thumbnails. This works
+independently of **Karmin adaptation**, including on native Karmin plans.
+New plans retain ten concepts. Older plans keep their own candidates.
+In Combined, only the concepts assigned to Midjourney are filtered.
+Other provider assignments and the content split stay in place.
+The first quick toggle enables **Balanced**. Turning it off restores **All**.
+Turning it on again restores the last optimization choice.
+
+| Mode | Target for a new ten-concept plan using Midjourney for every thumbnail |
+| --- | --- |
+| **All** (default) | All ten concepts |
+| **Balanced** | Two Clean and two Typography. With Mixed layout each pair covers a single image and a collage. |
+| **Economy** | One Clean and one Typography. With Mixed layout one is a collage. |
+| **Custom** | The selected candidate numbers across titles |
+
+In Single, read the chosen numbers for this title. Grid artwork is illustrative.
+In Batch, **Example title** shows one possible selection. The job count covers
+checked titles only. Keep unchecked estimates separate. The comparison with
+**All** counts remaining Midjourney jobs after checking saved originals,
+provider assignments, replacements and retry limits. It does not measure
+credits spent. Report submitted jobs, available variations and completed
+concepts separately. Optional concepts
+outside this target do not count as missing work. A deliberately deselected
+**Thumbnails** step still skips the thumbnail pass.
+
+**Balanced** and **Economy** vary the selection by title. Stop and Continue
+preserve the chosen concepts. Use **Reshuffle** only for an intentional
+change, then **Save changes**. Saving keeps the artwork and starts no jobs.
+In Single, **Regenerate selected concepts** removes the listed originals
+and their grid variations. Reserve it for intentional replacements.
+To fill the remaining concepts, choose **All** with **Keep** and continue
+when generation is authorized.
+
 ### Optional thumbnail post-processing
 
 Use **Thumbnail Post-processing** only when authorized to send originals,
@@ -145,12 +181,34 @@ titles first. HDS then processes thumbnails by title at the end of phase 2
 **Thumbnails** when selecting steps. Midjourney can leave space for the headline on
 new targeted artwork. Respect the normal provider holds and Stop controls.
 
-**All** covers all original candidates. **Typography** and **Clean** follow
+Automatic processing applies to the image run's target concepts. Under
+**Auto / plan**, **2/5** means two of the five concepts are in scope for
+Auto. Check the switch to see whether Auto is enabled. A one-time pass can
+use any available candidate from the original plan.
+**All** covers the candidates in scope. **Typography** and **Clean** follow
 the plan flags. **Custom** selects plan numbers. Clean candidates reuse the
 available headlines in order. Open **Text on thumbnails** to change a
 candidate's wording. An empty replacement field keeps each video's own
 planned text. In Batch, a replacement applies to the same candidate number
 across all targeted titles. Check the scope before submitting.
+
+**Source variations** chooses which images to edit for each candidate.
+Use **Preview** to inspect the available grid cells A–D. A is the original.
+**View all** enlarges the grid images. A missing cell keeps its position.
+
+- **Automatic · 1 per candidate** keeps one source per concept on Continue.
+- **Custom** lets you select one or more cells per candidate and title.
+  Clearing a candidate's choices skips it. Untouched candidates stay
+  automatic. A missing choice in a Midjourney grid is skipped. When a
+  single-image provider supplies only the original, Post uses that image
+  and keeps prior grid preferences for later. Deliberate skips still apply.
+- **All variations** requests one edit for each available cell. With two
+  Typography concepts and two full grids, that is up to eight edits,
+  compared with two on Automatic. Preserve the requested cost scope.
+
+Choosing a source for an edit leaves the upload selection intact. Review
+the separate results in **Processed**. Changing sources preserves previous
+edits while their original images remain valid.
 
 In **Preview**, use the arrows to browse candidates or click the candidate
 number to jump to one. Click the Batch
