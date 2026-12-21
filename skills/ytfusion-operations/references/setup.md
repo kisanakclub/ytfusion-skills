@@ -132,6 +132,12 @@ documented upload/Live profile; check the assigned YT Upload page and dependenci
 actually work before declaring readiness. Full is needed only for assigned features
 that require it. Do not install every generation provider by default.
 
+On standard VPS installations the current installer uses the matching
+`start.sh` to wait for an HTTP response. Run `./vps/status.sh` on Ubuntu or
+`./vps-debian13/status.sh` on Debian 13 after setup. Check local readiness
+and public HTTPS separately. If startup times out, inspect status and logs
+before another request. See [Maintenance](maintenance.md) for activation.
+
 Muse's official [runtime description](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)
 describes a dedicated Linux environment and controlled network access. Establish
 the actual account's disk persistence, service lifetime, usable dashboard URL and

@@ -134,7 +134,7 @@ local-ahead, collision and channel errors. Inspect the actual failure rather tha
 substituting `git reset --hard`, deleting files, or bypassing validation. Recovery
 backups outside the checkout are intentional and are not full media/venv backups.
 
-On Mac, the updater uses Git `--progress`. A steady object percentage with
+The current Mac and VPS updaters use Git `--progress`. A steady object percentage with
 increasing bytes still indicates progress. It reports a wait after 15 seconds
 without Git output and retries the fetch once after 90 seconds of silence or a
 recognized network failure. Check access separately for authentication errors.
@@ -143,9 +143,12 @@ The first run from an older installation still uses its previous updater.
 If code advanced but dependency installation failed, resolve that step before
 activation. On Mac, `bash mac/update.sh --repair` checks for updates and runs
 the saved profile's package installation even at the same commit. Confirm
-`Update complete` and the expected revision and profile. On Linux, install the
-recorded requirements explicitly when needed. A retry at the same commit may
-no longer see the original requirements delta.
+`Update complete` and the expected revision and profile. On a VPS use the
+updater for the installed OS. The current scripts retry pending dependency
+installs even at the same revision. `--repair` runs the package installation for
+the chosen profile. Check the saved profile before changing it. Older updaters
+can miss a failed install at the same commit. Once the new script is present,
+use `--repair` if needed, then verify the profile and activation state.
 
 ## Activate and verify
 
@@ -162,7 +165,21 @@ only with explicit authorization. Start with `bash mac/start.sh` and wait for
 Uvicorn's `Application startup complete` before checking the local HTTP response.
 If port 5050 is occupied, identify its owner before taking any action.
 
-For the standard VPS service, use the account's permitted restart operation:
+For Ubuntu, run `./vps/status.sh` from the installation. For Debian 13 use
+`./vps-debian13/status.sh`. Check the local systemd unit, app response, installed
+revision, restart indication and activity. Check the dashboard as well for
+in-memory or imminent work. The inspection is a snapshot. A successful HTTP
+check alone does not establish idle or prove which revision is running.
+
+Use `restart.sh --dry-run` in the same OS folder before a planned restart.
+If activation is assigned and work is idle, use `restart.sh`. Use `start.sh`
+or `stop.sh` when that operation is assigned. The wrappers target the installed
+unit, check permissions and wait for the requested state. If work is detected
+or cannot be checked, resolve it before retrying. Never bypass a guard by
+killing processes or submitting the raw service command.
+
+For older installations without these wrappers, after independent idle and
+permission checks, use the account's permitted restart operation:
 `sudo systemctl restart ytfusionx`, or the installed domain helper's `restart`
 operation where authorized. That helper accepts only JSON
 `{"confirmed_idle":true}` on stdin after idle has actually been checked. Inspect
