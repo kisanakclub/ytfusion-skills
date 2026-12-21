@@ -1,6 +1,6 @@
 {
   "source_repository": "https://github.com/kisanakclub/Yt_FusionX",
-  "source_commit": "fa57c0022f70535324356854be43070dbe1de8ea",
+  "source_commit": "fa7f1928f622ad81741606ed4803cbc2ff0a2ca7",
   "source_has_local_changes": false,
   "synthetic_data": true,
   "scenarios": {
@@ -13,15 +13,15 @@
     "limitations": "Offline UI fixtures only; no upload, scheduler or executor proof."
   },
   "source_sha256": {
-    "src/templates/base.html": "0056d6ced845be61a560ca5e12ac2829f6231650ab1f0d73625a7e8dd323ddc8",
-    "src/templates/yt_upload.html": "bd9244231f981e1fe4043056089a396bab353016c688473a2088673b9cab06b2",
+    "src/templates/base.html": "bd83cb86c17143c1fb5afcb315951badd6b332ce885b60950d71bc68bdd17d09",
+    "src/templates/yt_upload.html": "2eba13cefd4d1fa71d3fa0e25afb431bd2dbf2e9c6617b07c9daca1655096090",
     "src/static/css/hds_gallery_controls.css": "fbdf04f7e1c783053d2722b9d268d0bb6cafe220b510550b3bc0eac3ea156f47",
-    "src/static/js/hds_gallery_controls.js": "18e21ebc6f50cc5e4c3357ed950c84710ede5ba6674d3479b7b8ded1ccf37db7",
+    "src/static/js/hds_gallery_controls.js": "6212a246788ef4fd2cfe48e450eca7a5c1a4c05630c3a35fa74710c9780dccb1",
     "src/static/js/hds_time.js": "a17bc1cd18cf1b70bf1e875a6aba0cabadae6a5cf55cacb609a091eaae718e6c",
     "src/static/js/yt_drive_inbox.js": "9ba41c4c404656898d9a7d67ae6dff0278764e2fa408e98ef0eb0d72558ecb44",
     "src/static/js/yt_video_editor.js": "c3388319f194dff19742c94a925a857d4f45cbfa003daea78b1ac9db75894c5d",
     "src/static/js/yt_queue_metadata.js": "627dd60dafa3f600553ff7e509434e52742b28601859d612c52a5e7d074a5c69",
-    "src/static/js/yt_drive_jobs.js": "784422e061caf799a87ce5c527e9dbae6eff0b3d4df6486c613174cb571fe175",
+    "src/static/js/yt_drive_jobs.js": "200ea205cf6f3fc1ff76805353036cff303696a003f45a427a3bc06d627462e4",
     "src/static/js/yt_channel_queue.js": "f0cb14a1cbf758ddad02d7bfc9f4d787fc90f9a34bef9754cfef9c0b73c903bb",
     "src/static/js/yt_drive_package_delete.js": "c31af6fe586b01d042253efa5450998452fbd9da7d87f454842b5909f573b5d5",
     "src/static/js/yt_publication.js": "9005e5798572278f60a46783d58078125a538405ec259eec80c931f93f218050",
@@ -32,8 +32,8 @@
     "src/static/js/yt_completed_groups.js": "f90067c87338121920b2ed7e9926ff50c29f6290a40631629b4983aa369dee8a",
     "src/static/js/hds_upload_sync.js": "e117ac549643cbfbf7a20845bea9ea6dbf21073d708c38576631dd2d794a037d",
     "src/static/js/yt_video_duration.js": "5a02198ba6237cf57bdbbfacb34c871fb15937a3d81bd8f9e6a33140e0a18c01",
-    "src/static/css/yt_drive_workspace.css": "e6648c4b9ba1a8c7b365102757fc86e5d59d4c8cba49e392996b5004b6abddb8",
-    "src/static/js/yt_project_activity.js": "03c557017e6eb6313b02193fa7fd7721772a496b30fc745b66ca064d16bd1ece",
+    "src/static/css/yt_drive_workspace.css": "53b99a5201d0d9271966070ec00e3a08453bded5213e0eaa29c3d443ac6fa9ae",
+    "src/static/js/yt_project_activity.js": "496c21ac290a2663d0da8d4013caa9a85efe27b03ff1fc15dd068d1e2088d5f4",
     "src/static/css/yt_project_activity.css": "6fc506fd3efe9a307ead10084649d06e9d9545341180719f271664a9b8a78fcf",
     "src/static/css/yt_drive_inbox.css": "b2934665c296f36ea472c841e9f12f985f41a17b67bcfd552920ec93a62d67cf",
     "src/static/css/yt_channel_queue.css": "3fb678b7525aef6816b4d5e2a0b7172074f83a823eabc3e261d9fc0b13dce87e",
