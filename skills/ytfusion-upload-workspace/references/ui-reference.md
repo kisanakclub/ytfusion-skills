@@ -37,6 +37,9 @@ scheduling or write is needed to populate a screenshot.
   Compare computed margins and position with native. A host margin reset can
   move a native modal to the top left even with its stylesheet loaded.
   Check backdrop, focus, scrolling and Close or Cancel without submitting.
+- Check the round help controls in Drive and Parallel transfers in the deployed
+  viewer. If they look oval, inspect the host theme's global minimum sizes.
+  Scope custom rules to host controls and preserve larger platform touch targets.
 - For How it works on [desktop](ui/how-it-works-desktop.png) and
   [mobile](ui/how-it-works-mobile.png), use the read-only map from
   `_yt_flow_guide.html`, `yt_flow_guide.css` and `yt_flow_guide.js`. Keep the

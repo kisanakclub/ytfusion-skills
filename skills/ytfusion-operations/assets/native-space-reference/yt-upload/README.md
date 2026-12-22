@@ -204,7 +204,14 @@ python3 "$KIT/yt-upload/fixtures/visual-parity.py" "$NATIVE_OUT"
 ```
 
 The test renders the actual Jinja page and compares it with the extracted
-Space under a host CSS reset on desktop, tablet and mobile. Check the
+Space under a host CSS reset on desktop, tablet and mobile. When available,
+set `YT_UPLOAD_HOST_CSS` to a local copy of the compiled host stylesheet
+before running the test. Without it, the fixture cannot detect extra rules
+in the consumer's theme. Keep the stylesheet private.
+
+Scope host control sizing to the host's own panels. A global minimum height
+on buttons or summaries can stretch Drive and Parallel transfers help buttons
+even in dialogs mounted outside the workspace. Check the
 [dialog and mobile criteria](../../../../ytfusion-upload-workspace/references/ui-reference.md#dialog-and-mobile-checks)
 in the deployed viewer too. Use a mount without a second theme, wrapper
 padding or navigation. Set `--yu-mobile-toolbar` to the measured host overlay

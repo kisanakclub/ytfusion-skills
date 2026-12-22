@@ -6,6 +6,7 @@ Playwright and Node 24. Set CHROME_PATH to use an installed Chrome.
 
 Render the real Jinja page and its static files from the checkout. The Space
 uses the extracted bundle, CSP and a host CSS reset. Both use synthetic reads.
+Set YT_UPLOAD_HOST_CSS to the Space's compiled host stylesheet to test it too.
 """
 import os
 from pathlib import Path
@@ -79,7 +80,8 @@ def open_native(page, source, html, reads, errors):
         "/api/hds/yt_upload/drive_inbox?cached_only=true": reads["drive_inbox_cached"],
     }
     for operation in ("settings", "init", "status", "drive_context", "project_activity_get",
-                      "storage_get", "channel_queue_get", "recovery_get", "drive_jobs_get"):
+                      "storage_get", "channel_queue_get", "recovery_get", "drive_jobs_get",
+                      "parallel_settings_get"):
         endpoints["/api/hds/yt_upload/" + operation.removesuffix("_get")] = reads[operation]
 
     def intercept(route):
@@ -156,6 +158,8 @@ def mount(page, assets, script, reads, errors):
     page.route("**/*", intercept)
     page.goto(ORIGIN + "/")
     page.add_style_tag(content=RESET)
+    if host_css := os.environ.get("YT_UPLOAD_HOST_CSS"):
+        page.add_style_tag(content=Path(host_css).read_text())
     page.evaluate("([assets, reads]) => { window.NATIVE_ASSETS = assets; window.fixtureReads = reads; }",
                   [assets, reads])
     page.add_script_tag(type="module", content=SDK + script + """
@@ -255,6 +259,31 @@ def measure_workspace(page):
     boxes["setup"] = check_panel(page, "body > #yuQueueSetup")
     sample("#yuQueueSetupTitle")
     find("#yuQueueSetup .yu-setup-close").click()
+
+    # Host-wide minimum heights can turn round controls into ovals even
+    # when dialog positioning is correct. Preserve larger touch targets.
+    def check_help(selector):
+        button = find(selector).first
+        button.wait_for()
+        size = button.bounding_box()
+        assert abs(size["width"] - size["height"]) <= 1, (selector, "distorted", size)
+        if page.evaluate("matchMedia('(pointer: fine) and (width > 64rem)').matches"):
+            boxes[selector] = {key: size[key] for key in ("width", "height")}
+
+    check_help("#yuDriveContextHelp")
+    badge = find("#yuRoleChange")
+    assert "Studio Server" in badge.inner_text()
+    badge.click()
+    check_panel(page, "#yuRoleOverlay", centered=False)
+    page.get_by_text("Parallel transfers", exact=True).click()
+    find("#yuParallelError").wait_for(state="attached")
+    page.wait_for_function("document.querySelector('#yuParallelError').textContent !== 'Loading…'")
+    error = find("#yuParallelError").inner_text()
+    assert not error and find("#yuParallelSave").is_enabled(), error
+    assert find("#yuParallelFields input").count() == 6
+    check_panel(page, "#yuParallelSettings")
+    check_help("#yuParallelSettings .yu-parallel-help button")
+    find("#yuParallelSettings header button").click()
     print(f"  {boxes}, title={styles['#yuFlowTitle']['fontSize']}", flush=True)
     return boxes, styles
 
@@ -271,19 +300,6 @@ def compare(native, space):
 
 def exercise_space(page):
     find = page.locator
-    badge = find("#yuRoleChange")
-    assert "Studio Server" in badge.inner_text()
-    badge.click()
-    check_panel(page, "#yuRoleOverlay", centered=False)
-    page.get_by_text("Parallel transfers", exact=True).click()
-    find("#yuParallelError").wait_for(state="attached")
-    page.wait_for_function("document.querySelector('#yuParallelError').textContent !== 'Loading…'")
-    error = find("#yuParallelError").inner_text()
-    assert not error and find("#yuParallelSave").is_enabled(), error
-    assert find("#yuParallelFields input").count() == 6
-    check_panel(page, "#yuParallelSettings")
-    find("#yuParallelSettings header button").click()
-
     find(".hds-sync-now").click(trial=True)
     find(".hds-upload-sync-details > summary").click()
     check_panel(page, ".hds-upload-sync-detail-panel", centered=False)
@@ -352,6 +368,8 @@ def exercise_space(page):
 
 
 def smoke(source, bundle):
+    if os.environ.get("YT_UPLOAD_HOST_CSS"):
+        print("Including consumer host CSS in Space checks.", flush=True)
     html = render_native(source)
     assets = {p.relative_to(bundle).as_posix(): p.read_text()
               for p in bundle.rglob("*") if p.suffix in {".html", ".css", ".js"}}
