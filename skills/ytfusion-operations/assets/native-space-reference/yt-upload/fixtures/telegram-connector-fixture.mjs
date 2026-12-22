@@ -166,15 +166,20 @@ test("Only an exact native upload label yields on or off", async () => {
 });
 
 const settings = {...extra, enabled: true, success: false, startup: false, scheduled: true,
-  scope: "selected", reminder: false, upload_reminder: true, minutes: 1, upload_minutes: 525600};
+  scope: "selected", reminder: false, upload_reminder: true, reminder_monetized: true,
+  minutes: 1, upload_minutes: 525600};
 const details = {...extra, success: true, configured: true, settings,
   topics: {published: secret, scheduled: secret, reminder: secret, failure: secret, system: secret, startup: secret}};
 
-test("Details expose separate switches, scope, intervals and only a count of routes", async () => {
+test("Details keep the reminder filter independent of upload scope and expose only a count of routes", async () => {
   for (const scope of ["all", "selected", "monetized"]) {
-    const body = await call("telegram_details", {...details, settings: {...settings, scope}}, {args: {}});
-    assert.deepEqual(body, {success: true, configured: true, upload: true, uploaded: false, scheduled: true,
-      startup: false, scope, routes: 6, reminder: false, uploadReminder: true, minutes: 1, uploadMinutes: 525600});
+    for (const reminderMonetized of [true, false]) {
+      const body = await call("telegram_details",
+        {...details, settings: {...settings, scope, reminder_monetized: reminderMonetized}}, {args: {}});
+      assert.deepEqual(body, {success: true, configured: true, upload: true, uploaded: false, scheduled: true,
+        startup: false, scope, routes: 6, reminder: false, uploadReminder: true, reminderMonetized,
+        minutes: 1, uploadMinutes: 525600});
+    }
   }
   const disconnected = await call("telegram_details",
     {...details, configured: false, topics: {}, settings: {...settings, enabled: false}});
@@ -189,7 +194,8 @@ test("Malformed native settings never become fallback choices", async () => {
     await call("telegram_details", {...details, ...patch}, {expected: 502});
   }
   for (const patch of [{scope: secret}, {enabled: 1}, {startup: "false"}, {scheduled: undefined},
-    {success: null}, {reminder: {}}, {upload_reminder: 1}, {minutes: 0}, {minutes: 1.5},
+    {success: null}, {reminder: {}}, {upload_reminder: 1}, {reminder_monetized: undefined},
+    {reminder_monetized: "false"}, {reminder_monetized: 1}, {minutes: 0}, {minutes: 1.5},
     {upload_minutes: 525601}, {upload_minutes: "1"}]) {
     await call("telegram_details", {...details, settings: {...settings, ...patch}}, {expected: 502});
   }
@@ -202,13 +208,16 @@ const activity = {success: true, checked_at: 1800000001,
     .map(state => ({...extra, state})),
   recent: recent.map(row => ({...extra, ...row}))};
 
-test("Activity counts only pending rows and returns at most five safe deliveries in order", async () => {
+test("Activity counts pending and skipped upcoming rows separately and returns at most five safe deliveries in order", async () => {
   assert.deepEqual(await call("telegram_activity", activity),
-    {success: true, upcoming: 2, recent: recent.slice(0, 5)});
+    {success: true, upcoming: 2, skipped: 1, recent: recent.slice(0, 5)});
   assert.deepEqual(await call("telegram_activity", {...activity, upcoming: [], recent: []}),
-    {success: true, upcoming: 0, recent: []});
+    {success: true, upcoming: 0, skipped: 0, recent: []});
+  assert.deepEqual(await call("telegram_activity", {...activity,
+    upcoming: Array(50).fill({state: "skipped", reason: secret}), recent: []}),
+    {success: true, upcoming: 0, skipped: 50, recent: []});
   assert.deepEqual(await call("telegram_activity", {...activity, upcoming: Array(50).fill({state: "pending"}),
-    recent: recent.slice(5)}), {success: true, upcoming: 50, recent: recent.slice(5)});
+    recent: recent.slice(5)}), {success: true, upcoming: 50, skipped: 0, recent: recent.slice(5)});
 });
 
 test("Activity rejects unknown labels, invalid seconds, malformed lists and oversized results", async () => {

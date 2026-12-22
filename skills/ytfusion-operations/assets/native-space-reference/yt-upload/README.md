@@ -193,13 +193,22 @@ in the viewer.
 | Operation | Host body | Viewer data |
 | --- | --- | --- |
 | `telegram_status` | `{"action":"status"}` | Upload on, off or unavailable in the header |
-| `telegram_details` | `{"action":"get"}` | Configured flag, route count, channel scope, Upload master, Startup, Uploaded, Scheduled and both reminder switches and lead times |
-| `telegram_activity` | `{"action":"activity"}` | Pending reminder count and up to five recent deliveries with event, state and time only |
+| `telegram_details` | `{"action":"get"}` | Configured flag, route count, Upload scope and master switch, Startup, Uploaded, Scheduled, reminder channel filter and both reminder switches and lead times |
+| `telegram_activity` | `{"action":"activity"}` | Separate pending and skipped reminder counts and up to five recent deliveries with event, state and time only |
 
 Read status on open. Request details and activity only when the owner opens
-or refreshes the summary. Count only `pending` entries in the native upcoming
-list, which is limited to 50 rows. Use `settings.success` for Uploaded.
-Top-level `success` indicates request success.
+or refreshes the summary. Use `settings.success` for Uploaded. Top-level
+`success` indicates request success.
+
+Map `settings.reminder_monetized` to `data.reminderMonetized`. With Upload
+and either reminder mode on, show **Reminders → Channels**. True limits both
+modes to monetized channels within the Upload scope (**Monetized only** or
+**Monetized selection only** for a selection). False means **Same as upload**.
+
+From the first 50 native `upcoming` rows, count `pending` in `data.upcoming`
+and `skipped` in `data.skipped`. Show **Pending reminders** and **Skipped reminders**
+only when their respective counts are nonzero. A skip can reflect current
+ineligibility. The count gives no reason and leaves the upload schedule unchanged.
 
 Build the result from validated fields **inside the privileged connector**
 before any response reaches the action or viewer. Never forward raw bodies

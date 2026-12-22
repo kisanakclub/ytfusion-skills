@@ -19,9 +19,18 @@ When upload notifications are on, the panel also shows **Uploaded**,
 **Schedule mode**. Turning off the master switch hides these choices and
 preserves their saved values.
 
-When reminders are pending the panel counts them in the first 50 entries.
-Check up to five recent deliveries by event,
-state and time in WIB. **Refresh** reads local settings and activity again.
+When either reminder mode is on, check **Reminders → Channels**.
+**Same as upload** uses the Upload channel scope. **Monetized only** limits
+both modes to monetized channels within that scope. For selected channels,
+the panel calls this **Monetized selection only**.
+
+Under **Upcoming reminders**, the panel counts **Pending reminders** and
+**Skipped reminders** separately across the first 50 entries and hides zero
+counts. A reminder may be ineligible now. The count alone cannot tell you why
+it was skipped. Skipping a reminder leaves the upload schedule unchanged.
+
+Check up to five recent deliveries by event, state and time in WIB.
+**Refresh** reads local settings and activity again.
 Use [native evidence](#verify-delivery-separately) to verify a specific delivery.
 
 These [owner-only reads](../assets/native-space-reference/yt-upload/README.md#private-telegram-status)

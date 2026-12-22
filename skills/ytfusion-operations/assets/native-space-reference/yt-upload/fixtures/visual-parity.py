@@ -61,9 +61,9 @@ def fixtures():
         youtube_upload_history_get=dict(rows=[]), cleanup_get=dict(items=[]),
         telegram_status=dict(upload=True),
         telegram_details=dict(configured=True, upload=True, startup=False, uploaded=True, scheduled=False,
-                              scope="monetized", routes=6, reminder=True, uploadReminder=True,
-                              minutes=30, uploadMinutes=45),
-        telegram_activity=dict(upcoming=2, recent=[
+                              scope="all", routes=6, reminder=True, uploadReminder=True,
+                              reminderMonetized=True, minutes=30, uploadMinutes=45),
+        telegram_activity=dict(upcoming=2, skipped=1, recent=[
             dict(kind="uploaded", state="sent", at=1797391440),  # 10:24 WIB
             dict(kind="scheduled", state="failed", at=1797387840),
             dict(kind="reminder", state="unknown", at=1797384240),
@@ -360,14 +360,17 @@ def exercise_telegram(page):
     settings.get_by_text("Startup", exact=True).wait_for()
     text = settings.inner_text()
     for pattern in (r"Startup\s+Off", r"Upload notifications\s+On", r"Uploaded\s+On",
-                    r"Scheduled\s+Off", "Monetized", "30 min before publish", "45 min before upload"):
+                    r"Scheduled\s+Off", r"Upload events\s+Channels\s+All channels",
+                    r"Reminders\s+Channels\s+Monetized only", "30 min before publish", "45 min before upload"):
         assert re.search(pattern, text, re.I), text
-    activity.get_by_text("Sent", exact=True).wait_for()
+    latest = activity.get_by_text("Sent", exact=True)
+    latest.wait_for()
     text = activity.inner_text()
-    for pattern in (r"Uploaded.*10[:.]24 WIB.*Sent", r"Scheduled.*Failed", r"Pending reminders\s+2"):
+    for pattern in (r"Uploaded.*10[:.]24 WIB.*Sent", r"Scheduled.*Failed",
+                    r"Pending reminders\s+2\b", r"Skipped reminders\s+1\b"):
         assert re.search(pattern, text, re.S), text
     assert text.count("WIB") == 5
-    activity.get_by_text("Pending reminders").scroll_into_view_if_needed()
+    latest.scroll_into_view_if_needed()
     # Read a changed setting without writing to the native service.
     page.evaluate("fixtureReads.telegram_details.upload = false")
     refresh = dialog.get_by_role("button", name="Refresh Telegram status")
@@ -380,7 +383,7 @@ def exercise_telegram(page):
     page.evaluate("""() => {
         fixtureReads.telegram_details.configured = false;
         fixtureReads.telegram_details.routes = 0;
-        fixtureReads.telegram_activity = {upcoming:0, recent:[]};
+        fixtureReads.telegram_activity = {upcoming:0, skipped:0, recent:[]};
     }""")
     refresh.click()
     settings.get_by_text("Telegram is not set up on this device.").wait_for()

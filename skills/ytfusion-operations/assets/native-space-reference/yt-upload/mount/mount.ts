@@ -2694,24 +2694,39 @@ function installTelegramSummary(root: HTMLElement) {
       flag("Uploaded", data.uploaded);
       flag("Scheduled", data.scheduled);
       label(settings, "h3", "Reminders");
+      if (data.uploadReminder || data.reminder) {
+        // This restriction applies within the upload scope, including a
+        // selection of channels. Never widen "Selected" to all monetized.
+        const scope = data.reminderMonetized === true
+          ? (data.scope === "selected" ? "Monetized selection only" : "Monetized only")
+          : data.reminderMonetized === false ? "Same as upload" : "Unavailable";
+        row(settings, "Channels", scope);
+      }
       row(settings, "Publish mode", data.uploadReminder ? data.uploadMinutes + " min before upload" : "Off");
       row(settings, "Schedule mode", data.reminder ? data.minutes + " min before publish" : "Off");
     });
     const deliveries = read("telegram_activity").then(data => {
       if (current !== revision) return;
       activity.replaceChildren();
-      label(activity, "h3", "Recent deliveries");
       if (!data) {
         label(activity, "p", "Delivery history unavailable.");
         return;
       }
+      if (data.upcoming || data.skipped) {
+        label(activity, "h3", "Upcoming reminders");
+        if (data.upcoming) row(activity, "Pending reminders", String(data.upcoming));
+        if (data.skipped) {
+          row(activity, "Skipped reminders", String(data.skipped));
+          label(activity, "small", "Skipped reminders leave upload schedules unchanged.");
+        }
+      }
+      label(activity, "h3", "Recent deliveries");
       if (!data.recent.length) label(activity, "p", "No recent upload notifications.");
       for (const { kind, state, at } of data.recent) {
         const tone = state === "sent" ? "is-on" : state === "failed" ? "is-failed" : "";
         const event = row(activity, events[kind], states[state], tone);
         label(event, "small", time.format(at * 1000) + " WIB");
       }
-      if (data.upcoming) row(activity, "Pending reminders", String(data.upcoming));
     });
     await Promise.allSettled([details, deliveries]);
     if (current !== revision) return;

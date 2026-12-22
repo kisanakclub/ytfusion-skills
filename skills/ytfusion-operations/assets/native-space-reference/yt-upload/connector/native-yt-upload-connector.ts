@@ -429,6 +429,7 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
           typeof settings.enabled !== "boolean" || typeof settings.startup !== "boolean" ||
           typeof settings.success !== "boolean" || typeof settings.scheduled !== "boolean" ||
           typeof settings.reminder !== "boolean" || typeof settings.upload_reminder !== "boolean" ||
+          typeof settings.reminder_monetized !== "boolean" ||
           !choice(settings.scope, ["all", "selected", "monetized"]) ||
           !integer(settings.minutes, 525600) || !integer(settings.upload_minutes, 525600)
         ) throw invalid();
@@ -437,7 +438,7 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
           uploaded: settings.success, scheduled: settings.scheduled, scope: settings.scope,
           routes: Object.keys(topics).length, reminder: settings.reminder,
           uploadReminder: settings.upload_reminder, minutes: settings.minutes,
-          uploadMinutes: settings.upload_minutes,
+          uploadMinutes: settings.upload_minutes, reminderMonetized: settings.reminder_monetized,
         };
       }
       if (operation !== "telegram_activity" ||
@@ -446,17 +447,20 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       const kinds = ["uploaded", "scheduled", "failure", "system", "upload_reminder", "reminder"];
       const states = ["sent", "unknown", "failed", "skipped", "sending"];
       const reminderStates = [...states, "pending", "missing", "off"];
-      const upcoming = data.upcoming.filter(item => {
+      let upcoming = 0;
+      let skipped = 0;
+      for (const item of data.upcoming) {
         if (!record(item) || !choice(item.state, reminderStates)) throw invalid();
-        return item.state === "pending";
-      }).length;
+        if (item.state === "pending") upcoming++;
+        if (item.state === "skipped") skipped++;
+      }
       const lastUnixSecond = 253_402_300_799; // End of year 9999, rejects millisecond timestamps.
       const recent = data.recent.map(item => {
         if (!record(item) || !choice(item.kind, kinds) || !choice(item.state, states) ||
             !integer(item.at, lastUnixSecond)) throw invalid();
         return { kind: item.kind, state: item.state, at: item.at };
       });
-      return { success: true, upcoming, recent: recent.slice(0, 5) };
+      return { success: true, upcoming, skipped, recent: recent.slice(0, 5) };
     };
 
     const CHANNEL_QUEUE_CONTROL_ACTIONS = [
