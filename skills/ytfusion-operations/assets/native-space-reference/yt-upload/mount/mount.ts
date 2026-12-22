@@ -830,10 +830,8 @@ function installThumbnailAdapter() {
 // that returns the REAL user decision. Cancel button, Escape, and
 // backdrop click all resolve as cancel (confirm: false, prompt:
 // null); nothing ever auto-approves and no guard is bypassed. Calls
-// are serialized so dialogs never stack. These hooks do NOT replace
-// window.confirm/alert/prompt: the current bundled call sites keep
-// failing safe in the sandbox until Root merges the native patch
-// that awaits these hooks (patch recorded in DATA-PLAN.md).
+// are serialized so dialogs never stack. The native wrappers await
+// these hooks, leaving window.confirm/alert/prompt untouched.
 
 declare global {
   interface Window {
@@ -871,27 +869,19 @@ function runHookDialog(
 ): Promise<string | boolean | null> {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
-    dialog.className = "yu-hook-dialog";
-    dialog.setAttribute(
-      "aria-label",
-      kind === "confirm"
-        ? "Konfirmasi"
-        : kind === "alert"
-          ? "Informasi"
-          : "Masukkan nilai",
-    );
+    // Reuse the native compact confirmation surface and backdrop. Only
+    // one hook is active at a time, so the accessible IDs are unique.
+    dialog.className = "yu-hook-dialog yu-discard-dialog";
+    dialog.setAttribute("aria-labelledby", "yuHookTitle");
+    dialog.setAttribute("aria-describedby", "yuHookMessage");
     const header = document.createElement("header");
     const title = document.createElement("h2");
-    title.textContent =
-      kind === "confirm"
-        ? "Konfirmasi"
-        : kind === "alert"
-          ? "Informasi"
-          : "Masukkan nilai";
+    title.id = "yuHookTitle";
+    title.textContent = { confirm: "Confirm", alert: "Notice", prompt: "Enter a value" }[kind];
     header.appendChild(title);
     const body = document.createElement("p");
+    body.id = "yuHookMessage";
     body.className = "yu-hook-message";
-    body.style.whiteSpace = "pre-wrap";
     body.textContent = message;
     dialog.append(header, body);
 
@@ -902,17 +892,12 @@ function runHookDialog(
       input = document.createElement("input");
       input.type = "text";
       input.value = defaultValue;
-      input.setAttribute("aria-label", "Nilai");
+      input.setAttribute("aria-label", "Value");
       field.appendChild(input);
       dialog.appendChild(field);
     }
 
     const footer = document.createElement("footer");
-    footer.style.cssText =
-      "display:flex;align-items:center;justify-content:flex-end;gap:8px";
-    const status = document.createElement("span");
-    status.setAttribute("role", "status");
-    footer.appendChild(status);
 
     let settled = false;
     const settle = (value: string | boolean | null) => {
@@ -927,7 +912,7 @@ function runHookDialog(
       const cancel = document.createElement("button");
       cancel.type = "button";
       cancel.className = "yu-btn secondary";
-      cancel.textContent = "Batal";
+      cancel.textContent = "Cancel";
       cancel.addEventListener("click", () =>
         settle(kind === "confirm" ? false : null),
       );
@@ -936,7 +921,7 @@ function runHookDialog(
     const ok = document.createElement("button");
     ok.type = "button";
     ok.className = "yu-btn";
-    ok.textContent = kind === "confirm" ? "Lanjutkan" : "OK";
+    ok.textContent = kind === "confirm" ? "Continue" : "OK";
     ok.addEventListener("click", () =>
       settle(kind === "confirm" ? true : kind === "prompt" ? (input?.value ?? "") : null),
     );
@@ -956,7 +941,7 @@ function runHookDialog(
     });
     if (input) {
       input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
+        if (event.key === "Enter" && !event.isComposing) {
           event.preventDefault();
           settle(input.value);
         }
@@ -969,7 +954,7 @@ function runHookDialog(
       input.focus();
       input.select();
     } else if (kind === "confirm") {
-      // Safe default: focus sits on Batal, so an accidental Enter
+      // Safe default: focus sits on Cancel, so an accidental Enter
       // cancels instead of approving.
       footer.querySelector<HTMLButtonElement>(".yu-btn.secondary")?.focus();
     } else {
@@ -2418,126 +2403,88 @@ function prefillQueueSetup(held: HeldJobInfo) {
 
 // ---- mount -----------------------------------------------------------
 
-// The native page's base.html supplies the theme: it puts the
-// `dark-mode` class on <html> (the native CSS keys its dark values off
-// it) and defines the base theme variables the workspace CSS consumes
-// (--card-bg, --text-primary, --border-color, --input-bg, the --yu-*
-// workspace tokens). The values below are the base.html dark-theme
-// values already recorded for this artifact in client/src/theme.css
-// (the .yu-root block, extracted from the same native source); the
-// mount provides them on the native root, before the native CSS, so
-// the bundled styles resolve exactly as they do on the native page.
+// Native dialogs can live inside the workspace or directly on body.
+// Scope the adapter to Upload surfaces, including id-less HDS dialogs.
+// :where() lets the extracted component selectors keep their precedence.
+const NATIVE_DIALOG = `:where(
+  .yu-native-root dialog,
+  dialog:is([id^="yu"], [class^="yu-"], [class*=" yu-"],
+    #hsg-dialog, .hds-finder-dialog, .hds-sync-match-editor, .hds-device-review)
+)`;
+
+// Reuse the extracted shell styles on the root and on native dialogs
+// rendered directly under body. Keep the Space host and other dialogs intact.
+const NATIVE_SCOPE = `:where(.yu-native-root, ${NATIVE_DIALOG},
+  #yuTooltipPortal, #driveHelpPopup, #yuStatusPopover, #yuProgressMonitor,
+  #yuProjectMenu, #yuPickOverlay, .yu-thumbnail-hover, .yu-order-drag-layer)`;
 const BASE_THEME_CSS = `
-.yu-native-root {
-  --primary: #2dd4bf;
-  --light-bg: #18181b;
-  --card-bg: #27272a;
-  --card-bg-odd: #2e2e32;
-  --border-color: #3f3f46;
-  --text-primary: #f0fdfa;
-  --text-secondary: #d1d5db;
-  --text-muted: #9ca3af;
-  --link-color: #2dd4bf;
-  --font-sans: "Roboto", sans-serif;
-  --border-radius: 0.5rem;
-  --border-radius-lg: 0.75rem;
-  --input-bg: var(--card-bg-odd);
-  --yu-line: color-mix(in srgb, var(--text-primary) 9%, transparent);
-  --yu-soft: color-mix(in srgb, var(--text-primary) 3%, transparent);
-  --yu-green: #80d5b2;
-  --yu-blue: #95baff;
-  --yu-amber: #e7bd75;
-  --yu-role: #df9ac5;
-  --yu-role-solid: #a44780;
-  --yu-role-on: #ffffff;
-  --yu-tint: #777984;
-  --yu-surface: color-mix(in srgb, var(--yu-tint) 9%, var(--card-bg));
-  --yu-surface-raised: color-mix(in srgb, var(--yu-tint) 6%, var(--card-bg));
-  --yu-surface-inset: color-mix(in srgb, var(--yu-tint) 5%, #17181a);
-  --yu-surface-hover: color-mix(in srgb, var(--yu-role) 13%, var(--card-bg));
-  --yu-surface-line: color-mix(in srgb, var(--yu-tint) 22%, var(--border-color));
-  --yu-inbox-ready: var(--yu-green);
-  --yu-inbox-queued: var(--yu-blue);
-  --yu-inbox-published: #e58bb1;
-  --yu-inbox-attention: var(--yu-amber);
-  --yu-inbox-error: #ff9d97;
-  --yu-inbox-unavailable: var(--text-muted);
-  font-family: var(--font-sans);
-  background: var(--light-bg);
-  color: var(--text-secondary);
-  line-height: 1.6;
-  min-height: 100%;
+/* Undo the host reset before applying native styles. Zero specificity lets
+   native component rules win, including positioned editors and overlays.
+   UA defaults include dialog centering, fieldset sizing and button fonts.
+   Custom properties and the surrounding Muse shell stay intact. */
+${NATIVE_SCOPE}, ${NATIVE_SCOPE} *,
+${NATIVE_SCOPE} *::before, ${NATIVE_SCOPE} *::after,
+${NATIVE_DIALOG}::backdrop {
+  box-sizing: revert;
+  margin: revert;
+  padding: revert;
+  border: revert;
 }
-.yu-native-root [hidden] { display: none !important; }
-/* Body-appended native dialogs: the delete-package dialog
-   (.yu-package-delete-dialog, yt_drive_package_delete.js) and the
-   new-queue dialog (#yuQueueSetup, yt_channel_queue.js) are created
-   by the native JS and appended to document.body — OUTSIDE
-   .yu-native-root — so the theme tokens above never reached them.
-   Their native rules consume var(--card-bg) / var(--border-color) /
-   var(--text-primary) / var(--text-muted) with no fallback, which
-   resolved to nothing there: transparent background, invisible
-   borders, unstyled header/footer. The same token set is therefore
-   declared on exactly those two native dialog selectors here, in
-   the mount's base theme (appended before the native CSS, whose own
-   dialog rules then win for every property they set).
-   Centering: a modal <dialog> centers through the UA stylesheet's
-   margin:auto, and the native dialog CSS declares no margin because
-   the native page has no global reset. This page DOES have one —
-   the Tailwind preflight's author-origin * { margin: 0 } overrides
-   the UA default and parked the dialogs in the top-left corner.
-   The mount restores margin:auto on exactly these two selectors;
-   no other dialog property is touched. */
-.yu-package-delete-dialog, #yuQueueSetup {
-  --primary: #2dd4bf;
-  --light-bg: #18181b;
-  --card-bg: #27272a;
-  --card-bg-odd: #2e2e32;
-  --border-color: #3f3f46;
-  --text-primary: #f0fdfa;
-  --text-secondary: #d1d5db;
-  --text-muted: #9ca3af;
-  --link-color: #2dd4bf;
-  --font-sans: "Roboto", sans-serif;
-  --border-radius: 0.5rem;
-  --border-radius-lg: 0.75rem;
-  --input-bg: var(--card-bg-odd);
-  --yu-line: color-mix(in srgb, var(--text-primary) 9%, transparent);
-  --yu-soft: color-mix(in srgb, var(--text-primary) 3%, transparent);
-  --yu-green: #80d5b2;
-  --yu-blue: #95baff;
-  --yu-amber: #e7bd75;
-  --yu-role: #df9ac5;
-  --yu-role-solid: #a44780;
-  --yu-role-on: #ffffff;
-  --yu-tint: #777984;
-  --yu-surface: color-mix(in srgb, var(--yu-tint) 9%, var(--card-bg));
-  --yu-surface-raised: color-mix(in srgb, var(--yu-tint) 6%, var(--card-bg));
-  --yu-surface-inset: color-mix(in srgb, var(--yu-tint) 5%, #17181a);
-  --yu-surface-hover: color-mix(in srgb, var(--yu-role) 13%, var(--card-bg));
-  --yu-surface-line: color-mix(in srgb, var(--yu-tint) 22%, var(--border-color));
-  --yu-inbox-ready: var(--yu-green);
-  --yu-inbox-queued: var(--yu-blue);
-  --yu-inbox-published: #e58bb1;
-  --yu-inbox-attention: var(--yu-amber);
-  --yu-inbox-error: #ff9d97;
-  --yu-inbox-unavailable: var(--text-muted);
-  margin: auto;
+dialog${NATIVE_DIALOG} { margin: revert; }
+${NATIVE_SCOPE} :where(button, input, select, textarea, h1, h2, h3, h4, h5, h6, strong, b) {
+  font: revert;
+  letter-spacing: revert;
 }
+${NATIVE_SCOPE} :where(button, input, select, textarea) {
+  color: revert;
+  background: revert;
+  border-radius: revert;
+}
+${NATIVE_SCOPE} :where(svg, img, video, canvas) { display: revert; vertical-align: revert; }
+${NATIVE_SCOPE} :where(ul, ol) { list-style: revert; }
+.yu-native-root { min-width: 0; min-height: 100%; }
+${NATIVE_SCOPE} [hidden] { display: none !important; }
+.yu-hook-dialog { --primary: var(--yu-role-solid); }
+.yu-hook-dialog .yu-hook-message { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.yu-hook-dialog .yu-f { margin-top: 12px; min-width: 0; }
+.yu-hook-dialog footer { flex-wrap: wrap; }
+.yu-hook-dialog :focus-visible { outline: 2px solid var(--yu-role); outline-offset: 2px; }
 /* Keep project status labels, including in body-mounted dialogs. The
    Single and Batch editor pages are unavailable in the Upload Space. */
-a[href^="/fitur_tambahan/home_design_studio?"],
-a[href^="/fitur_tambahan/hds_batch?"] {
+.hds-project-links a[href^="/fitur_tambahan/home_design_studio?"],
+.hds-project-links a[href^="/fitur_tambahan/hds_batch?"],
+.yu-native-root :is(#yuDriveContext, #yuMigrationClientHelp, .yu-empty) a[href="#"] {
   display: none !important;
+}
+.yu-native-root .yu-empty:has(a[href="#"])::after,
+#yuMigrationClientHelp:has(a[href="#"])::before {
+  content: "Manage Google Drive in the Connections Space.";
+  display: block;
+  color: var(--text-primary);
+}
+`;
+
+// A narrow Space can be the whole phone or a desktop side panel.
+const SPACE_LAYOUT_CSS = `
+@media (max-width: 700px) {
+  .yu-native-root {
+    --yu-host-inset: calc(var(--yu-mobile-toolbar, 66px) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--yu-host-inset);
+  }
+  /* The list already scrolls. Floating above the bottom bar would cover
+     the destination picker and filters before the list enters view. */
+  .yu-native-root #yuDrivePane #yuDriveImportFooter { position: static; }
 }
 `;
 
 const CSS_ORDER = [
+  "css/upload-base.css",
   "css/hds_gallery_controls.css",
   "css/template-inline.css",
   "css/yt_flow_guide.css",
   "css/yt_drive_workspace.css",
   "css/template-completed.css",
+  "css/hds_selection_focus.css",
   "css/drive-help.css",
   "css/drive-migration.css",
   "css/hds_collection_location.css",
@@ -2596,6 +2543,8 @@ export function setHeldJobInfo(info: HeldJobInfo | null) {
 
 export function mountNativeWorkspace(root: HTMLElement) {
   if (mounted) return;
+  const missing = ["skeleton.html", ...CSS_ORDER, ...JS_ORDER].filter(key => !NATIVE_ASSETS[key]);
+  if (missing.length) throw new Error("Incomplete native Upload assets: " + missing.join(", "));
   mounted = true;
   installHandlerDiagnostics();
   installNativeTransport();
@@ -2604,6 +2553,7 @@ export function mountNativeWorkspace(root: HTMLElement) {
   installDialogHooks();
   installHandlerPropertySupersede();
 
+  root.classList.add("yu-native-root");
   document.documentElement.classList.add("dark-mode");
   const baseStyle = document.createElement("style");
   baseStyle.dataset.nativeAsset = "base-theme";
@@ -2612,12 +2562,18 @@ export function mountNativeWorkspace(root: HTMLElement) {
 
   for (const key of CSS_ORDER) {
     const css = NATIVE_ASSETS[key];
-    if (!css) continue;
     const style = document.createElement("style");
     style.dataset.nativeAsset = key;
-    style.textContent = css;
+    style.textContent = key === "css/upload-base.css"
+      ? css.replaceAll(":where(.yu-native-root)", NATIVE_SCOPE)
+      : css;
     document.head.appendChild(style);
   }
+
+  const layout = document.createElement("style");
+  layout.dataset.nativeAsset = "space-layout";
+  layout.textContent = SPACE_LAYOUT_CSS;
+  document.head.appendChild(layout);
 
   // The Space omits base.html and its hds_collection_context.js. Queue
   // revision checks need a key even before trying to read localStorage.
@@ -2631,7 +2587,23 @@ export function mountNativeWorkspace(root: HTMLElement) {
   `;
   document.body.appendChild(prelude);
 
-  root.innerHTML = NATIVE_ASSETS["skeleton.html"] ?? "";
+  // Retain the native page gutters, including the compact mobile container.
+  // The host supplies navigation, so there is no native sidebar offset.
+  const container = document.createElement("div");
+  container.className = "container";
+  container.innerHTML = NATIVE_ASSETS["skeleton.html"];
+  if (root.closest("#mainWrapper > .container")) {
+    root.replaceChildren(...Array.from(container.childNodes));
+  } else if (root.id === "mainWrapper") {
+    root.replaceChildren(container);
+  } else {
+    const wrapper = document.createElement("div");
+    if (!document.getElementById("mainWrapper")) wrapper.id = "mainWrapper";
+    wrapper.appendChild(container);
+    root.replaceChildren(wrapper);
+  }
+  // The host supplies its own navigation. Omit the native sidebar toggle.
+  root.querySelector(".yu-mobile-nav")?.remove();
   // The VM collection picker has no Space operation. Omit its dialog as
   // well as the button before the native script can probe the host path.
   // Drive's Source folder filter is independent of this installation setting.
@@ -2644,7 +2616,6 @@ export function mountNativeWorkspace(root: HTMLElement) {
 
   for (const key of JS_ORDER) {
     const src = NATIVE_ASSETS[key];
-    if (!src) continue;
     const script = document.createElement("script");
     script.dataset.nativeAsset = key;
     script.textContent = src;

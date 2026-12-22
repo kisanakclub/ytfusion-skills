@@ -1,6 +1,6 @@
 {
   "source_repository": "https://github.com/kisanakclub/Yt_FusionX",
-  "source_commit": "6719c7922b259b6311ee3f4e11634574b079582d",
+  "source_commit": "6c17d0af7830e9008775708c3710f71d23b2296b",
   "source_has_local_changes": false,
   "synthetic_data": true,
   "scenarios": {
@@ -16,7 +16,7 @@
   },
   "source_sha256": {
     "src/templates/base.html": "bd83cb86c17143c1fb5afcb315951badd6b332ce885b60950d71bc68bdd17d09",
-    "src/templates/yt_upload.html": "1c1b6be256c15ed3d3e7ed8e0b98521e79190bb4e4a565d034523a0e7b52fd81",
+    "src/templates/yt_upload.html": "fd66d1b137bca11dc21700c9c3636cc694bb5ecef23c08758b2b8c9402f89953",
     "src/templates/_yt_flow_guide.html": "824c079d81849d370844c4bd3763ed860f4d243971e1a41b9caaf8c73106ff62",
     "src/static/js/yt_flow_guide.js": "4b148e4e0d2a7e92af60eebbb28a0554daa0e7cbf6ce920e4b6ac7e19882e339",
     "src/static/css/yt_flow_guide.css": "e906d96437052dee6a59c4a025065663f37429c96bfd851e7477edfd2cc8569e",
@@ -39,12 +39,14 @@
     "src/static/css/hds_upload_sync.css": "a81ef3650f6a949e2ce760d132d3229a9ff2d53cf4cc3902f2f5a48528acb1d7",
     "src/static/js/hds_project_links.js": "a34acdd6fc9daa7b8f34dd18e30a5a32f52ed02fbc87b92e092c6c93fa73e385",
     "src/static/js/yt_video_duration.js": "5a02198ba6237cf57bdbbfacb34c871fb15937a3d81bd8f9e6a33140e0a18c01",
-    "src/static/css/yt_drive_workspace.css": "bfd79d1a5efd75f2a277634f4d34ad9acc52b2fd46715dee2ce6ec0b63475611",
+    "src/static/css/yt_drive_workspace.css": "bba9738c430eeda691db145bad363a8b2606a84ad1d9acdd6922b74d649e75d6",
     "src/static/js/yt_project_activity.js": "0e288117735a423932c8cd12b7b7d52c93ee7b1ff03c82d4d673cec25ebed048",
     "src/static/css/yt_project_activity.css": "11e3102d0e57bbe06007e3ab8d9107b4d1252bb925d35d8285b259074fd61ed0",
     "src/static/css/yt_drive_inbox.css": "c011a86953e81522267ba321ee8e1febefc11421c666893a35a7853aa839a471",
-    "src/static/css/yt_channel_queue.css": "56b4279452016af28c209cb596141e2335103c408eff2a4540ffbcd6dcec2bed",
-    "src/static/css/yt_queue_schedule.css": "7d5ea4bead206d5839f8594dcd32a430a3f238fd5bb33a203de071d29acb7305"
+    "src/static/css/yt_channel_queue.css": "6ba7b21999ec7306a83ddc5d7ec1365ff9b2fef15dd48ec2ad3f727663956fe6",
+    "src/static/css/yt_queue_schedule.css": "3945ddab1e5f2c061212d713dbb9b0588d9367aa1b95846b7af410294ef4c62c",
+    "src/static/js/yt_parallel_settings.js": "18c94cb03d6d4074d3e35b1c33773b22e7fdebac7516236213d7412767e3db2a",
+    "src/static/css/hds_selection_focus.css": "f6b4a15bd131d8b2406076e21375be19e6021b02058fb5fb3f8d70615a936ab9"
   },
   "images": [
     "drive-inbox-desktop.png",
@@ -54,6 +56,7 @@
     "drive-package-delete-progress-desktop.png",
     "drive-package-delete-progress-mobile.png",
     "how-it-works-desktop.png",
+    "how-it-works-mobile.png",
     "queue-settings-desktop.png",
     "thumbnail-preview-desktop.png",
     "thumbnail-preview-mobile.png",

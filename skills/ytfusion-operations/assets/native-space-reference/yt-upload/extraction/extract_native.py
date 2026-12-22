@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Extract the native YtFusion YT Upload frontend into a client bundle,
-byte-for-byte except for the recorded Jinja substitutions.
+using native modules, scoped base styles and recorded Jinja substitutions.
 
 Configuration (environment variables; no instance paths are baked in):
   YTFUSION_SRC  path to the YtFusion source repo checkout   (<SOURCE_REPO>)
@@ -10,7 +10,7 @@ Configuration (environment variables; no instance paths are baked in):
 Writes <OUTPUT_DIR>/{skeleton.html, inline.js, js/*, css/*,
 manifest.json, assets.ts}. See manifest-format.md for the manifest
 schema and the adaptations-list pattern."""
-import hashlib, json, os, re, sys
+import hashlib, json, os, re, subprocess, sys
 from pathlib import Path
 
 SRC = Path(os.environ.get("YTFUSION_SRC", "<SOURCE_REPO>"))
@@ -19,7 +19,6 @@ REV = os.environ.get("YTFUSION_REV", "<GIT_REV>")
 
 # A manifest names a commit, so its source tree must actually match that commit.
 # Refuse drift without touching the checkout or any previous output.
-import subprocess
 if not re.fullmatch(r"[0-9a-fA-F]{40}", REV):
     raise SystemExit("Set YTFUSION_REV to the full assigned source commit.")
 try:
@@ -33,7 +32,7 @@ if actual_rev.lower() != REV.lower() or changed:
 # The extraction anchors apply to this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-_expected_template_sha256 = "1c1b6be256c15ed3d3e7ed8e0b98521e79190bb4e4a565d034523a0e7b52fd81"
+_expected_template_sha256 = "fd66d1b137bca11dc21700c9c3636cc694bb5ecef23c08758b2b8c9402f89953"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
@@ -47,9 +46,9 @@ def sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 def emit(rel_out: str, data: bytes, source: str):
-    p = OUT / rel_out
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(data)
+    # Stage in memory. A failed review must leave any previous bundle intact.
+    if rel_out in ASSETS:
+        raise SystemExit(f"Duplicate native asset: {rel_out}")
     manifest["files"].append({
         "bundled": f"client/src/native/{rel_out}",
         "source": source,
@@ -79,13 +78,75 @@ for name in JS:
     copy_file(f"src/static/js/{name}", f"js/{name}")
 
 CSS = [
-    "hds_gallery_controls.css", "yt_flow_guide.css",
+    "hds_gallery_controls.css", "hds_selection_focus.css", "yt_flow_guide.css",
     "yt_drive_workspace.css", "yt_channel_queue.css", "yt_queue_schedule.css",
     "yt_drive_inbox.css", "yt_project_activity.css", "hds_upload_sync.css",
     "hds_collection_location.css", "hds_storage_guide.css",
 ]
 for name in CSS:
     copy_file(f"src/static/css/{name}", f"css/{name}")
+
+# Only take reviewed declarations from base.html. Upload uses --font-sans
+# and --font-mono, not the shell's remote Inter import. Leave the sidebar,
+# installation metadata and host authentication entirely on the native app.
+base = (SRC / "src/templates/base.html").read_text(encoding="utf-8")
+base_block = re.search(r"<style>(.*?)</style>", base, re.S)
+if not base_block:
+    raise SystemExit("Review base.html before extracting the Upload theme.")
+base_styles = re.sub(r"/\*.*?\*/", "", base_block[1], flags=re.S)
+
+def declarations(styles, selector):
+    matches = re.findall(r"(?m)^\s*" + re.escape(selector) + r"\s*\{([^{}]*)\}", styles)
+    if len(matches) != 1 or re.search(r"[<@]|\burl\s*\(", matches[0], re.I):
+        raise SystemExit(f"Review the native base style for {selector} before extracting.")
+    return matches[0].strip()
+
+# Resolve the native default dark palette in source order, keeping aliases
+# such as --primary-color and any new shared tokens alongside their inputs.
+palette = {}
+for selector in (":root", "html.dark-mode body"):
+    palette.update(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", declarations(base_styles, selector)))
+shared = [f"  {name}: {value};" for name, value in palette.items() if not name.startswith("--sidebar-")]
+body_styles = dict(re.findall(r"([\w-]+)\s*:\s*([^;]+);", declarations(base_styles, "body")))
+if not {"font-family", "line-height", "color", "background-color"} <= body_styles.keys():
+    raise SystemExit("Review native body typography and colors before extracting.")
+shared.extend(f"  {prop}: {body_styles[prop]};" for prop in ("font-family", "line-height"))
+scope = ":where(.yu-native-root)"
+rules = [scope + " {", *shared, "}"]
+# A body-mounted dialog inherits the palette and typography but must not
+# get the page background or override its own native dialog colors.
+rules.append(".yu-native-root {")
+rules.extend(f"  {prop}: {body_styles[prop]};" for prop in ("background-color", "color"))
+rules.append("}")
+
+# Recompute custom properties where the native palette exists. Keep the
+# original body conditions and leave role-specific values on the real body.
+workspace_css = ASSETS["css/yt_drive_workspace.css"]
+for selector in ("body:has(.yu-page)", "body[data-yu-role]"):
+    variables = declarations(workspace_css, selector)
+    if not re.fullmatch(r"(?:\s*--[\w-]+\s*:[^;]+(?:;|$))+", variables):
+        raise SystemExit(f"Review the workspace variables for {selector} before extracting.")
+    rules.append(f":where({selector}) {scope} {{ {variables} }}")
+
+for selector in ("::-webkit-scrollbar", "::-webkit-scrollbar-track",
+                 "::-webkit-scrollbar-thumb", "::-webkit-scrollbar-thumb:hover", "*"):
+    own = "" if selector == "*" else selector
+    rules.append(f"{scope}{own}, {scope} {selector} {{ {declarations(base_styles, selector)} }}")
+# Match the page container but leave sidebar offsets on the native app.
+# The later native mobile container selectors still have higher specificity.
+rules.append(".yu-native-root > .container, .yu-native-root > :where(div) > .container { "
+             + declarations(base_styles, ".container") + " }")
+for selector in (".page-header", ".page-title", ".page-actions", "h1", "h1 a", "h2", "a", "a:hover",
+                 ".btn-icon-styled", ".btn-icon-styled:hover", ".btn", ".btn-primary", ".btn-primary:hover",
+                 ".btn-secondary", ".btn-secondary:hover", ".btn-danger", ".btn-danger:hover",
+                 ".btn-success", ".btn-info"):
+    rules.append(f"{scope} {selector} {{ {declarations(base_styles, selector)} }}")
+missing_tokens = set(re.findall(r"var\((--[\w-]+)", "\n".join(rules))) - palette.keys()
+missing_tokens -= {"--yu-role", "--yu-tint", "--bg-color"}
+if missing_tokens:
+    raise SystemExit(f"Review missing native theme tokens: {sorted(missing_tokens)}")
+emit("css/upload-base.css", ("\n".join(rules) + "\n").encode(),
+     "src/templates/base.html first <style> scoped dark palette, body, scrollbars, container, headings and controls + src/static/css/yt_drive_workspace.css body variables")
 
 tpl = (SRC / "src/templates/yt_upload.html").read_text(encoding="utf-8")
 tpl_lines = tpl.split("\n")
@@ -210,10 +271,75 @@ jinja("base.html line 15 (used by the inline script)",
       "root_path is empty when the native app is root-mounted (the VM deployment); the mount glue defines rootPath=\"\" before the inline script runs")
 
 manifest["notes"] = [
+    "Scope the native default dark palette, typography and common selectors to Upload and its dialogs. Only the workspace takes the page background and container layout. Omit the sidebar and unused remote Inter import.",
+    "Recompute the native role surfaces against the scoped palette. Keep hds_selection_focus.css after the head styles.",
     "Load hds_gallery_controls.js and hds_time.js before drive-help.js and inline.js. Load the partial scripts and the remaining upload modules in mount order.",
     "Keep the guide markup with yt_flow_guide.css and yt_flow_guide.js. Load hds_project_links.js before the upload modules and hds_upload_sync.css after yt_project_activity.css.",
     "Pair this bundle with the matching mount, actions and private connector. Sync now forwards migrateIds. Project review and local footage actions require native validation and user confirmation.",
 ]
+
+# Trace the actual template slots and includes. Never auto-bundle a newly
+# linked file. A set comparison alone would miss a changed cascade or a
+# deferred script running before its prerequisites.
+parts = {
+    "base": base, "head_styles": head, "content": "\n".join(tpl_lines[_body_start:_body_close]),
+    "scripts": tpl.split("{% block scripts %}", 1)[1].split("{% endblock %}", 1)[0],
+    "_drive_help.html": help_tpl, "_yt_drive_migration.html": mig, "_yt_flow_guide.html": flow,
+    "partials/hds_collection_location.html": coll, "partials/hds_storage_guide.html": sg,
+}
+shell_only = {"css/title_picker.css", "js/title_picker.js",
+              "js/hds_collection_context.js", "js/installation_identity.js"}
+inline_keys = {
+    "head_styles": iter(["css/template-inline.css", "css/template-completed.css"]),
+    "_drive_help.html": iter(["css/drive-help.css", "js/drive-help.js"]),
+    "_yt_drive_migration.html": iter(["css/drive-migration.css", None]),  # adjacent styles emitted together
+    "scripts": iter(["inline.js"]),
+}
+native_order = {"css": ["css/upload-base.css"], "js": []}
+deferred = []
+
+def trace_assets(part):
+    tags = re.finditer(r'''<(?P<tag>link|style|script)\b[^>]*>|\{% (?:block|include) ['"]?([\w./-]+)['"]? %\}''',
+                       parts[part])
+    for match in tags:
+        tag, child = match.groups()
+        if child:
+            if child in parts:
+                trace_assets(child)
+            continue
+        markup = match[0]
+        if tag == "link" and "stylesheet" not in markup:
+            continue
+        kind = "js" if tag == "script" else "css"
+        if markup in ("<style>", "<script>"):
+            if part == "base":
+                continue
+            key = next(inline_keys.get(part, iter(())), "")
+            if key is None:
+                continue
+        else:
+            link = re.search(r"/static/((?:css|js)/[\w.-]+\.(?:css|js))\b", markup)
+            key = link[1] if link else ""
+            if part == "base" and key in shell_only:
+                continue
+        if key not in ASSETS or not key.endswith("." + kind):
+            raise SystemExit(f"Review a new or changed {kind} asset in {part} before extracting.")
+        target = deferred if kind == "js" and re.search(r"\sdefer\b", markup) else native_order[kind]
+        target.append(key)
+
+trace_assets("base")
+native_order["js"].extend(deferred)
+mount = (Path(__file__).resolve().parents[1] / "mount/mount.ts").read_text(encoding="utf-8")
+for kind in ("css", "js"):
+    order = re.search(rf"const {kind.upper()}_ORDER = \[(.*?)\];", mount, re.S)
+    if not order:
+        raise SystemExit(f"Missing {kind} order in the Upload mount.")
+    requested = re.findall(r'"([^"]+)"', order[1])
+    emitted = {key for key in ASSETS if key.endswith("." + kind)}
+    if len(requested) != len(set(requested)) or set(requested) != emitted:
+        raise SystemExit(f"Upload mount and {kind} assets disagree. Check duplicates and {sorted(set(requested) ^ emitted)}")
+    if requested != native_order[kind]:
+        raise SystemExit(f"Upload mount order differs from the native {kind} order: {native_order[kind]}")
 manifest["gaps"] = [
     "The Private Telegram panel and its setup and notification endpoints stay on the native installation. The Space has no Telegram operation.",
     "The Space hides links to the native Single and Batch editors. A different device's report grants no access to its local footage.",
@@ -223,6 +349,10 @@ manifest["gaps"] = [
     "Links to other native pages (/gdrive-downloader?connection=1) are replaced with '#' — those pages are not served through the Space.",
 ]
 
+for key, value in ASSETS.items():
+    path = OUT / key
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(value.encode("utf-8"))
 (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 # Deterministic TS module carrying the exact asset bytes as strings, so

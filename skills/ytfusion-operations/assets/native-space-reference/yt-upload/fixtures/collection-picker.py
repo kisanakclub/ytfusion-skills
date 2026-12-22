@@ -22,10 +22,8 @@ def smoke(bundle):
         "process.stdout.write(stripTypeScriptTypes(readFileSync(0, 'utf8'), {mode:'transform'}));",
     ], input=mount, text=True)
     code = "\n".join(line for line in code.splitlines() if not line.startswith("import "))
-    assets = {key: (bundle / key).read_text() for key in (
-        "skeleton.html", "js/hds_collection_location.js", "js/hds_project_links.js",
-        "js/yt_flow_guide.js", "css/yt_flow_guide.css", "css/hds_upload_sync.css",
-    )}
+    assets = {p.relative_to(bundle).as_posix(): p.read_text()
+              for p in bundle.rglob("*") if p.suffix in {".html", ".css", ".js"}}
     assert "data-hds-location-open" in assets["skeleton.html"]
     assert 'id="hds-location-dialog"' in assets["skeleton.html"]
     with sync_playwright() as p:
@@ -44,6 +42,21 @@ def smoke(bundle):
                 throw new Error('Unexpected request');
             };
         """ + code + """
+            const workspace = document.getElementById('workspace');
+            // An incomplete bundle must fail before the adapter changes the page.
+            const theme = NATIVE_ASSETS["css/upload-base.css"];
+            delete NATIVE_ASSETS["css/upload-base.css"];
+            try {
+                mountNativeWorkspace(workspace);
+                throw new Error("Accepted incomplete CSS");
+            } catch (error) {
+                if (!String(error).includes("css/upload-base.css") || workspace.childElementCount) throw error;
+            }
+            NATIVE_ASSETS["css/upload-base.css"] = theme;
+            // Limit this no-request fixture to the header scripts. The visual
+            // comparison covers the complete load order and simulated API reads.
+            const header = ["js/hds_collection_location.js", "js/hds_project_links.js", "js/yt_flow_guide.js"];
+            JS_ORDER.splice(0, JS_ORDER.length, ...JS_ORDER.filter(key => header.includes(key)));
             const transport = installNativeTransport;
             installNativeTransport = () => {
                 transport();

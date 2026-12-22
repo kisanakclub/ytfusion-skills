@@ -1,0 +1,391 @@
+"""Compare the native Upload page and the extracted Space in Chromium, offline.
+
+Run after extraction with YTFUSION_SRC still exported, Jinja2, Python
+Playwright and Node 24. Set CHROME_PATH to use an installed Chrome.
+    python3 visual-parity.py "$NATIVE_OUT"
+
+Render the real Jinja page and its static files from the checkout. The Space
+uses the extracted bundle, CSP and a host CSS reset. Both use synthetic reads.
+"""
+import os
+from pathlib import Path
+import subprocess
+import sys
+from time import time
+from urllib.parse import urlsplit
+
+from jinja2 import Environment, FileSystemLoader
+from playwright.sync_api import sync_playwright
+
+
+ORIGIN = "https://fixture.invalid"
+READY = """_yuMode === 'vps' && yuNavigationReady && yuChannelReady &&
+           !document.querySelector('.yu-workspace').inert"""
+RESET = """
+@layer base {
+  *, ::before, ::after, ::backdrop {
+    box-sizing: border-box; margin: 0; padding: 0; border: 0 solid;
+  }
+  html { line-height: 1.5; font-family: ui-sans-serif, system-ui; }
+  button, input, select, textarea {
+    font: inherit; color: inherit; background-color: transparent; border-radius: 0;
+  }
+  h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
+  img, svg, video { display: block; vertical-align: middle; }
+  ul, ol, menu { list-style: none; }
+  a { color: inherit; text-decoration: inherit; }
+}
+"""
+
+
+def fixtures():
+    ts = time()
+    parts = {k: dict(state="done", checkedAt=ts) for k in ("drive", "history", "devices")}
+    refresh = dict(state="done", finishedAt=ts, parts=parts)
+    limits = dict(drive_upload=1, drive_download=1, youtube=1, youtube_channel=1, metadata=1, total=1)
+    return dict(
+        settings=dict(installationRole="vps", deviceName="Studio Server", trashSupported=False),
+        init=dict(projects=[], channels=[dict(id="studio", name="Studio")], categories={}, channel_mappings={}),
+        status=dict(status="idle", jobs=[]),
+        channel_queue_get=dict(jobs=[], queues=[], reservations=[], paused=[], server_now=ts),
+        drive_context=dict(ready=True, account="creator@example.org", root="Example"),
+        drive_inbox_cached=dict(rows=[], available=True, checkedAt=ts, snapshotReadAt=ts),
+        upload_sync=dict(state="done", lastSuccess=ts, revision=1, refresh=refresh),
+        project_activity_get=dict(projects=[], devices=[], connected=True, health=dict(lastSuccess=ts)),
+        device_profile_get=dict(profile=dict(device="studio", name="Studio Server", role="vps")),
+        storage_get=dict(total=8e10, free=4e10), parallel_settings_get=dict(settings=limits, limits=limits),
+        recovery_get=dict(rows=[], attempts=[]), staged_get=dict(rows=[]), drive_jobs_get=dict(jobs=[]),
+        publications=dict(rows=[], google_requests=0), status_refresh_get=refresh,
+        youtube_upload_history_get=dict(rows=[]), cleanup_get=dict(items=[]),
+    )
+
+
+def render_native(source):
+    templates = Environment(loader=FileSystemLoader(source / "src/templates"))
+    return templates.get_template("yt_upload.html").render(
+        url_path=lambda path: path, root_path="", url_for=lambda *a, **kw: "/",
+        get_flashed_messages=lambda request: [], request={"app": {"state": {}}},
+        username="UI reference", installation_device=lambda: "vps",
+        dashboard_home=lambda request: "/", hds_collection_context="synthetic-collection",
+    )
+
+
+def open_native(page, source, html, reads, errors):
+    static = source / "src/static"
+    # Only first-load, local reads. Never return a success for a write or refresh.
+    endpoints = {
+        "/api/hds/upload_sync": reads["upload_sync"],
+        "/api/hds/collection-location": dict(activePath="/synthetic/Studio", available=True, status="ready"),
+        "/api/hds/yt_upload/drive_inbox?cached_only=true": reads["drive_inbox_cached"],
+    }
+    for operation in ("settings", "init", "status", "drive_context", "project_activity_get",
+                      "storage_get", "channel_queue_get", "recovery_get", "drive_jobs_get"):
+        endpoints["/api/hds/yt_upload/" + operation.removesuffix("_get")] = reads[operation]
+
+    def intercept(route):
+        req = route.request
+        url = urlsplit(req.url)
+        if req.method == "GET" and req.url.startswith(ORIGIN + "/"):
+            if url.path == "/":
+                return route.fulfill(content_type="text/html", body=html)
+            if url.path == "/favicon.svg":
+                return route.fulfill(status=204, body="")
+            if url.path.startswith("/static/"):
+                file = (static / url.path.removeprefix("/static/")).resolve()
+                if file.is_relative_to(static) and file.suffix in (".css", ".js") and file.is_file():
+                    return route.fulfill(path=file)
+            endpoint = req.url.removeprefix(ORIGIN)
+            if endpoint in endpoints:
+                return route.fulfill(json=dict(success=True, **endpoints[endpoint]))
+        # base.html imports an optional stylesheet. Resolve fonts locally on both sides.
+        if (req.method == "GET" and req.url.startswith("https://fonts.googleapis.com/")
+                and req.resource_type == "stylesheet"):
+            return route.fulfill(content_type="text/css", body="")
+        errors.append((req.method, url.path))
+        route.abort()
+
+    page.route("**/*", intercept)
+    page.add_init_script("localStorage.setItem('theme','dark-mode');localStorage.setItem('sidebarCollapsed','true')")
+    page.goto(ORIGIN + "/")
+    page.wait_for_function(READY)
+    assert page.locator("#mainWrapper .yu-mobile-nav").count() == 1
+    assert not page.locator("[data-native-asset]").count()
+    # Wait for the native sidebar transition before sampling container queries.
+    page.locator("#mainWrapper").evaluate("e => Promise.all(e.getAnimations().map(a => a.finished))")
+
+
+# Use the real mount, navigation and dialog handlers. Supply read-only
+# responses through a synthetic SDK. Keep unexpected operations visible.
+SDK = """
+window.unexpected = [];
+const reads = window.fixtureReads;
+const api = {
+  getpreferences:async()=>({preferences:{}}),
+  savepreferences:async()=>({}),
+  nativeYtUploadCall:async({operation})=>{
+    const ok = Object.hasOwn(reads,operation);
+    if (!ok) window.unexpected.push(operation);
+    return {status:ok?200:405,body:JSON.stringify({success:ok,...reads[operation]})};
+  }
+};
+"""
+
+
+def load_mount():
+    path = Path(__file__).resolve().parents[1] / "mount/mount.ts"
+    code = subprocess.check_output([
+        "node", "--input-type=module", "-e",
+        "import {stripTypeScriptTypes} from 'node:module';"
+        "import {readFileSync} from 'node:fs';"
+        "process.stdout.write(stripTypeScriptTypes(readFileSync(0, 'utf8'), {mode:'transform'}));",
+    ], input=path.read_text(), text=True)
+    return "\n".join(line for line in code.splitlines() if not line.startswith("import "))
+
+
+def mount(page, assets, script, reads, errors):
+    def intercept(route):
+        if route.request.method == "GET" and route.request.url == ORIGIN + "/":
+            route.fulfill(content_type="text/html", body="""<!doctype html>
+                <meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'">
+                <link rel="icon" href="data:,"><style>body { margin: 0 }</style>
+                <main id="workspace"></main>""")
+        else:
+            errors.append("Unexpected external request")
+            route.abort()
+
+    page.route("**/*", intercept)
+    page.goto(ORIGIN + "/")
+    page.add_style_tag(content=RESET)
+    page.evaluate("([assets, reads]) => { window.NATIVE_ASSETS = assets; window.fixtureReads = reads; }",
+                  [assets, reads])
+    page.add_script_tag(type="module", content=SDK + script + """
+        mountNativeWorkspace(document.getElementById('workspace'));
+    """)
+    page.wait_for_function(READY)
+    styles = page.locator("style[data-native-asset], script[data-native-asset]")
+    mounted = styles.evaluate_all("nodes => nodes.map(n => n.dataset.nativeAsset)")
+    missing = set(assets) - {"skeleton.html"} - set(mounted)
+    assert not missing, missing
+    assert page.locator("#workspace.yu-native-root").count() == 1
+    assert page.locator("#workspace #mainWrapper > .container .yu-page").count() == 1
+    assert not page.locator(".yu-mobile-nav").count()
+    assert page.locator(".page-title").evaluate("e => getComputedStyle(e).fontWeight") == "600"
+    assert page.locator(".page-header").evaluate("e => getComputedStyle(e).borderBottomWidth") == "1px"
+
+
+def check_panel(page, selector, *, centered=True):
+    panel = page.locator(selector)
+    panel.wait_for()
+    box = panel.bounding_box()
+    for axis, size in (("x", "width"), ("y", "height")):
+        space = page.viewport_size[size] - box[size]
+        assert -1 <= box[axis] <= space + 1, (selector, "outside viewport", box)
+        if centered:
+            assert abs(box[axis] - space / 2) <= 1, (selector, "off center", box)
+    assert panel.evaluate("p => p.scrollWidth <= p.clientWidth + 1"), (selector, "overflows")
+    # Canvas also resolves computed CSS Color 4 values.
+    light, dark, alpha = panel.evaluate("""p => {
+      const ctx = document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      function sample(color) {
+        ctx.clearRect(0,0,1,1);
+        ctx.fillStyle = color;
+        ctx.fillRect(0,0,1,1);
+        const [r,g,b,a] = ctx.getImageData(0,0,1,1).data;
+        const linear = x => x <= 10 ? x/3294.6 : ((x/255+.055)/1.055)**2.4;
+        return [.2126*linear(r)+.7152*linear(g)+.0722*linear(b),a];
+      }
+      const [bg,alpha] = sample(getComputedStyle(p).backgroundColor);
+      const [fg] = sample(getComputedStyle(p.querySelector('h2') || p).color);
+      return [Math.max(fg,bg),Math.min(fg,bg),alpha];
+    }""")
+    assert alpha >= 245 and (light + .05) / (dark + .05) >= 4.5, (selector, "contrast", light, dark, alpha)
+    return box
+
+
+def measure_workspace(page):
+    """Use the same controls and visual state in two independent documents."""
+    find = page.locator
+    styles = {}
+
+    def sample(*selectors):
+        for selector in selectors:
+            node = find(selector)
+            node.wait_for()
+            styles[selector] = node.evaluate("""e => {
+              const s = getComputedStyle(e);
+              const keys = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight',
+                            'letterSpacing', 'color', 'backgroundColor'];
+              return Object.fromEntries(keys.map(k => [k, s[k]]));
+            }""")
+
+    # The native sidebar takes horizontal space. Compare typography in the
+    # workspace, and both typography and geometry in the viewport-based dialogs.
+    sample(".page-title", "#yuRoleChange", "[data-yu-view=queue]")
+    find(".yu-header-help").click()
+    guide = find("#yuFlowGuide")
+    assert guide.evaluate("e => e.matches(':modal') && e.contains(document.activeElement)")
+    find(".yuf-motion").click()
+    find("#yuFlowCanvas[data-paused=true]").wait_for()
+    boxes = {"guide": check_panel(page, "#yuFlowGuide")}
+    styles["backdrop"] = guide.evaluate("""d => {
+      const s = getComputedStyle(d, '::backdrop');
+      return [s.backgroundColor, s.backdropFilter];
+    }""")
+    sample("#yuFlowGuide", "#yuFlowCanvas", "#yuFlowTitle", ".yuf-source [data-project-name]",
+           ".yuf-heads [data-anchor=server]", ".yuf-example")
+    # Resets can also erase SVG presentation attributes without moving the dialog.
+    photo = find(".yuf-source svg.yuf-photo").bounding_box()
+    assert photo and photo["width"] > 0 and photo["height"] > 0, photo
+    boxes["svg"] = photo
+    styles["source illustration"] = find(".yuf-photo circle").evaluate("""e => {
+      const s = getComputedStyle(e);
+      return [s.fill, s.cx, s.cy, s.r];
+    }""")
+    find("#yuFlowGuide [data-place=source]").click()
+    find("#yuFlowGuide [data-place=source][aria-expanded=true]").wait_for()
+    sample("#yuf-open h4")
+    boxes["expanded"] = check_panel(page, "#yuFlowGuide")
+    assert guide.evaluate("e => e.scrollHeight > e.clientHeight && getComputedStyle(e).overflowY === 'auto'")
+    find("#yuFlowGuide .yuf-close").click()
+    guide.wait_for(state="hidden")
+    find(".yu-header-help:focus").wait_for()
+
+    # This dialog is attached directly to body, outside the mounted tree.
+    page.evaluate("yuOpenQueueSetup()")
+    boxes["setup"] = check_panel(page, "body > #yuQueueSetup")
+    sample("#yuQueueSetupTitle")
+    find("#yuQueueSetup .yu-setup-close").click()
+    print(f"  {boxes}, title={styles['#yuFlowTitle']['fontSize']}", flush=True)
+    return boxes, styles
+
+
+def compare(native, space):
+    expected_boxes, expected_styles = native
+    boxes, styles = space
+    for name, expected in expected_boxes.items():
+        for key, size in expected.items():
+            assert abs(boxes[name][key] - size) <= 1, (name, key, "native", expected, "Space", boxes[name])
+    for selector, expected in expected_styles.items():
+        assert styles[selector] == expected, (selector, "native", expected, "Space", styles[selector])
+
+
+def exercise_space(page):
+    find = page.locator
+    badge = find("#yuRoleChange")
+    assert "Studio Server" in badge.inner_text()
+    badge.click()
+    check_panel(page, "#yuRoleOverlay", centered=False)
+    page.get_by_text("Parallel transfers", exact=True).click()
+    find("#yuParallelError").wait_for(state="attached")
+    page.wait_for_function("document.querySelector('#yuParallelError').textContent !== 'Loading…'")
+    error = find("#yuParallelError").inner_text()
+    assert not error and find("#yuParallelSave").is_enabled(), error
+    assert find("#yuParallelFields input").count() == 6
+    check_panel(page, "#yuParallelSettings")
+    find("#yuParallelSettings header button").click()
+
+    find(".hds-sync-now").click(trial=True)
+    find(".hds-upload-sync-details > summary").click()
+    check_panel(page, ".hds-upload-sync-detail-panel", centered=False)
+    find(".hds-sync-sources").click()
+    find("#hdsSyncSources").wait_for()
+    page.get_by_text("Delivery status", exact=True).click()
+    check_panel(page, "#yuProjectActivity")
+    find("#yuProjectActivity [data-devices]").click()
+    find("#yuActivityDevices article").first.wait_for()
+    check_panel(page, "#yuActivityDevices")
+    find("#yuActivityDevices [data-close]").click()
+    find("#yuProjectActivity [data-close]").click()
+
+    # Use the native dialog factories, never an imitation of their markup.
+    page.evaluate("yuQueueScheduleDialog().showModal()")
+    check_panel(page, "#yuQueueScheduleDialog")
+    find("#yuQueueScheduleDialog [data-close]").click()
+    page.evaluate("yuQueue.push({title:'Example'}); yuOpenDuration(yuQueue.length-1)")
+    check_panel(page, "#yuDurationDialog")
+    find('#yuDurationDialog [aria-label="Close"]').click()
+
+    for kind, cancel in (("Confirm", False), ("Prompt", None)):
+        page.evaluate("kind => {window.choice = window['__yu'+kind+'Hook']('Example');}", kind)
+        check_panel(page, ".yu-hook-dialog")
+        find(".yu-hook-dialog .secondary").click()
+        assert page.evaluate("window.choice") is cancel
+
+    # Unlike centered modals, the inline editor tracks the clicked control.
+    page.evaluate("yuOpenCellEditor({title:'Example'},'title',document.querySelector('#yuRoleChange'),false)")
+    cell = check_panel(page, "#yuCellEditor", centered=False)
+    for axis, prop in (("x", "left"), ("y", "top")):
+        anchor = find("#yuCellEditor").evaluate("(d, prop) => parseFloat(d.style[prop])", prop)
+        assert abs(cell[axis] - anchor) < 1, ("editor moved away from anchor", cell)
+    find("#yuCellEditor header button").click()
+    for view in ("drive", "files", "history", "queue"):
+        tab = find(f'[data-yu-view="{view}"]')
+        tab.click()
+        assert tab.get_attribute("aria-pressed") == "true", view
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), view
+        if view == "drive":
+            # Reserve space for the mobile host controls and simulate a long Inbox.
+            toolbar = 72 if page.viewport_size["width"] < 500 else 0
+            page.evaluate("""height => {
+                document.querySelector('#workspace').style.setProperty('--yu-mobile-toolbar', height+'px');
+                document.querySelector('#yuDrivePickerBody').style.minHeight = '200vh';
+            }""", toolbar)
+            target = find("#yuDriveQueueTarget button")
+            page.wait_for_function("yuCollectionLoaded && !window._yuDriveLoading")
+            assert target.evaluate("""button =>
+                document.querySelector('#yuDriveImportFooter').getBoundingClientRect().top >=
+                button.getBoundingClientRect().bottom
+            """), "Footer hides New queue"
+            target.click(trial=True)
+            page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+            for selector in ("#yuDeleteSelectedPackages", "#yuImportSelected"):
+                box = find(selector).bounding_box()
+                assert box and box["height"] > 0 and box["y"] >= 0, selector
+                assert box["y"] + box["height"] <= page.viewport_size["height"] - toolbar, (selector, box)
+                assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"], (selector, box)
+            page.evaluate("window.scrollTo(0, 0)")
+        if view == "history":
+            search = find("#yuHistorySearch")
+            search.click(trial=True)
+            assert search.bounding_box()["width"] > 100
+            find("#yuHistoryCollection").click(trial=True)
+
+
+def smoke(source, bundle):
+    html = render_native(source)
+    assets = {p.relative_to(bundle).as_posix(): p.read_text()
+              for p in bundle.rglob("*") if p.suffix in {".html", ".css", ".js"}}
+    script = load_mount()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get("CHROME_PATH"),
+                                     args=["--disable-background-networking", "--disable-sync",
+                                           "--host-resolver-rules=MAP * ~NOTFOUND"])
+        for width, height in ((1756, 774), (834, 738), (390, 758)):
+            reads = fixtures()
+            for profile in ("native", "Space with reset"):
+                print(f"{width}x{height} {profile}", flush=True)
+                page = browser.new_page(viewport={"width": width, "height": height},
+                                        has_touch=width < 500, offline=True, service_workers="block",
+                                        reduced_motion="no-preference")
+                page.set_default_timeout(4000)
+                errors = []
+                page.on("pageerror", lambda exc: errors.append(str(exc)))
+                try:
+                    if profile == "native":
+                        open_native(page, source, html, reads, errors)
+                        native = measure_workspace(page)
+                    else:
+                        mount(page, assets, script, reads, errors)
+                        compare(native, measure_workspace(page))
+                        exercise_space(page)
+                        errors.extend(page.evaluate("window.unexpected"))
+                    assert not errors, errors
+                finally:
+                    page.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    if not os.environ.get("YTFUSION_SRC") or len(sys.argv) != 2:
+        sys.exit('Export YTFUSION_SRC and run python3 visual-parity.py "$NATIVE_OUT" after extraction.')
+    smoke(Path(os.environ["YTFUSION_SRC"]).resolve(), Path(sys.argv[1]))

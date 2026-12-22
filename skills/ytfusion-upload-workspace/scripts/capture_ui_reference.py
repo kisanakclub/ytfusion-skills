@@ -35,7 +35,8 @@ SOURCE_FILES = (
     'src/static/js/yt_video_duration.js', 'src/static/css/yt_drive_workspace.css',
     'src/static/js/yt_project_activity.js', 'src/static/css/yt_project_activity.css',
     'src/static/css/yt_drive_inbox.css', 'src/static/css/yt_channel_queue.css',
-    'src/static/css/yt_queue_schedule.css',
+    'src/static/css/yt_queue_schedule.css', 'src/static/js/yt_parallel_settings.js',
+    'src/static/css/hds_selection_focus.css',
 )
 
 
@@ -324,7 +325,10 @@ async def capture(args):
         await guide.locator('.yuf-motion[aria-label="Pause animation"]').evaluate_all(
             '(buttons) => buttons.forEach(button => button.click())')
         await guide.screenshot(path=str(output / 'how-it-works-desktop.png'))
+        await page.set_viewport_size(dict(width=390, height=758))
+        await guide.screenshot(path=str(output / 'how-it-works-mobile.png'))
         await guide.locator('[data-close]').click()
+        await page.set_viewport_size(dict(width=1440, height=1100))
 
         # A prepared source belongs in the In queue facet, but its badge must
         # not claim executor acceptance. This state is distinct from the two

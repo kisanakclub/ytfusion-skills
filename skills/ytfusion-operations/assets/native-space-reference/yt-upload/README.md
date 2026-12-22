@@ -5,12 +5,10 @@ before deployment. It replaces the legacy launch and retry branches in
 the base code. Follow [the setup checks](../../../references/native-space.md#build-and-check-the-upload-space)
 and see [verified scope](../STATUS.md).
 
-The reusable supporting code behind a Muse Space that embeds the
-original YtFusion **YT Upload** workspace: the native frontend bundled
-byte-for-byte from the YtFusion repo, driven through a fixed
-host-side connector to the native backend on its private Unix
-socket. A new Muse instance can rebuild this integration from this
-package without rewriting the adapter layer.
+The Space renders YtFusion **YT Upload** with native templates, scripts
+and styles from the assigned commit. A fixed host connector calls the
+native backend through its private Unix socket. The mount supplies the
+Space integration and isolates the workspace from the host CSS reset.
 
 Regenerate from the assigned YT Upload source and record its revision and
 file hashes in the extraction manifest.
@@ -93,8 +91,10 @@ static JS/CSS from `<SOURCE_REPO>` at `<GIT_REV>` and emits:
   inlined and the recorded Jinja substitutions applied;
 - `inline.js` — the template's inline script (its closing tag is
   located dynamically, never by a stale line count);
-- `css/*.css`, `js/*.js` — byte-for-byte copies, in the template's
-  own load order;
+- `css/upload-base.css` derives the shared theme, typography, controls,
+  container and workspace variables from the native templates and styles.
+  Linked JS and CSS files are copied in native load order, including
+  `hds_selection_focus.css`. Inline blocks retain their place in the cascade.
 - `manifest.json` — provenance + adaptations + gaps
   (see [manifest format](extraction/manifest-format.md));
 - `assets.ts` — the generated string module the client imports.
@@ -190,7 +190,29 @@ projects, change a real job or delete footage.
 ## Part 3 — mount/
 
 `mount.ts` is the only client-side glue around the bundled native
-frontend; it contains no native business logic.
+frontend. Use the matching mount and assets together. The extractor checks
+both load orders. The mount rejects missing assets before touching the viewer.
+
+### Check native rendering on updates
+
+Run the offline comparison when the template, mount or layout changes.
+Keep `YTFUSION_SRC` exported from extraction. Use Jinja2, Python Playwright,
+Chromium and Node 24. Set `CHROME_PATH` if using an installed browser.
+
+```sh
+python3 "$KIT/yt-upload/fixtures/visual-parity.py" "$NATIVE_OUT"
+```
+
+The test renders the actual Jinja page and compares it with the extracted
+Space under a host CSS reset on desktop, tablet and mobile. Check the
+[dialog and mobile criteria](../../../../ytfusion-upload-workspace/references/ui-reference.md#dialog-and-mobile-checks)
+in the deployed viewer too. Use a mount without a second theme, wrapper
+padding or navigation. Set `--yu-mobile-toolbar` to the measured host overlay
+height, including `0px` when the host already reserves its space. Safe area
+is handled separately. Preserve any host SDK bindings and recovery overlay.
+When native fails too, correct the native implementation and rebuild.
+
+### Mount behavior
 
 - **Header and project links.** Only the Space mount omits the host's **Folder HDS**
   trigger and dialog before native scripts run. A normal open makes no request

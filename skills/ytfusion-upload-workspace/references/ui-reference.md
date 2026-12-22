@@ -37,7 +37,8 @@ scheduling or write is needed to populate a screenshot.
   Compare computed margins and position with native. A host margin reset can
   move a native modal to the top left even with its stylesheet loaded.
   Check backdrop, focus, scrolling and Close or Cancel without submitting.
-- For [How it works](ui/how-it-works-desktop.png), use the read-only map from
+- For How it works on [desktop](ui/how-it-works-desktop.png) and
+  [mobile](ui/how-it-works-mobile.png), use the read-only map from
   `_yt_flow_guide.html`, `yt_flow_guide.css` and `yt_flow_guide.js`. Keep the
   animated HDS export, chosen uploader and matching receipt fictional. On a
   narrow screen verify that real host navigation leaves the last control reachable.

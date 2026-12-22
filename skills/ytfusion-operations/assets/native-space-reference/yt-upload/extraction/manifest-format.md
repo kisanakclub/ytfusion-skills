@@ -46,8 +46,9 @@ matches its bytes is not trustworthy — regenerate it.
   client tree (the prefix follows the consuming project's layout).
 - `source` — path of the origin file inside the source repo. For
   derived files (template skeleton, inline script, extracted style
-  blocks) the source names the template and the exact block/line range
-  it was cut from.
+  blocks) the source names the template and the selected blocks.
+  `css/upload-base.css` records both the base theme and the workspace styles
+  used to generate scoped rules. Host navigation and session markup stay out.
 - `sha256` / `bytes` — hash and size of the BUNDLED bytes (after any
   recorded substitution), so a reviewer can verify a shipped bundle
   against the manifest without the repo.
@@ -70,8 +71,9 @@ substitution, and every substitution is recorded:
 
 Rules of the pattern:
 
-- No silent edits. If it is not in `jinja[]`, the bundled bytes are
-  identical to the source bytes and the `files[]` hash proves it.
+- Record Jinja substitutions here. Derived CSS is identified by its inputs in
+  `files[]`. Linked static files must match their source bytes. Check the
+  mount order against the template, including deferred scripts and partials.
 - Substitutions resolve server-side template constructs (`url_path()`,
   `{{ variables }}`, includes) to the values the root-mounted native
   deployment itself would produce, or to an explicit neutral value
