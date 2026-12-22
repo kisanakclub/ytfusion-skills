@@ -18,6 +18,7 @@ version change; retain the resolved policy so later jobs do not rediscover it.
 | Accepted result/history/Drive sync | journal callbacks, `_hds_record_upload_receipt` and `_hds_merge_drive_receipt` in `src/app.py` (read targeted definitions, never import the app); `make_receipt`, `save_receipt`, `sync_receipts` in the bridge |
 | History identity/location and cleanup | `src/hds_upload_collection.py`, `src/hds_upload_state.py`, `src/hds_drive_system.py`, `src/hds_upload_cleanup.py`, `UploadQueue._finalize_video_cleanup` |
 | HDS Batch manual status selection | `hbBulkSetUploadStatus`, `hbUpdateBulkUploadStatus` in `src/templates/hds_batch.html`; existing `hds_youtube_upload_history`, `_hds_mark_manual_uploaded` and `hds_allow_reupload` in `src/app.py` |
+| Project ID migration and review | `src/hds_upload_identity.py`, `src/hds_status_sync.py`, `src/hds_sync_review.py` and the native [sync controls](yt-upload.md#check-sync-and-resolve-project-history) |
 
 Preserve this order: user assignment and explicit per-job choices override the
 applicable package/channel defaults; missing values get the installed workflow's
@@ -273,8 +274,21 @@ read it back. Updating text is not a substitute for the immutable upload receipt
 On the source device, normal YtFusion receipt sync merges recognized facts into
 the matching project's history. Its reconciliation can move the matching project
 to `_pernah_upload` when source revision/ownership and activity checks pass.
-Saved cleanup intent then governs eligible footage/final files; a receipt alone
+Saved cleanup choices govern eligible footage and finals. A receipt alone
 does not grant deletion permission or create a cleanup plan.
+On APFS, a changed device number can be recognized for new footage selections
+when the saved volume, folder, project and all file identities still match
+and no final needs removal. For older selections without volume evidence,
+open **Last sync** on the source device after that change. Check the project
+and file count under [Storage → Local footage](yt-upload.md#review-footage-on-the-source-device),
+then select **Manage files**. **Cleanup paused** leaves footage
+available for review. **Kept by choice** records a saved Keep decision.
+**Cleanup history** lists past results without retrying cleanup. A
+recommendation requires a matching
+upload with a video ID and the same source revision in that local folder.
+A manual mark, a linked project's history or an archive path alone cannot
+justify it. Confirm only authorized footage once editing and rendering are
+finished. Never rewrite the saved selection to force a retry.
 
 This source-side work requires the owning collection/device to be available and
 its existing sync/cleanup workflow to run. The executor VM must not start native

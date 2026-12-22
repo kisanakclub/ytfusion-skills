@@ -17,6 +17,76 @@ Those documents describe a dated implementation; confirm relevant behavior in
 when the installed version differs. Do not treat historical audit steps as new
 work to repeat.
 
+## Check sync and resolve project history
+
+Select **Last sync** or the current status beside **Sync now** in the
+native YT Upload header. The overview reads saved results.
+
+- Under **Sync complete** or the current sync state, expand the source
+  details. Check the timestamps for **Drive files**, **Upload history**
+  and **Device reports**, plus any failures, before reporting an update.
+  The first successful check saves a baseline.
+- In **Projects & uploads**, open **Delivery status** for all projects.
+  Expand the job count to see which device reported each job. Stale reports
+  appear under **Unverified activity**. **Previously uploaded** and **In Drive**
+  open matching project lists. A project can appear in both lists.
+- In **Storage**, check free space on this device. Open **Cleanup history**
+  for past results. **Local footage** appears when there are files to review.
+
+Open the device name menu for **Manage devices** and **Parallel transfers**.
+The folder icon opens **Folder HDS** and the question mark opens
+**How it works**. The folder name and help label appear when space allows.
+
+Expand **What changed** for counts and examples of recorded uploads,
+reopened or archived projects, linked histories and changes to the Drive
+package list. **Recent changes** can show earlier results. Use their
+timestamps. A cached result cannot confirm
+that nothing has changed, and a package missing from a list does not prove
+deletion.
+
+**Sync now** also checks whether older projects on this device can
+safely receive a portable ID. Copy hidden files when moving HDS folders.
+An active project or conflicting evidence can postpone migration.
+
+**Unlinked history** retains unmatched receipts. The app checks them again
+when a matching folder, package or active job appears. Keep the receipts.
+In **Review list**, expand a row to inspect both IDs. **Select eligible**
+applies only to unambiguous suggestions. Confirm **Link histories** or
+**Keep separate** only for authorized pairs. Check any remaining rows after a
+partial result. A similar title or even the same video cannot establish
+project ownership by itself.
+
+### Review footage on the source device
+
+Under **Storage → Local footage**, verify the project name and file count
+before choosing **Manage files**. **Cleanup paused** means automatic checks
+stopped cleanup.
+**Kept by choice** records the saved Keep decision. A failed cleanup can
+also appear under **Needs attention → Review files**. Open
+**Storage → Cleanup history** to read results without retrying any job.
+Its **Manage files** action opens the specific local review.
+
+Use **Open project** to inspect **Video Footage** in a new tab, or the
+Batch name to locate the matching row. Return to the original dialog to
+review the files. A device report or **Project unavailable** means the
+local source could not be confirmed. Never substitute a same-titled folder.
+
+Compare **Previously uploaded**, the channel and the time with the assigned
+video. **Marked as uploaded** is a manual entry. A matching local upload
+and saved source revision can prompt a suggestion to delete footage or
+move it to Trash after editing and rendering are finished. The suggestion
+grants no permission. Verify the assignment and any need for another render.
+
+**Keep files** cancels cleanup for the remaining footage. **Retry cleanup**
+rechecks an unchanged selection. If storage or the project changed, the
+dialog opens the list. Verify the device, project, files and authorization
+before **Review & delete** or **Review & move to Trash**. Check the count
+and confirm only the authorized action. Deletion is permanent. For a changed
+mixed selection, **Review cleanup** shows each file's action. If the list
+changes or the 15-minute review expires, inspect the refreshed list
+again. Leave unverified files in place. These actions leave final videos,
+Drive packages, YouTube videos and upload history alone.
+
 ## Read completion and publication separately
 
 **Completed** shows a single job count on local and VPS queues. Expand it
@@ -52,8 +122,10 @@ switches. Never derive a token from repository history.
 Open **Startup** (`#startup`) for launch notifications and **YT Upload**
 (`#yt-upload`) for channel scope, upload events, reminders and message details.
 Use **Activity** (`#activity`) to check upload deliveries.
-The YT Upload header links to `/telegram#yt-upload`. Its **Telegram · Upload on**
-or **Telegram · Upload off** label reflects only the upload switch.
+The paper plane in the Private YT Upload header opens `/telegram#yt-upload`.
+Its tooltip and accessible name show **Telegram · Upload on** or
+**Telegram · Upload off** for the upload switch alone. If the shortcut says
+**Check settings**, verify the switch on the Telegram page.
 Sign in on the registered HTTPS dashboard of the target Private VPS or
 on localhost to manage settings and run authorized tests. A VPS checks
 its own enabled YtFusion dashboard domains. Other signed-in sessions can
@@ -190,7 +262,8 @@ messages and reminders. Do not cycle it to test delivery.
   or other update consumer.
 - **Startup → Startup notification** applies from the next backend launch.
   **Overview → Device name** overrides the name for Telegram only.
-  **YT Upload → Devices → Edit this device** sets the shared display name.
+  In YT Upload, select the device name and **Manage devices → Edit this
+  device** to set the shared display name.
   Clear it to return to automatic naming without changing the device ID.
   A VPS uses its safe hostname or, for numeric provider names, a unique
   dashboard subdomain when available. With **Show device name** and Startup
@@ -319,7 +392,10 @@ additions. Polling, retries, restart or reopen must not redraw accepted dates.
 Append after the existing tail, preserve explicit per-video choices, and reject
 stale previews instead of overwriting an updated queue.
 
-The standard native host shares one download/upload/cleanup worker across queues;
+Read **Parallel transfers** and **Global schedule** for the current device.
+Total, YouTube and per-channel limits constrain concurrent work. The estimate
+uses up to 20 recent completed transfers with reliable timing for this owner,
+or a configured estimate when no samples are available.
 Pause/Resume belongs to the chosen queue and Pause lets the current video finish.
 Capacity reservations are advisory, not guaranteed completion times or a lock
 across independent hosts. Muse uses this same native controller with
@@ -368,9 +444,23 @@ not construct a second uploader. The source of the worked sequence is
    then append `videoFile`). Retain file
    revision, manifest identity, reviewed metadata/defaults and existing playlist.
 3. In the native browser, **Drafts → Schedule N drafts** previews all drafts
-   for that queue. **Select drafts** scopes scheduling, playlist edits and removal to the checked drafts. An explicitly dated draft keeps its date. Otherwise the preview follows pending jobs in that queue. Clearing the queue frees earlier future dates. Other browser drafts do not reserve transfer slots. Local bulk scheduling starts with **Custom date**. Choose **Channel schedule** to follow channel history. **Add N videos
-   to queue** admits the reviewed drafts. A fresh queue starts paused. Appending
-   to a queue with waiting or running jobs preserves its run state. Use
+   for that queue. **Select drafts** scopes scheduling, playlist edits and
+   removal to the checked drafts. Other browser drafts reserve no transfer slots.
+   For an undated, unscheduled transfer use **When ready** for the next eligible
+   start after checks and the required queue interval, **Continue schedule** to follow an
+   existing pattern, or **Set date & time** for a lower bound in WIB.
+   Review the effective times, including minimum intervals for Private and
+   Unlisted. For **Schedule on YouTube**, review the future publication time
+   against existing work and estimated transfer times. Adjust new drafts
+   when the gap is too small. Keep the original plan for earlier videos.
+   **Add N videos to queue** saves a new queue for a separate Start.
+   Use **Add & start** only for an idle queue with authorization to start.
+   An active queue continues automatically and a paused queue stays paused.
+   Local **Prepare next batch** keeps new drafts separate until an explicit
+   Start. Local rescheduling from the overview affects Scheduled drafts only.
+   Choose a new future time for an expired Scheduled draft or interrupted upload.
+   Use **Retry** and **Stop** within Device Activity for the indicated rows.
+   A transfer attached to a draft has its own controls. Use
    **Queued → Edit schedule** for jobs already waiting on the server.
    In **Reorder**, review the thumbnail, title and time at each position before **Save order**. For a scheduled server queue, choose **Publish slots** to swap release times or **Upload order** to change transfer order.
    Reuse/create the native channel queue with the selected publication mode.
@@ -378,6 +468,13 @@ not construct a second uploader. The source of the worked sequence is
    `publish_at` in RFC3339 UTC, and the native transfer-start plan. The handler
    stores private + publishAt. Upload now and publish later are separate choices.
    Send one queue per `channel_queue_post` with the reviewed jobs and pause policy.
+   For native queue preview pass the queue ID, mode, timing choice and proposed
+   jobs. On compatible hosts, `when_ready: true` on each admitted job lets the
+   server resolve the start after checks. For an adjusted When ready slot,
+   send its previewed start as `reviewed_not_before` in ISO 8601 format.
+   This preserves the gap even if the previous transfer finishes during checks.
+   Omit both fields for Scheduled.
+   Only **Add & start** requests `start_if_idle: true` on the batch jobs.
    Generate one random 32-character lowercase hexadecimal `submission_id` per
    confirmed batch. Keep the ID and exact payload together across retries.
 4. Match the submission ID and queue ID in `channel_queue_get` → `queues[].booking`.

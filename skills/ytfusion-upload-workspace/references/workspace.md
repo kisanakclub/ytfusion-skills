@@ -200,7 +200,7 @@ for queue evidence, refresh times and full metadata before Add.
 Open the Inbox on **Newest in Drive**. Sort by the creation time of the
 metadata file when the index has it, with the manifest's recorded creation time
 as fallback. Show the same date in the **Drive added** column (native
-**Masuk Drive**), with a labeled row on mobile. The column header switches between
+**Added to Drive**), with a labeled row on mobile. The column header switches between
 newest and oldest. Put undated packages after dated results. Editing a title,
 thumbnail, or upload status does not give a package a new arrival date. In the
 Status cell for a queued video, show its assigned worker and YouTube channel
@@ -288,8 +288,15 @@ a second user-defined execution schedule. Private/unlisted retain their explicit
 visibility and use upload-start timing. These are publication policies within an
 upload task, not different agent assignment types.
 
-Show first date, day interval and applicable clock controls together, with WIB
-and a per-video preview. Native supports fixed or inclusive random whole-day gaps
+Offer **When ready** on undated transfer queues. Use **Continue schedule**
+when inheriting a pattern and **Set date & time** for an explicit lower bound.
+Show the time grid for custom times. Scheduled always uses a future YouTube
+publish time. Preview effective WIB times including previous jobs and retain
+earlier slots on append. Keep Video duration compact with expandable details.
+Use **Add to drafts** in Inbox. **Add to queue** on an idle queue waits for
+Start. **Add & start** also requests execution after checks and metadata sync.
+Appending preserves an active or paused queue. Expose only supported actions.
+Native supports fixed or inclusive random whole-day gaps
 1–365; public/scheduled clocks support fixed/random ranges, private/unlisted a
 fixed clock. Sample dates once and save that preview, pattern and per-job gaps
 atomically. Append after the saved tail, retain explicit overrides and reject

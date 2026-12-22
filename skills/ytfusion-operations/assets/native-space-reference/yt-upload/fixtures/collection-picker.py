@@ -13,8 +13,8 @@ from playwright.sync_api import sync_playwright
 
 def smoke(bundle):
     mount = (Path(__file__).resolve().parents[1] / "mount/mount.ts").read_text()
-    # Run the real adapter with only the native collection script. The other
-    # scripts start data loads that have no place in a header test.
+    # Use the native header modules that work offline. Leave out scripts that
+    # start data loads, including the sync controller.
     code = subprocess.check_output([
         "node", "--input-type=module", "-e",
         "import {stripTypeScriptTypes} from 'node:module';"
@@ -22,7 +22,10 @@ def smoke(bundle):
         "process.stdout.write(stripTypeScriptTypes(readFileSync(0, 'utf8'), {mode:'transform'}));",
     ], input=mount, text=True)
     code = "\n".join(line for line in code.splitlines() if not line.startswith("import "))
-    assets = {key: (bundle / key).read_text() for key in ("skeleton.html", "js/hds_collection_location.js")}
+    assets = {key: (bundle / key).read_text() for key in (
+        "skeleton.html", "js/hds_collection_location.js", "js/hds_project_links.js",
+        "js/yt_flow_guide.js", "css/yt_flow_guide.css", "css/hds_upload_sync.css",
+    )}
     assert "data-hds-location-open" in assets["skeleton.html"]
     assert 'id="hds-location-dialog"' in assets["skeleton.html"]
     with sync_playwright() as p:
@@ -53,12 +56,34 @@ def smoke(bundle):
             mountNativeWorkspace(document.getElementById('workspace'));
         """)
         assert page.locator('script[data-native-asset="js/hds_collection_location.js"]').count() == 1
-        assert not page.locator('[data-hds-location-open], #hds-location-dialog').count()
+        assert not page.locator('[data-hds-location-open], #hds-location-dialog, #yuTgOpen').count()
         for item in ('yuDiskSpace', 'hdsUploadFreshnessSlot', 'yuInboxCollection',
                      'yuFilesCollection', 'yuHistoryCollection', 'yuQueueCollection'):
             assert page.locator('#' + item).count() == 1, item
+        for key in ("css/yt_flow_guide.css", "css/hds_upload_sync.css"):
+            assert page.locator(f'style[data-native-asset="{key}"]').count() == 1
+        page.locator('.yu-header-help').click(timeout=3000)
+        assert page.locator('#yuFlowGuide[open]').is_visible()
+        source = page.locator('#yuFlowGuide [data-place=source]')
+        source.click(timeout=3000)
+        assert source.get_attribute('aria-expanded') == 'true'
+        page.locator('#yuFlowGuide .yuf-close').click(timeout=3000)
+        # Some native dialogs are mounted directly on the document body.
+        assert page.evaluate("""() => {
+            const report = document.body.appendChild(document.createElement('div'));
+            report.innerHTML = HdsProjectLinks.html({
+                ref: {projectType:'batch', batchKey:'demo', projectKey:'example'},
+                local:true, uploaded:true
+            });
+            return report.innerText.trim() === 'Previously uploaded' &&
+                [...report.querySelectorAll('a')].every(a => !a.getClientRects().length);
+        }""")
         assert not page.evaluate('window.requested')
-        assert page.evaluate("async () => (await fetch('/api/hds/collection-location')).status") == 501
+        for method, path in [('GET', 'collection-location'), ('POST', 'yt_upload/project_links'),
+                             ('POST', 'yt_upload/cleanup/footage')]:
+            assert page.evaluate("""async ([method, path]) =>
+                (await fetch('/api/hds/' + path, {method})).status
+            """, [method, path]) == 501, path
         assert not errors, errors
         browser.close()
 

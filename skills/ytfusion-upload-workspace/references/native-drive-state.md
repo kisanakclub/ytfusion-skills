@@ -78,6 +78,14 @@ keep the work visible and unavailable for selection until reconciled. Successful
 file or receipt sync cannot mark peer coverage complete. Keep each evidence
 group's source-check time separate.
 
+Read the current `reviewCount` from the native status projection. A null count
+means the check was unavailable. `unlinkedCount` describes preserved history
+with no current action. Do not count old job results or duplicated packages
+as additional conflicts. Only server-approved `bulkEligible` pairs belong in
+**Select eligible**. Revalidate each submitted pair and report partial
+results. A transfer fingerprint can help compare rows. It never authorizes
+linking histories, admitting an upload or deleting a file.
+
 ## One projection for rows, facets and actions
 
 Follow native `pendingYouTube`: `kind == youtube`, state in `queued`, `running`,

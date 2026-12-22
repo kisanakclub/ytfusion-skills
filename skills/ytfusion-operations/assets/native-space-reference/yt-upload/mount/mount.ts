@@ -2522,42 +2522,38 @@ const BASE_THEME_CSS = `
   --yu-inbox-unavailable: var(--text-muted);
   margin: auto;
 }
-@media (max-width: 720px) {
-  /* The native header "more" menu is absolutely positioned with
-     right:0 against its <details>; at phone width the audit's
-     capture geometry placed the open menu past the viewport edge
-     and its items (Status cleanup / Delivery status / Devices /
-     Parallel transfers / How it works) were unreachable. CSS alone
-     cannot anchor it reliably (a fixed menu's static top lands
-     off-screen in this shell), so the mount glue positions the
-     open menu from the summary's real rect on toggle — see
-     installHeaderMenuPositioner. */
+/* Keep project status labels, including in body-mounted dialogs. The
+   Single and Batch editor pages are unavailable in the Upload Space. */
+a[href^="/fitur_tambahan/home_design_studio?"],
+a[href^="/fitur_tambahan/hds_batch?"] {
+  display: none !important;
 }
 `;
 
 const CSS_ORDER = [
   "css/hds_gallery_controls.css",
   "css/template-inline.css",
-  "css/drive-help.css",
+  "css/yt_flow_guide.css",
   "css/yt_drive_workspace.css",
+  "css/template-completed.css",
+  "css/drive-help.css",
+  "css/drive-migration.css",
+  "css/hds_collection_location.css",
+  "css/hds_storage_guide.css",
   "css/yt_channel_queue.css",
   "css/yt_queue_schedule.css",
   "css/yt_drive_inbox.css",
   "css/yt_project_activity.css",
-  "css/hds_collection_location.css",
-  "css/hds_storage_guide.css",
+  "css/hds_upload_sync.css",
 ];
 
-// Template load order (yt_upload.html): head script, content-block
-// scripts, then the block-scripts tags in document order.
+// Native execution order. The collection and storage partials use defer.
 const JS_ORDER = [
   "js/hds_gallery_controls.js",
   "js/hds_time.js",
   "js/drive-help.js",
   "inline.js",
-  "js/hds_collection_location.js",
-  "js/hds_storage_guide.js",
-  "js/hds_finder_check.js",
+  "js/hds_project_links.js",
   "js/yt_title_tools.js",
   "js/yt_video_duration.js",
   "js/yt_thumbnail_hover.js",
@@ -2580,7 +2576,9 @@ const JS_ORDER = [
   "js/yt_queue_order.js",
   "js/yt_flow_guide.js",
   "js/hds_upload_sync.js",
-  "js/hds_upload_cleanup.js",
+  "js/hds_collection_location.js",
+  "js/hds_storage_guide.js",
+  "js/hds_finder_check.js",
 ];
 
 let mounted = false;
@@ -2592,48 +2590,6 @@ let heldInfo: HeldJobInfo | null = null;
 export function setHeldJobInfo(info: HeldJobInfo | null) {
   heldInfo = info;
   if (info) annotateHeldRow(info);
-}
-
-// Phone-width placement for the native header "more" menu: at
-// <=720px, position its dropdown from the summary's actual
-// viewport rect (fixed, clamped inside the viewport, just under
-// the button) so every item stays reachable. The native CSS
-// anchors the closed menu to the details' right edge; in the
-// phone header layout the summary can sit at the far left (it
-// does while the workspace loads), which would park the closed
-// menu's box off the left edge of the viewport — so the clamped
-// geometry is applied once at install as well as on every open.
-// Above 720px any inline placement is cleared and the native
-// anchoring rules. Presentation-only adapter glue; the menu
-// items and their native handlers are untouched.
-function installHeaderMenuPositioner(root: HTMLElement) {
-  const details = root.querySelector<HTMLDetailsElement>(".yu-header-more");
-  const summary = details?.querySelector<HTMLElement>("summary");
-  const menu = details?.querySelector<HTMLElement>(":scope > div");
-  if (!details || !summary || !menu) return;
-  const place = () => {
-    if (window.innerWidth > 720) {
-      menu.style.position = "";
-      menu.style.left = "";
-      menu.style.right = "";
-      menu.style.top = "";
-      return;
-    }
-    const rect = summary.getBoundingClientRect();
-    const width = menu.offsetWidth || 190;
-    const left = Math.max(
-      8,
-      Math.min(rect.right - width, window.innerWidth - width - 8),
-    );
-    menu.style.position = "fixed";
-    menu.style.left = `${Math.round(left)}px`;
-    menu.style.right = "auto";
-    menu.style.top = `${Math.round(rect.bottom + 6)}px`;
-  };
-  details.addEventListener("toggle", () => {
-    if (details.open) place();
-  });
-  requestAnimationFrame(place);
 }
 
 export function mountNativeWorkspace(root: HTMLElement) {
@@ -2679,7 +2635,6 @@ export function mountNativeWorkspace(root: HTMLElement) {
   // Drive's Source folder filter is independent of this installation setting.
   root.querySelectorAll("[data-hds-location-open], #hds-location-dialog")
     .forEach(element => element.remove());
-  installHeaderMenuPositioner(root);
 
   // Probe whether inline handler attributes execute at all in this
   // viewer (CSP script-src-attr) before anything strips them.

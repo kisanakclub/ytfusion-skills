@@ -1,0 +1,39 @@
+{
+  "source_repository": "https://github.com/kisanakclub/Yt_FusionX",
+  "source_commit": "6719c7922b259b6311ee3f4e11634574b079582d",
+  "source_has_local_changes": false,
+  "synthetic_data": true,
+  "edition": "private",
+  "scope": "Native YT Upload header only. Offline Chromium with intercepted requests. No Space extraction or runtime deployment.",
+  "source_sha256": {
+    "src/templates/base.html": "bd83cb86c17143c1fb5afcb315951badd6b332ce885b60950d71bc68bdd17d09",
+    "src/templates/yt_upload.html": "1c1b6be256c15ed3d3e7ed8e0b98521e79190bb4e4a565d034523a0e7b52fd81",
+    "src/templates/partials/hds_collection_location.html": "847424837f9cc6ab96ecc48012c2af2d78372e94e2825ddbf4d2353d6c216f5e",
+    "private_features/templates/yt_telegram_shortcut.html": "5232e6b401e8d1c5a75d88d2e2948768e0825ce5173e2e0dbffc71e2949a55ed",
+    "src/static/css/yt_drive_workspace.css": "bfd79d1a5efd75f2a277634f4d34ad9acc52b2fd46715dee2ce6ec0b63475611",
+    "src/static/css/yt_drive_inbox.css": "c011a86953e81522267ba321ee8e1febefc11421c666893a35a7853aa839a471",
+    "src/static/css/hds_upload_sync.css": "a81ef3650f6a949e2ce760d132d3229a9ff2d53cf4cc3902f2f5a48528acb1d7",
+    "src/static/css/yt_project_activity.css": "11e3102d0e57bbe06007e3ab8d9107b4d1252bb925d35d8285b259074fd61ed0",
+    "src/static/css/hds_collection_location.css": "89ff022769237bba1a7e095f34c4458cb4c6fa13b9057a9efd5680764b556ea6",
+    "src/static/js/hds_collection_location.js": "881200fc9a57ca7472a4ca19a6a8529bb5cc48a8c203286993458ecde3475654",
+    "src/static/js/yt_drive_jobs.js": "672eb4eaa64e47844c209fa212f6c57076da50ba34c993901d0a8d0543b60e06",
+    "src/static/js/hds_upload_sync.js": "d7c7ef0e9de295376e5f530a51f6dbe57d093d0f15347a1645ba5ce5b42a5f3b",
+    "src/static/js/yt_project_activity.js": "0e288117735a423932c8cd12b7b7d52c93ee7b1ff03c82d4d673cec25ebed048"
+  },
+  "images": {
+    "desktop.png": {
+      "viewport": [
+        1205,
+        690
+      ],
+      "sha256": "bcdb94c906ac8ca7a2620746faac79d44bc16873d1adf9654f3ae50a0737451d"
+    },
+    "mobile.png": {
+      "viewport": [
+        390,
+        844
+      ],
+      "sha256": "45e5e23cad38281cb06134d7e2a9d95237e09ed24b38f9596928fa2d7de8c8b3"
+    }
+  }
+}

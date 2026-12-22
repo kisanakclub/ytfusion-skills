@@ -33,7 +33,7 @@ if actual_rev.lower() != REV.lower() or changed:
 # The extraction anchors apply to this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-_expected_template_sha256 = "2eba13cefd4d1fa71d3fa0e25afb431bd2dbf2e9c6617b07c9daca1655096090"
+_expected_template_sha256 = "1c1b6be256c15ed3d3e7ed8e0b98521e79190bb4e4a565d034523a0e7b52fd81"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
@@ -64,7 +64,7 @@ def copy_file(rel_src: str, rel_out: str):
     return data
 
 JS = [
-    "hds_gallery_controls.js", "hds_time.js",
+    "hds_gallery_controls.js", "hds_time.js", "hds_project_links.js",
     "yt_title_tools.js", "yt_video_duration.js", "yt_thumbnail_hover.js",
     "yt_completed_groups.js", "yt_publication.js", "yt_upload_progress.js", "yt_drive_migration.js",
     "upload_sync_tooltip.js", "yt_drive_jobs.js", "yt_video_editor.js",
@@ -72,16 +72,16 @@ JS = [
     "yt_queue_schedule.js", "yt_drive_inbox.js", "yt_drive_package_delete.js",
     "yt_extended_package.js", "yt_project_activity.js",
     "yt_parallel_settings.js", "yt_queue_order.js", "yt_flow_guide.js",
-    "hds_upload_sync.js", "hds_upload_cleanup.js",
+    "hds_upload_sync.js",
     "hds_collection_location.js", "hds_storage_guide.js", "hds_finder_check.js",
 ]
 for name in JS:
     copy_file(f"src/static/js/{name}", f"js/{name}")
 
 CSS = [
-    "hds_gallery_controls.css",
+    "hds_gallery_controls.css", "yt_flow_guide.css",
     "yt_drive_workspace.css", "yt_channel_queue.css", "yt_queue_schedule.css",
-    "yt_drive_inbox.css", "yt_project_activity.css",
+    "yt_drive_inbox.css", "yt_project_activity.css", "hds_upload_sync.css",
     "hds_collection_location.css", "hds_storage_guide.css",
 ]
 for name in CSS:
@@ -106,9 +106,14 @@ head = tpl.split("{% block head_styles %}", 1)[1].split("{% endblock %}", 1)[0]
 style1, style2 = re.findall(r"<style>(.*?)</style>", head, re.S)
 mig = (SRC / "src/templates/_yt_drive_migration.html").read_text(encoding="utf-8")
 mig_styles = "\n".join(re.findall(r"<style>(.*?)</style>", mig, re.S))
-inline_css = style1 + "\n" + style2 + "\n" + mig_styles + "\n"
-emit("css/template-inline.css", inline_css.encode(),
-     "src/templates/yt_upload.html head_styles blocks + _yt_drive_migration.html <style> blocks")
+# Keep the native cascade. The flow and workspace styles sit between the
+# two head blocks. The migration partial follows Drive help in the body.
+emit("css/template-inline.css", (style1 + "\n").encode(),
+     "src/templates/yt_upload.html head_styles first <style>")
+emit("css/template-completed.css", (style2 + "\n").encode(),
+     "src/templates/yt_upload.html head_styles second <style>")
+emit("css/drive-migration.css", (mig_styles + "\n").encode(),
+     "src/templates/_yt_drive_migration.html <style> blocks")
 
 # ---- _drive_help.html: split style + script + (no body markup) ----
 help_tpl = (SRC / "src/templates/_drive_help.html").read_text(encoding="utf-8")
@@ -126,6 +131,8 @@ body = "\n".join(tpl_lines[_body_start:_body_close])
 mig_html = re.sub(r"<style>.*?</style>", "", mig, flags=re.S)
 body = body.replace("{% include '_yt_drive_migration.html' %}", mig_html)
 body = body.replace("{% include '_drive_help.html' %}", "")  # style/script bundled separately
+flow = (SRC / "src/templates/_yt_flow_guide.html").read_text(encoding="utf-8")
+body = body.replace("{% include '_yt_flow_guide.html' %}", flow)
 
 coll = (SRC / "src/templates/partials/hds_collection_location.html").read_text(encoding="utf-8")
 coll_html = re.sub(r"<link[^>]*>\s*", "", coll)
@@ -159,16 +166,16 @@ subs = [
 for orig, repl, why in subs:
     n = body.count(orig)
     if n == 0:
-        print(f"WARN: skeleton pattern not found: {orig[:60]}", file=sys.stderr)
+        raise SystemExit(f"Missing reviewed skeleton pattern: {orig[:60]}")
     body = body.replace(orig, repl)
     jinja("skeleton (yt_upload.html content block)", orig, repl, f"{why} (occurrences: {n})")
 
-leftover = re.findall(r"\{\{.*?\}\}|\{%.*?%\}", body)
+leftover = re.findall(r"\{\{.*?\}\}|\{%.*?%\}", body, re.S)
 if leftover:
     print("LEFTOVER JINJA IN SKELETON:", leftover, file=sys.stderr)
     sys.exit(1)
 emit("skeleton.html", (body + "\n").encode(),
-     f"src/templates/yt_upload.html lines {_body_start + 1}-{_body_close} (content block) with _yt_drive_migration.html, partials/hds_collection_location.html and partials/hds_storage_guide.html inlined")
+     f"src/templates/yt_upload.html lines {_body_start + 1}-{_body_close} (content block) with _yt_drive_migration.html, _yt_flow_guide.html, partials/hds_collection_location.html and partials/hds_storage_guide.html inlined")
 
 # Extract only the inline code, even when the content block changes length.
 _script_start = tpl_lines.index("<script>", tpl_lines.index("{% block scripts %}")) + 1
@@ -191,7 +198,7 @@ for orig, repl, why in ssubs:
         sys.exit(1)
     script = script.replace(orig, repl)
     jinja(f"inline script (yt_upload.html lines {_script_start + 1}-{_script_close})", orig, repl, why)
-leftover = re.findall(r"\{\{.*?\}\}|\{%.*?%\}", script)
+leftover = re.findall(r"\{\{.*?\}\}|\{%.*?%\}", script, re.S)
 if leftover:
     print("LEFTOVER JINJA IN SCRIPT:", leftover, file=sys.stderr)
     sys.exit(1)
@@ -204,10 +211,11 @@ jinja("base.html line 15 (used by the inline script)",
 
 manifest["notes"] = [
     "Load hds_gallery_controls.js and hds_time.js before drive-help.js and inline.js. Load the partial scripts and the remaining upload modules in mount order.",
-    "The brief's enumerated JS list (15 files) and CSS list (5 files) are all bundled byte-for-byte; the template itself also loads hds_time.js, yt_title_tools.js, yt_video_duration.js, yt_thumbnail_hover.js, yt_completed_groups.js, yt_publication.js, upload_sync_tooltip.js, yt_extended_package.js, yt_flow_guide.js and the partial scripts — those original files are bundled too (hashes above) because the inline script and modules reference their globals (e.g. HdsTime).",
+    "Keep the guide markup with yt_flow_guide.css and yt_flow_guide.js. Load hds_project_links.js before the upload modules and hds_upload_sync.css after yt_project_activity.css.",
 ]
 manifest["gaps"] = [
     "The Private Telegram panel and its setup and notification endpoints stay on the native installation. The Space has no Telegram operation.",
+    "The Space hides links to the native Single and Batch editors. Bulk project links and per-project footage cleanup are outside the connector and return 501.",
     "The nativeYtUploadThumbnail operation returns a bounded JPEG preview. The viewer falls back to Preview only for Drive images. Original downloads are unavailable through this connector.",
     "pick_file / pick_files / upload_file: host OS file-picker + multipart upload endpoints; the connector is JSON-only and the picker is a host-desktop interaction, so the adapter answers an explicit 501 JSON error and the native code shows its failure state.",
     "HDS collection-location, load_state, thumbnails and thumbnails/select are outside the YT Upload connector. The adapter returns a 501 error.",

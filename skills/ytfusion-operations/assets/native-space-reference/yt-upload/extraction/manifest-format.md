@@ -77,10 +77,9 @@ Rules of the pattern:
   deployment itself would produce, or to an explicit neutral value
   where the host must not leak into the bundle (host filesystem paths,
   session user names, pages the consumer does not serve).
-- Fail-closed: a substitution pattern that is not found in the script
-  section aborts the extraction; leftover `{{ … }}` / `{% … %}` in the
-  skeleton or inline script aborts it too. A partial bundle is never
-  emitted as if complete.
+- A missing substitution pattern or unresolved `{{ … }}` / `{% … %}`
+  in the skeleton or inline script aborts extraction. Discard incomplete
+  output and verify the next build in a fresh directory.
 
 ## `assets.ts`
 

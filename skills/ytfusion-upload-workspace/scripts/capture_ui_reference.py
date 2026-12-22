@@ -21,6 +21,8 @@ from playwright.async_api import async_playwright
 NOW = datetime(2026, 11, 27, 5, tzinfo=timezone.utc)
 SOURCE_FILES = (
     'src/templates/base.html', 'src/templates/yt_upload.html',
+    'src/templates/_yt_flow_guide.html', 'src/static/js/yt_flow_guide.js',
+    'src/static/css/yt_flow_guide.css',
     'src/static/css/hds_gallery_controls.css', 'src/static/js/hds_gallery_controls.js',
     'src/static/js/hds_time.js', 'src/static/js/yt_drive_inbox.js',
     'src/static/js/yt_video_editor.js', 'src/static/js/yt_queue_metadata.js',
@@ -29,6 +31,7 @@ SOURCE_FILES = (
     'src/static/js/yt_queue_schedule.js', 'src/static/js/yt_upload_clock.js',
     'src/static/js/yt_queue_order.js', 'src/static/js/yt_upload_progress.js',
     'src/static/js/yt_completed_groups.js', 'src/static/js/hds_upload_sync.js',
+    'src/static/css/hds_upload_sync.css', 'src/static/js/hds_project_links.js',
     'src/static/js/yt_video_duration.js', 'src/static/css/yt_drive_workspace.css',
     'src/static/js/yt_project_activity.js', 'src/static/css/yt_project_activity.css',
     'src/static/css/yt_drive_inbox.css', 'src/static/css/yt_channel_queue.css',
@@ -143,6 +146,16 @@ async def capture(args):
             if parsed.hostname != 'reference.invalid':
                 await request.fulfill(status=204, body='')
             elif req.method != 'GET':
+                if path.endswith('/channel_queue/preview'):
+                    preview = req.post_data_json
+                    assert preview['queue_id'] == 'synthetic-public' and preview['when_ready']
+                    assert len(preview['jobs']) == 1
+                    start = NOW.timestamp()
+                    slot = dict(index=0, title=preview['jobs'][0]['title'], start=start,
+                                adjusted=False, overlap=False, late=False,
+                                end=start + preview['jobs'][0]['estimate_minutes'] * 60)
+                    await request.fulfill(json=dict(success=True, slots=[slot], reservations=[], server_now=start))
+                    return
                 if path.endswith('/drive_package_delete/preview'):
                     selection = {item['manifestPath'] for item in req.post_data_json['packages']}
                     selected = [row for row in rows if row['manifestPath'] in selection]
@@ -238,10 +251,10 @@ async def capture(args):
         await page.evaluate("yuShowWorkspace('drive')")
         await page.wait_for_function("_yuDriveRows.length === 56 && !window._yuDriveLoading")
         assert await page.locator('#yuInboxSort').input_value() == 'newest'
-        assert await page.locator('[data-yu-sort=arrival]').inner_text() == 'Masuk Drive'
+        assert await page.locator('[data-yu-sort=arrival]').inner_text() == 'Added to Drive'
         assert await page.locator('.yu-inbox-arrival time').first.inner_text() == '27 Nov, 12:00 WIB'
         assert 'Aurora Studio' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
-        assert 'Mulai upload' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
+        assert 'Upload start' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
         assert await page.locator('#yuInboxPagination').is_visible()
         assert await page.locator('#yuDriveRows .yu-library-row').count() == 50
         assert await page.locator('#yuDriveRows [data-index="4"] .yu-drive-select').get_attribute('data-selectable') == 'true'
@@ -306,6 +319,12 @@ async def capture(args):
         await page.locator('#yuQueueScheduleDialog').wait_for(state='visible')
         await page.locator('#yuQueueScheduleDialog').screenshot(path=str(output / 'queue-settings-desktop.png'))
         await page.locator('#yuQueueScheduleDialog').evaluate('(dialog) => dialog.close()')
+        await page.evaluate("yuOpenVpsGuide()")
+        guide = page.locator('#yuFlowGuide')
+        await guide.locator('.yuf-motion[aria-label="Pause animation"]').evaluate_all(
+            '(buttons) => buttons.forEach(button => button.click())')
+        await guide.screenshot(path=str(output / 'how-it-works-desktop.png'))
+        await guide.locator('[data-close]').click()
 
         # A prepared source belongs in the In queue facet, but its badge must
         # not claim executor acceptance. This state is distinct from the two
@@ -332,11 +351,14 @@ async def capture(args):
             yuChannelOpen.set('synthetic-scheduled',true);
             yuRenderQueue();
         }''', prepared)
+        assert await area.locator('.yu-draft-media-row .yu-row-time select').count() == 0
+        assert await area.locator('.yu-draft-media-row .yu-row-playlist button').count() == 1
         await area.screenshot(path=str(output / 'upload-queue-prepared-desktop.png'))
         await page.get_by_role('button',name='Select drafts',exact=True).click()
         await page.get_by_role('checkbox',name='Select all drafts').check()
         await area.screenshot(path=str(output / 'upload-queue-selected-desktop.png'))
         await page.get_by_role('button',name='Done',exact=True).click()
+        await page.mouse.move(0, 0)
         await page.evaluate("yuShowWorkspace('drive')")
         prepared_row = page.locator('#yuDriveRows .yu-library-row').filter(has_text=prepared['title'])
         assert await prepared_row.locator('.yu-inbox-badge').inner_text() == 'Prepared'
@@ -344,7 +366,10 @@ async def capture(args):
         assert 'target 2:00:00 · 3 songs' in await prepared_row.locator('.yu-video-duration').inner_text()
         assert 'Aurora Studio' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
         assert not await prepared_row.locator('.yu-inbox-queue-destination').count()
+        # Leave the floating Schedule overview button outside the Inbox crop.
+        await page.set_viewport_size(dict(width=1640, height=1100))
         await area.screenshot(path=str(output / 'drive-inbox-prepared-desktop.png'))
+        await page.set_viewport_size(dict(width=1440, height=1100))
         # Resolve two accepted schedules from the receipts alone. The second
         # has elapsed. Show its saved time without a pending task.
         await page.evaluate("""() => {
@@ -376,6 +401,22 @@ async def capture(args):
         await page.locator('.yu-workspace').screenshot(path=str(output/'upload-queue-completed-desktop.png'))
         await page.set_viewport_size(dict(width=430,height=1000))
         await page.locator('.yu-workspace').screenshot(path=str(output/'upload-queue-completed-mobile.png'))
+        # Idle public queue, illustrating the difference between saving and starting.
+        await page.evaluate("""draft => {
+            yuChannelSnapshot.queues.push({id:'synthetic-public',channel:'quiet',mode:'public',
+                name:'',paused:false,settings:{},created:Date.now()/1000});
+            yuQueue.push({...draft, queue_id:'synthetic-public', privacy:'public',publish_at:''});
+            yuRenderQueue();
+            return yuOpenChannelBooking('synthetic-public');
+        }""", prepared)
+        booking = page.locator('#yuChannelBooking')
+        assert prepared['title'] in await booking.locator('#yuBookingPreview').inner_text()
+        assert await booking.locator('#yuBookingLaunch').is_enabled()
+        assert await booking.locator('#yuBookingApply').is_enabled()
+        assert not await booking.locator('#yuBookingAvailability').is_visible()
+        await booking.screenshot(path=str(output/'when-ready-mobile.png'))
+        await page.set_viewport_size(dict(width=1440,height=1100))
+        await booking.screenshot(path=str(output/'when-ready-desktop.png'))
         assert not errors, errors
         assert not writes, writes
         await browser.close()
@@ -385,6 +426,8 @@ async def capture(args):
                         ['git', '-C', str(source), 'status', '--porcelain', '--', *SOURCE_FILES], text=True).strip()),
                     synthetic_data=True,
                     scenarios=dict(
+                        timing='One Extended draft in an idle Publish on upload queue with When ready selected. No submission.',
+                        guide='Animated example with fictional Local and VPS devices, Drive packages and upload receipts.',
                         completed='Two completed upload jobs, one future schedule and one elapsed schedule with its saved time.',
                         accepted='Two accepted private queued jobs with recorded upload starts.',
                         inbox='Verified device reports, a queued package on a second server, and a completed upload awaiting history.',

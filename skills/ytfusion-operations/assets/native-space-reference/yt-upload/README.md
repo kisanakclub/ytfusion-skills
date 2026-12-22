@@ -104,7 +104,7 @@ Rules that keep the bundle honest:
 - **Regenerate, never copy.** Native assets enter a consumer only by
   running this script against the repo. Hand-carrying CSS/JS files
   between projects creates a second, drifting source.
-- **Fail-closed.** A missing substitution pattern (script section) or
+- **Fail-closed.** A missing substitution pattern in either section or
   any leftover Jinja in the skeleton/inline script aborts the run.
 - **Gaps are named.** Endpoints the connector deliberately does not
   carry (host file pickers, multipart upload, HDS-side endpoints)
@@ -168,11 +168,15 @@ privileged contract must name exactly the same operations.
 `mount.ts` is the only client-side glue around the bundled native
 frontend; it contains no native business logic.
 
-- **Collection picker.** Only the Space mount omits the host's **Folder HDS**
+- **Header and project links.** Only the Space mount omits the host's **Folder HDS**
   trigger and dialog before native scripts run. A normal open makes no request
   for `/api/hds/collection-location`. Keep this endpoint outside the connector.
   Verify the disk indicator, sync controls, Drive **Source folder** filter and
-  Upload Queues remain available. No host path or folder change is required.
+  Upload Queues remain available. Open **How it works** and expand a branch
+  of the guide. Keep the project status visible while hiding native Single
+  and Batch editor links, including in dialogs. Bulk project decisions and
+  per-project footage cleanup require the native dashboard. The mount adapter
+  returns HTTP 501 for `project_links` and `cleanup/footage`.
   Run the offline [header smoke test](fixtures/collection-picker.py) with
   `python3 "$KIT/yt-upload/fixtures/collection-picker.py" "$NATIVE_OUT"`
   after extraction, with Node 24 and Python Playwright available.

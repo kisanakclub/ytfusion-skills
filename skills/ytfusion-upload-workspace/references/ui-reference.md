@@ -58,9 +58,9 @@ Use native component structure and styles together:
   Show the collection filter and a compact global agenda from saved plans when
   useful; a saved agenda does not imply a live scheduler.
 - **Inbox:** queue-first workspace navigation, facets/search, source filters, page range,
-  queue picker adjoining the table, then the selection footer's **Add N videos**.
+  **Add to drafts** queue picker adjoining the table and a selection footer.
   **Delete packages** also accepts uploaded or missing-video packages, while
-  **Add N videos** still counts only upload-eligible selections. Reuse native
+  the add action still counts only upload-eligible selections. Reuse native
   `yt_drive_package_delete.js` and its confirmation layout only when the executor
   supports the preview/durable Trash action. Do not add a decorative deletion
   button or a delete-by-name substitute to unsupported Muse instances.
@@ -71,6 +71,13 @@ Use native component structure and styles together:
   Retain native Original/Extended information and readable worker/channel/timing
   when actual evidence exists. Put unknown source binding and retrieval details
   in info rather than a large disabled field or another helper paragraph.
+- **[How it works](ui/how-it-works-desktop.png)** uses the single read-only map from `_yt_flow_guide.html`,
+  `yt_flow_guide.css` and `yt_flow_guide.js`. Example packets show an HDS
+  export, the chosen uploader and the return of a matching receipt. Opening
+  the guide never authorizes a transfer. Keep example device names fictional.
+- **When ready** shows the upload order, duration summary and separate save and
+  start actions for an idle queue. Compare the [desktop](ui/when-ready-desktop.png)
+  and [mobile](ui/when-ready-mobile.png) dialogs.
 - **Review:** use native compact batch timing groups and optional per-video
   overrides. Keep revision/validation diagnostics in detail/info. The normal
   screen should answer which channel, which videos, what timing and what stage.
@@ -107,7 +114,7 @@ Keep the native density: compact title/actions, workspace navigation, status
 filters, source facets and aligned rows. Keep the page range and previous/next
 controls beside the result count. Show **Newest in Drive** as the default
 sort in the existing filter row. Show the Drive arrival timestamp in a sortable
-**Drive added** column (**Masuk Drive** in the native capture), with a labeled
+**Drive added** column (**Added to Drive** in the native capture), with a labeled
 row on narrow screens. Put thumbnail/title
 and source labels before file size/status. For queued packages, show the actual
 executor/last-known device report and YouTube destination in Status, keeping
@@ -171,8 +178,8 @@ a full-page builder screenshot does not prove controls are unobstructed.
 
 ## Thumbnail preview
 
-The [capture manifest](ui/source.json) records the committed native UI and
-its file hashes. The desktop and mobile examples below use synthetic data.
+The [capture manifest](ui/source.json) records the source revision, local
+change flag and file hashes. The examples below use synthetic data.
 The native dashboard can load originals. The Space connector supplies a
 small JPEG, so show **Preview only** with **Download** disabled there.
 
@@ -196,6 +203,15 @@ loads, label it **Preview only** and disable download. A failed image read
 leaves the package, video availability, queue selection and schedule unchanged.
 See the [workspace contract](workspace.md) for host permissions and media access.
 
+## Native header and sync overview
+
+Use these [desktop](ui/native-header/desktop.png) and
+[mobile](ui/native-header/mobile.png) examples for the current native header.
+The [header manifest](ui/native-header/source.json) records the revision and
+the local source hashes for these two captures. The [workspace manifest](ui/source.json)
+covers the queue and Inbox examples. Keep the host folder picker and the Private
+Telegram shortcut out of Space.
+
 ## Current source map
 
 Read the [capture manifest](ui/source.json) and compare its relevant file hashes
@@ -204,9 +220,53 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
 
 - `src/templates/yt_upload.html`: main composition, editor/defaults, Inbox and
   queue navigation, settings dialogs and referenced final scripts/styles.
-  The native header groups the title, role and storage beside compact
-  sync and other actions. Muse supplies its own shell. Keep the Private
-  Telegram controls on the native dashboard only.
+  The native device name menu contains **Manage devices** and
+  **Parallel transfers**. The **Folder HDS** and **How it works** icons
+  show the folder name and help label when space allows. The Private
+  Telegram shortcut is a paper plane with the upload status in its tooltip
+  and accessible name. Keep it on the native dashboard only. Muse supplies
+  its own shell. Use the native header examples above for this layout.
+- In the native header, `src/static/js/hds_upload_sync.js` and
+  `src/static/css/hds_upload_sync.css` render **Last sync** beside
+  **Sync now**. Open it for three sections. Under **Sync complete** or
+  the current sync state, expand the source details to inspect individual
+  timestamps and the first comparison baseline. Keep **Needs attention**
+  conditional and **Unlinked history** separate from decisions in
+  **Review list**. Reuse server eligibility for individual and bulk review.
+  Follow `src/hds_sync_changes.py` for **What changed** counts and examples.
+  Preserve the original timestamps under **Recent changes** and avoid
+  claiming a fresh check from cached data.
+- In **Projects & uploads**, **Delivery status** opens all projects.
+  Expand the job count to see which device reported each job. Keep remote
+  jobs with outdated reports under **Unverified activity**. Open the matching
+  **Delivery status** filter for **Previously uploaded** and **In Drive**.
+  Both counts refer to projects. A project can appear in both lists.
+- Follow `src/static/js/yt_project_activity.js` for **Storage**. Show free
+  space and, when applicable, **Local footage** with the project name,
+  file count and **Manage files**. Keep completed results in **Cleanup history**.
+  **Cleanup paused** indicates an automatic check stopped cleanup.
+  **Kept by choice** records the saved choice to keep files.
+  A failure can also surface under **Needs attention → Review files**.
+  **Cleanup history** shows results without retrying any cleanup.
+  **Manage files** opens the relevant local review only where the host
+  can verify the saved plan. Keep device reports read-only.
+  Show a cleanup suggestion only for an eligible matching local upload
+  and source revision. Follow the [source device review](../../ytfusion-operations/references/yt-upload.md#review-footage-on-the-source-device)
+  for manual marks, matching uploads and confirmation.
+  In native **Footage cleanup**, a storage or project change expands the
+  remaining files in place. Confirm the file count and distinguish permanent
+  deletion from Trash. A failed attempt refreshes the list without repeating
+  the action. Keep unverified files on disk.
+- On the native dashboard, `src/static/js/hds_project_links.js` links
+  expanded reviews, Delivery status, upload history and queue details to
+  local HDS projects. **Open project** in **Footage cleanup** targets the
+  saved selection's Video Footage panel. The Batch link highlights one row.
+  Keep the review open in its original tab. Show a device report or an
+  unavailable state when no local source is verified. Space cannot infer
+  device access from a matching title, a receipt or a video copy.
+  The queue captures show closed menus without local HDS source projects.
+  They do not illustrate the expanded overview, cleanup dialogs or
+  navigation from reviews or history.
 - On the native dashboard, Publishing links with `channel` select the
   channel for an explicitly opened **New queue** dialog. A server link
   can also supply `queue_mode=public` or `queue_mode=scheduled` to reveal
