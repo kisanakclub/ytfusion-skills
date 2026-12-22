@@ -1,49 +1,49 @@
 # Native YT Upload visual reference
 
-Open these captures and give them to the Space builder with the
-[workspace/data-action contract](workspace.md). They render the maintained native
-template/assets with fictional accounts and packages, without a running backend
-or Google requests. The fixtures illustrate composition, not live upload proof.
-The example Private queue is a captured state, not a production-task default.
-Use the current native New queue → Add videos → Review & queue flow; compare
-publication timing and batch controls as well as fonts/colors. Preserve an
-existing pilot privately without making every new task another pilot.
+Use the current native source for layout and behavior. Give the builder the
+relevant captures and [action contract](workspace.md). Captures use fictional
+data. Preserve the assigned channel, visibility and timing. For visual work,
+use cached data or fixtures. Preserve real selections, jobs, source IDs,
+receipts, drafts, queue state and authorizations. No startup, scan, transfer,
+scheduling or write is needed to populate a screenshot.
 
 ## Reuse the current native CSS
 
-In the Muse header, omit the host-only **Folder HDS** picker and dialog
-using the [Space mount](../../ytfusion-operations/assets/native-space-reference/yt-upload/README.md#part-3--mount).
-Keep the disk and sync indicators and the **Source folder** filter shown
-in the Inbox captures. The native installation retains its folder picker.
+1. Trace the affected [source files](#current-source-map), from
+   `src/templates/base.html` through `src/templates/yt_upload.html`, includes,
+   role/body selectors, inline styles and final renderers. Preserve stylesheet
+   order including `yt_drive_workspace.css`, `yt_drive_inbox.css`,
+   `yt_channel_queue.css`, `yt_queue_schedule.css` and applicable overrides.
+2. Build from these inputs at the assigned revision. A VM-local `/static`
+   path will not serve Space. Use supported generated assets and the maintained
+   [mount](../../ytfusion-operations/assets/native-space-reference/yt-upload/README.md#part-3--mount).
+   Generate the CSS from native source without maintaining a second stylesheet
+   or palette. Scope global rules to Upload, including its body-level dialogs.
+   Preserve native classes and the Muse shell, storage and worker bindings.
+   Keep Folder HDS and Private Telegram on the native dashboard. Retain disk,
+   sync and the Inbox source folder filter.
+3. Compare the same state at matching desktop and mobile **content** widths.
+   Check the actual font and fallback, size, weight, line height, spacing,
+   colors, controls, visible rows and wrapping. Include affected long titles,
+   empty, partial or held states. Record which build and viewer were checked.
 
-Build from the assigned YtFusion checkout's actual styles and template structure.
-Read `src/templates/base.html` for native theme/font/fallback/common controls,
-then `src/templates/yt_upload.html` inline styles and its linked
-`src/static/css/yt_drive_workspace.css`, `yt_drive_inbox.css`,
-`yt_channel_queue.css`, `yt_queue_schedule.css` and relevant final overrides.
-Follow template load order; inspect other includes when the shown surface uses
-them. Import/copy current styles as artifact build inputs, transfer necessary
-inline/theme rules and use the corresponding native classes/structure in host
-components. Scope global selectors and adapt native role/body selectors to the
-artifact root. Preserve the Muse shell and existing storage/worker bindings.
+## Dialog and mobile checks
 
-A VM-local `/static` URL cannot serve the artifact's stylesheet. Use supported
-builder files or exact CSS text with source paths/revision. These are generated
-artifact assets: regenerate from the updated app on an assigned UI update, and
-do not maintain another stylesheet in this skill repo. Screenshots verify the
-result rather than stand in for the actual source styles.
+- Compare the native page with the actual Space. Reproducing a defect in
+  both points to the native source. If only Space differs, check missing assets,
+  theme variables, stylesheet order and the host reset before changing layout.
+  Limit adapter fixes to proven host differences. Keep design rules in native.
+- Inspect dialogs inside the mount and those attached to `document.body`.
+  Compare computed margins and position with native. A host margin reset can
+  move a native modal to the top left even with its stylesheet loaded.
+  Check backdrop, focus, scrolling and Close or Cancel without submitting.
+- For [How it works](ui/how-it-works-desktop.png), use the read-only map from
+  `_yt_flow_guide.html`, `yt_flow_guide.css` and `yt_flow_guide.js`. Keep the
+  animated HDS export, chosen uploader and matching receipt fictional. On a
+  narrow screen verify that real host navigation leaves the last control reachable.
+  Distinguish a local comparison from a verified deployment.
 
-Keep native font/fallback, text size/weight/line-height, neutral panels, restrained
-source/action colors, row density, control shapes, spacing and responsive rules.
-Verify the font actually available; avoid a different decorative heading font
-or new pill/card system. Compare same-size desktop/narrow screenshots and
-computed styles for header/tabs, filters, Inbox rows, status/timing, channel
-queue cards and detail panels. Derive values from current source, not a fixed
-second token table. Check long titles, empty/partial data and draft/held states.
-Working queue actions alone do not establish visual parity; report actual host
-limitations and distinguish source, installed skill and delivered workspace.
-
-### Match the rendered structure
+## Match the rendered structure
 
 Follow the final `yuRenderChannels`/`yuRenderQueue` and booking/editor overrides
 in `yt_channel_queue.js`, not just the older `.yu-jsels` markup in the template.
@@ -71,10 +71,6 @@ Use native component structure and styles together:
   Retain native Original/Extended information and readable worker/channel/timing
   when actual evidence exists. Put unknown source binding and retrieval details
   in info rather than a large disabled field or another helper paragraph.
-- **[How it works](ui/how-it-works-desktop.png)** uses the single read-only map from `_yt_flow_guide.html`,
-  `yt_flow_guide.css` and `yt_flow_guide.js`. Example packets show an HDS
-  export, the chosen uploader and the return of a matching receipt. Opening
-  the guide never authorizes a transfer. Keep example device names fictional.
 - **When ready** shows the upload order, duration summary and separate save and
   start actions for an idle queue. Compare the [desktop](ui/when-ready-desktop.png)
   and [mobile](ui/when-ready-mobile.png) dialogs.
@@ -90,6 +86,8 @@ a collapsed native queue versus a fully expanded Muse editor is not a valid
 comparison. Include prepared, accepted/waiting and completed fixture views when
 their components change; never seed fixtures into delivered jobs.
 
+### Drafts and Inbox
+
 ![Selected draft and scoped actions](ui/upload-queue-selected-desktop.png)
 
 ![Native queue with a prepared scheduled draft and separate accepted private jobs](ui/upload-queue-prepared-desktop.png)
@@ -98,11 +96,6 @@ their components change; never seed fixtures into delivered jobs.
 
 These additional fixtures show the state distinction and Original/Extended
 source settings. They do not prescribe a pilot's channel, visibility or dates.
-
-A visual-only update preserves Inbox/queue/History snapshots, source/job IDs,
-receipts, draft/held acknowledgement, selection and execution flags. It does not
-authorize a Drive scan, media transfer, draft mutation, scheduling or native-app
-startup merely to populate or test the design.
 
 ![Native Drive Inbox: compact tabs, facets, filters, selectable video rows](ui/drive-inbox-desktop.png)
 
@@ -131,6 +124,8 @@ remaining height inside the Muse frame; do not copy a native fixed header offset
 that leaves a tiny list after the host has already consumed space. Let a short
 window scroll the page rather than compressing the list to a few rows. Retain
 the bounded list, sticky header/footer and 50-row pagination.
+
+### Queue timing and completion
 
 ![Native Upload Queues: channel/mode groups with compact video cards](ui/upload-queue-desktop.png)
 
@@ -162,13 +157,15 @@ Routine preparation reviews first date, day pattern, clock pattern and sampled
 per-video dates together. Inherit the queue's channel/publication mode in its
 videos; keep detailed metadata/default explanations behind Edit/info controls.
 
+### Narrow lists
+
 ![Native Drive Inbox on a narrow viewport](ui/drive-inbox-mobile.png)
 
 ![Native Upload Queues on a narrow viewport](ui/upload-queue-mobile.png)
 
 Wrap filters, keep video identity/status readable and actions reachable. Prefer
 the native stacked treatment or a contained scroll region over page overflow.
-Do not reproduce unrelated navigation or a native layout defect in a Muse Space.
+Report native layout defects at their source. Keep unrelated navigation out of Space.
 The narrow captures crop the native app-shell header. Muse supplies its own
 compact header. See the [thumbnail preview](#thumbnail-preview) for the
 updated image controls on compact rows.
