@@ -163,6 +163,30 @@ the contracts via `ctx.executePrivileged`. The operation enum is
 repeated in the action schema on purpose: action schema and
 privileged contract must name exactly the same operations.
 
+### Sync and review
+
+Deploy the connector, action schema and mount together. Keep the recovery
+overlay in the deployed Space. Run `node --test fixtures/sync-queue-fixture.mjs`
+with Node 24 to check the request contract using synthetic data.
+
+- **Sync now** forwards `migrateIds` to the native status refresh. Only one
+  of `full`, `retryFailed` and `migrateIds` can be true at once. Check the
+  native acknowledgement and the final result before reporting completion.
+- On a completed job, repairing the thumbnail or playlist requires the
+  current job revision. Send one operation per request.
+- **Link histories** and **Keep separate** send up to 200 eligible review
+  pairs per request. The native service checks both IDs against its current
+  review list. Preserve partial results and leave rejected pairs visible.
+- **Manage files** opens the saved plan on the device that owns the footage.
+  Use the native review and confirmation dialog. Keep and retry require
+  confirmation. Retry also requires the signed review token for that list.
+  Reload an expired review and ask again. Never replay a write after an
+  uncertain response or send a list of paths supplied by the viewer.
+
+Verify cancellations, stale reviews, partial results and file actions with
+isolated fixtures. A maintenance update grants no permission to link real
+projects, change a real job or delete footage.
+
 ## Part 3 — mount/
 
 `mount.ts` is the only client-side glue around the bundled native
@@ -174,9 +198,8 @@ frontend; it contains no native business logic.
   Verify the disk indicator, sync controls, Drive **Source folder** filter and
   Upload Queues remain available. Open **How it works** and expand a branch
   of the guide. Keep the project status visible while hiding native Single
-  and Batch editor links, including in dialogs. Bulk project decisions and
-  per-project footage cleanup require the native dashboard. The mount adapter
-  returns HTTP 501 for `project_links` and `cleanup/footage`.
+  and Batch editor links, including in dialogs. Keep reports from other
+  devices read-only. See [Sync and review](#sync-and-review).
   Run the offline [header smoke test](fixtures/collection-picker.py) with
   `python3 "$KIT/yt-upload/fixtures/collection-picker.py" "$NATIVE_OUT"`
   after extraction, with Node 24 and Python Playwright available.

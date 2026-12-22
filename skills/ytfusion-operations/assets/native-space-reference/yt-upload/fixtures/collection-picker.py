@@ -79,8 +79,9 @@ def smoke(bundle):
                 [...report.querySelectorAll('a')].every(a => !a.getClientRects().length);
         }""")
         assert not page.evaluate('window.requested')
-        for method, path in [('GET', 'collection-location'), ('POST', 'yt_upload/project_links'),
-                             ('POST', 'yt_upload/cleanup/footage')]:
+        # These review operations support only explicitly submitted POSTs.
+        for method, path in [('GET', 'collection-location'), ('GET', 'yt_upload/project_links'),
+                             ('GET', 'yt_upload/cleanup/footage'), ('POST', 'yt_upload/cleanup/unknown')]:
             assert page.evaluate("""async ([method, path]) =>
                 (await fetch('/api/hds/' + path, {method})).status
             """, [method, path]) == 501, path

@@ -1181,7 +1181,9 @@ function routeNative(
       case "/cleanup/preview": return { operation: "cleanup_preview", args: body };
       case "/cleanup/apply": return { operation: "cleanup_apply", args: body };
       case "/cleanup/retry": return { operation: "cleanup_retry" };
+      case "/cleanup/footage": return { operation: "cleanup_footage", args: body };
       case "/project_link": return { operation: "project_link", args: body };
+      case "/project_links": return { operation: "project_links", args: body };
       case "/allow_reupload": return { operation: "allow_reupload", args: body };
       case "/archive_uploaded": return { operation: "archive_uploaded", args: body };
       case "/recovery": return { operation: "recovery_post", args: body };

@@ -110,7 +110,9 @@ export const PrivilegedContracts = definePrivilegedContracts({
         "cleanup_preview",
         "cleanup_apply",
         "cleanup_retry",
+        "cleanup_footage",
         "project_link",
+        "project_links",
         "allow_reupload",
         "archive_uploaded",
         "recovery_post",
@@ -255,6 +257,16 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         );
       }
       return v as string;
+    };
+    const exactFields = (input: unknown, keys: string[]): Record<string, unknown> => {
+      if (
+        !input || typeof input !== "object" || Array.isArray(input) ||
+        Object.keys(input).length !== keys.length ||
+        keys.some(key => !Object.prototype.hasOwnProperty.call(input, key))
+      ) {
+        bad(`operation "${operation}" expects exactly these fields: ${keys.join(", ")}.`);
+      }
+      return input as Record<string, unknown>;
     };
     // projectRef as the native handlers parse it (app.py
     // _hds_project_ref): either a legacy non-empty string, or the
@@ -457,16 +469,20 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       device_profile_get: get(`${BASE}/device_profile`, 64 * KiB),
       // ---- WRITE (POST unless noted, 120s) ----
       status_refresh_post: post(`${BASE}/status_refresh`, (a) => {
-        const full = optBool(a, "full");
-        const retryFailed = optBool(a, "retryFailed");
-        if (full === true && retryFailed === true) {
+        // Sync now needs native ID migration and checks for its acknowledgement.
+        const body: Record<string, unknown> = {};
+        for (const key of ["full", "retryFailed", "migrateIds"]) {
+          if (a[key] === undefined) continue;
+          if (typeof a[key] !== "boolean") {
+            bad(`operation "status_refresh_post" requires args.${key} to be a boolean.`);
+          }
+          body[key] = a[key];
+        }
+        if (Object.values(body).filter(Boolean).length > 1) {
           bad(
-            'operation "status_refresh_post" rejects full and retryFailed together — pass at most one.',
+            'operation "status_refresh_post" accepts at most one of full, retryFailed or migrateIds.',
           );
         }
-        const body: Record<string, unknown> = {};
-        if (full !== undefined) body.full = full;
-        if (retryFailed !== undefined) body.retryFailed = retryFailed;
         return { body };
       }),
       project_activity_refresh: post(
@@ -629,24 +645,26 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         }),
       },
       channel_queue_metadata_post: post(`${BASE}/channel_queue/metadata`, (a) => {
-        reqStr(a, "id");
-        const patch = a.patch;
-        const hasPatch =
-          patch !== undefined &&
-          patch !== null &&
-          typeof patch === "object" &&
-          !Array.isArray(patch);
-        if (patch !== undefined && patch !== null && !hasPatch) {
+        const id = reqStr(a, "id");
+        const { patch, repair, expected } = a;
+        const retry = optBool(a, "retry");
+        if (patch !== undefined && (!patch || typeof patch !== "object" || Array.isArray(patch))) {
+          bad('operation "channel_queue_metadata_post" requires args.patch to be an object.');
+        }
+        if (repair !== undefined && repair !== "thumbnail" && repair !== "playlist") {
+          bad('operation "channel_queue_metadata_post" can repair only a thumbnail or playlist.');
+        }
+        if ([patch !== undefined, retry === true, repair !== undefined].filter(Boolean).length !== 1) {
           bad(
-            'operation "channel_queue_metadata_post" requires args.patch to be an object.',
+            'operation "channel_queue_metadata_post" requires exactly one of patch, retry: true or repair.',
           );
         }
-        if (!hasPatch && a.retry !== true) {
-          bad(
-            'operation "channel_queue_metadata_post" requires either args.patch (object) or args.retry: true.',
-          );
+        if (retry) return { body: { id, retry } };
+        // Both edits and repairs use the revision read from this exact job.
+        if (typeof expected !== "number" || !Number.isFinite(expected)) {
+          bad('operation "channel_queue_metadata_post" requires the job revision in args.expected.');
         }
-        return { body: a };
+        return { body: repair !== undefined ? { id, expected, repair } : { id, expected, patch } };
       }),
       start_post: post(`${BASE}/start`, (a) => {
         reqArray(a, "jobs", 1, 10000);
@@ -687,6 +705,43 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         return { body: a };
       }),
       cleanup_retry: post(`${BASE}/cleanup/retry`, emptyBody),
+      cleanup_footage: post(`${BASE}/cleanup/footage`, (a) => {
+        const { action, planId } = a;
+        if (action !== "view" && action !== "keep" && action !== "retry") {
+          bad("Choose view, keep or retry for the saved footage review.");
+        }
+        // Native resolves the files from the local plan. The viewer never
+        // supplies filenames, paths, or a replacement selection.
+        const fields = ["action", "planId", "projectRef"];
+        if (action !== "view") fields.push("confirm");
+        if (action === "retry") fields.push("reviewToken");
+        exactFields(a, fields);
+        if (typeof planId !== "string" || !/^[0-9a-f]{32}$/.test(planId)) {
+          bad("Select a saved footage plan.");
+        }
+        const ref = reqProjectRef(a) as Record<string, unknown>;
+        const batch = ref.projectType === "batch";
+        if (!batch && ref.projectType !== "single") {
+          bad("Select a local single or batch project.");
+        }
+        exactFields(ref, batch ? ["projectType", "projectKey", "batchKey"] : ["projectType", "projectKey"]);
+        for (const key of batch ? ["projectKey", "batchKey"] : ["projectKey"]) {
+          const value = reqStr(ref, key);
+          if (value === "." || value === ".." || !/^[A-Za-z0-9._-]+$/.test(value)) {
+            bad("Invalid local footage project key.");
+          }
+        }
+        if (action !== "view" && a.confirm !== true) {
+          bad("Confirm the footage decision before saving it.");
+        }
+        // Only the native engine verifies the signed list, user and expiry.
+        // Never downgrade a missing or malformed token to a legacy retry.
+        if (action === "retry" &&
+            !/^[0-9a-f]{64}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{43}$/.test(reqStr(a, "reviewToken"))) {
+          bad("Reopen the footage review and confirm the current list.");
+        }
+        return { body: a };
+      }),
       project_link: post(`${BASE}/project_link`, (a) => {
         optStr(a, "manifestPath");
         optStr(a, "review");
@@ -701,6 +756,27 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         optStr(a, "localId");
         optStr(a, "remoteId");
         optStr(a, "relation");
+        return { body: a };
+      }),
+      project_links: post(`${BASE}/project_links`, (a) => {
+        exactFields(a, ["relation", "pairs"]);
+        if (a.relation !== "same" && a.relation !== "different") {
+          bad("Choose same or different for the selected project pairs.");
+        }
+        const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+        for (const item of reqArray(a, "pairs", 1, 200)) {
+          const pair = exactFields(item, ["manifestPath", "localId", "remoteId"]);
+          const local = reqStr(pair, "localId"), remote = reqStr(pair, "remoteId");
+          // Bulk review accepts server-issued handles only. Native rechecks
+          // eligibility and returns a separate result for each submitted pair.
+          if (
+            !/^review:[0-9a-f]{64}$/.test(reqStr(pair, "manifestPath")) ||
+            !(uuid.test(local) || /^legacy:[0-9a-f]{64}$/.test(local)) ||
+            !uuid.test(remote) || local === remote
+          ) {
+            bad("Select eligible project pairs from the current review list.");
+          }
+        }
         return { body: a };
       }),
       allow_reupload: post(`${BASE}/allow_reupload`, (a) => {

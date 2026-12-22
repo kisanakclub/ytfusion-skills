@@ -212,10 +212,11 @@ jinja("base.html line 15 (used by the inline script)",
 manifest["notes"] = [
     "Load hds_gallery_controls.js and hds_time.js before drive-help.js and inline.js. Load the partial scripts and the remaining upload modules in mount order.",
     "Keep the guide markup with yt_flow_guide.css and yt_flow_guide.js. Load hds_project_links.js before the upload modules and hds_upload_sync.css after yt_project_activity.css.",
+    "Pair this bundle with the matching mount, actions and private connector. Sync now forwards migrateIds. Project review and local footage actions require native validation and user confirmation.",
 ]
 manifest["gaps"] = [
     "The Private Telegram panel and its setup and notification endpoints stay on the native installation. The Space has no Telegram operation.",
-    "The Space hides links to the native Single and Batch editors. Bulk project links and per-project footage cleanup are outside the connector and return 501.",
+    "The Space hides links to the native Single and Batch editors. A different device's report grants no access to its local footage.",
     "The nativeYtUploadThumbnail operation returns a bounded JPEG preview. The viewer falls back to Preview only for Drive images. Original downloads are unavailable through this connector.",
     "pick_file / pick_files / upload_file: host OS file-picker + multipart upload endpoints; the connector is JSON-only and the picker is a host-desktop interaction, so the adapter answers an explicit 501 JSON error and the native code shows its failure state.",
     "HDS collection-location, load_state, thumbnails and thumbnails/select are outside the YT Upload connector. The adapter returns a 501 error.",
