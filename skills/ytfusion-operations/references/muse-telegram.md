@@ -6,6 +6,30 @@ and controls outside every Space. A launch can send **Startup**.
 The engine handles both reminder modes without an agent timer. A sleeping VM may still need
 [cold recovery](native-space.md) to start the engine.
 
+## Read status in the YT Upload Space
+
+On **Private** Muse, the owner can check the paper plane beside **Sync now**
+in the YT Upload Space. **Upload on** and **Upload off** describe this VM's
+master switch. **Status unavailable** means the read could not confirm the
+switch. The queue remains usable. Shared omits Telegram entirely.
+
+Open the icon to check **Startup** and **Upload notifications** independently.
+When upload notifications are on, the panel also shows **Uploaded**,
+**Scheduled**, channel scope and reminder choices for **Publish mode** and
+**Schedule mode**. Turning off the master switch hides these choices and
+preserves their saved values.
+
+When reminders are pending the panel counts them in the first 50 entries.
+Check up to five recent deliveries by event,
+state and time in WIB. **Refresh** reads local settings and activity again.
+Use [native evidence](#verify-delivery-separately) to verify a specific delivery.
+
+These [owner-only reads](../assets/native-space-reference/yt-upload/README.md#private-telegram-status)
+use local native state. The reads never contact Telegram. A separate
+[cold launch](native-space.md) can still trigger an authorized Startup.
+Keep setup, changes and tests on the authorized host. Never reconnect or
+enable alerts to fill a missing status.
+
 ## Decide once during native setup
 
 Use the owner's instructions for this VM. If Telegram is unassigned, continue

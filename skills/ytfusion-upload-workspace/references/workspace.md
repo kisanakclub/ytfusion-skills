@@ -117,6 +117,9 @@ matching schedule changes and cancellations without restoring hidden cards.
 Opening queues uses local data only. The optional
 [Private alerts](../../ytfusion-operations/references/yt-upload.md#optional-private-yt-upload-alerts)
 report acceptance and reminders without polling YouTube for publication.
+On Private Muse, show the owner only the Upload switch status in the header.
+Opening the icon or selecting **Refresh** reads the [settings and activity summary](../../ytfusion-operations/assets/native-space-reference/yt-upload/README.md#private-telegram-status)
+from the same VM. A failed read leaves the workspace usable. Omit Telegram on Shared.
 Keep bot controls, credentials and update handling outside the Space.
 
 Browsing cached inventory must not initiate a scan. Stale source data can be

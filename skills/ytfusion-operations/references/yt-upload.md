@@ -106,7 +106,10 @@ schedule**. Newer matching observations can move or remove those entries.
 
 ## Optional Private YT Upload alerts
 
-On a managed Private Muse, follow [Telegram for Muse](muse-telegram.md).
+On a managed Private Muse, the owner can open the paper plane in the
+[YT Upload Space](muse-telegram.md#read-status-in-the-yt-upload-space)
+for read-only status and recent activity. For setup, follow
+[Telegram for Muse](muse-telegram.md#decide-once-during-native-setup).
 New pairing enables Startup with device, OS and available public IP.
 For assigned Upload notifications,
 [preview the saved switches on that VM](muse-telegram.md#enable-assigned-alerts)
@@ -129,8 +132,8 @@ Its tooltip and accessible name show **Telegram · Upload on** or
 Sign in on the registered HTTPS dashboard of the target Private VPS or
 on localhost to manage settings and run authorized tests. A VPS checks
 its own enabled YtFusion dashboard domains. Other signed-in sessions can
-view settings, Activity and Live preview. Keep notification settings outside
-all Spaces.
+view settings, Activity and Live preview. Keep the settings page and all
+notification controls outside Spaces.
 
 **Check a saved connection.** On the VPS dashboard or localhost,
 **Telegram → Overview → Connection settings** opens a dialog. **Back** returns

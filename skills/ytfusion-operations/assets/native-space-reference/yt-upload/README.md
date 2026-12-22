@@ -20,10 +20,13 @@ Use the native **Completed** count and per-video visibility or schedule.
 The elapsed **Scheduled for** label retains the saved WIB time. Only future
 schedules remain in the VPS agenda for completed uploads, including cleared
 cards. Keep this lookup local and avoid adding publication polling.
+
 The [Private engine](../../../references/muse-telegram.md) owns authorized
 notifications. First enrollment enables Startup only. Upload alerts require
-their own assignment. Exclude the Telegram panel, tokens, pairing files and
-all Telegram operations from the Space and its bootstrap tasks.
+their own assignment. The owner's Private YT Upload Space can display a
+[read-only summary](#private-telegram-status). Keep the native Telegram panel,
+tokens, pairing files and all notification controls outside the viewer and
+bootstrap tasks. Shared excludes Telegram.
 
 This package uses placeholders for installation details (see
 *Placeholders*). It excludes the following items.
@@ -83,6 +86,11 @@ the consumer's mount. Preserve its SDK wiring and recovery overlay.
 If the reviewed template hash differs, check installed skill and source
 versions and report unresolved drift. Never edit the pin to force a build.
 
+For Private, verify one `button#yuTgOpen` in the extracted header. The
+reviewed shortcut supplies only the native paper plane SVG. Keep its
+dashboard link, page script and settings panel out of the bundle.
+On Shared, verify the button is absent and the workspace makes no
+Telegram read.
 
 `extract_native.py` reads the page template, its partials, and the
 static JS/CSS from `<SOURCE_REPO>` at `<GIT_REV>` and emits:
@@ -144,8 +152,9 @@ contract, `nativeYtUploadThumbnail`. Security shape:
 - **Cold socket.** Replace the base launcher and retry branch. Only a
   missing or refused socket before any response (ENOENT/ECONNREFUSED)
   returns 503 with `engine_starting: true`. The action claims recovery
-  once across Spaces. Preserve native responses and structured 400/502
-  failures. Lost responses and timeouts can follow an accepted request.
+  once across Spaces. Preserve the [Telegram filtering](#private-telegram-status),
+  other native responses and structured 400/502 failures. Lost responses
+  and timeouts can follow an accepted request.
 - **Binary thumbnail path.** `nativeYtUploadThumbnail` performs ONE
   GET of the native `drive_thumbnail` endpoint over the same
   socket/session. The caller names only what the native UI's
@@ -162,6 +171,46 @@ contract, `nativeYtUploadThumbnail`. Security shape:
 the contracts via `ctx.executePrivileged`. The operation enum is
 repeated in the action schema on purpose: action schema and
 privileged contract must name exactly the same operations.
+
+### Private Telegram status
+
+Bind a server-side `requireOwner(ctx): Promise<void>` alongside
+`nativeYtUploadCall` in the private YT Upload Space. Supply it from the
+host's authenticated owner policy. For every read, verify the signed-in
+viewer is the assigned owner of this installation, reject delegated access
+and throw on any mismatch. Resolve with `undefined` on success. A missing
+callback, an exception or any other return value must give a fixed 403
+before privileged dispatch or cold recovery. Keep the privileged handler
+reachable only through this checked action. Never infer ownership from a
+viewer argument, the presence of a native session or a private Space URL.
+
+Only the host may send these fixed bodies to
+`POST /api/hds/yt_upload/telegram` over the authenticated socket with
+`Origin: http://127.0.0.1` and `X-Requested-With: YtFusion`. Accept no
+arguments or caller-selected action. Leave the raw panel route unmapped
+in the viewer.
+
+| Operation | Host body | Viewer data |
+| --- | --- | --- |
+| `telegram_status` | `{"action":"status"}` | Upload on, off or unavailable in the header |
+| `telegram_details` | `{"action":"get"}` | Configured flag, route count, channel scope, Upload master, Startup, Uploaded, Scheduled and both reminder switches and lead times |
+| `telegram_activity` | `{"action":"activity"}` | Pending reminder count and up to five recent deliveries with event, state and time only |
+
+Read status on open. Request details and activity only when the owner opens
+or refreshes the summary. Count only `pending` entries in the native upcoming
+list, which is limited to 50 rows. Use `settings.success` for Uploaded.
+Top-level `success` indicates request success.
+
+Build the result from validated fields **inside the privileged connector**
+before any response reaches the action or viewer. Never forward raw bodies
+or errors, titles, channel data, IDs, addresses, device information, tokens
+or revisions. Return a safe unavailable state on a failed read. Keep the
+shared recovery overlay and existing SDK bindings. Never poll Telegram,
+call its API, set up a connection, preview or send messages, or change settings.
+
+Run `node --test "$KIT/yt-upload/fixtures/telegram-connector-fixture.mjs"`
+with Node 24 on synthetic data. Check the [header and details](../../../../ytfusion-upload-workspace/references/ui-reference.md#native-header-and-sync-overview)
+separately in the deployed owner viewer on desktop and mobile.
 
 ### Sync and review
 
@@ -243,9 +292,9 @@ When native fails too, correct the native implementation and rebuild.
 - **SDK transport.** `window.fetch` (and `XMLHttpRequest`, for the
   one multipart endpoint) are wrapped for the native API prefixes
   only. Each `(method, path, JSON body)` maps to one connector
-  operation + args; the native status + body text are handed back as
-  a standard `Response`, so the native code's `.json()` calls and
-  NDJSON stream reader work unchanged.
+  operation + args. Native routes receive a standard `Response` for
+  `.json()` calls and streaming NDJSON. The [Telegram summary](#private-telegram-status)
+  uses the three fixed reads directly. Raw panel requests stay blocked.
 - **Recovery.** Coalesce matching reads and refreshes. On a cold socket
   the overlay checks shared state every three seconds for up to five
   minutes. Surface Blocked and timeout. After Ready, replay only a safe

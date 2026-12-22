@@ -70,6 +70,9 @@ export const PrivilegedContracts = definePrivilegedContracts({
         "settings",
         "init",
         "status",
+        "telegram_status",
+        "telegram_details",
+        "telegram_activity",
         "drive_context",
         "upload_sync",
         "status_refresh_get",
@@ -187,6 +190,11 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     const KiB = 1024;
     const READ_TIMEOUT_MS = 30000;
     const WRITE_TIMEOUT_MS = 120000;
+    const isTelegramRead = operation.startsWith("telegram_");
+    const telegramFailure = (status: number) => ({
+      status: Number.isInteger(status) && status >= 400 && status <= 599 ? status : 502,
+      body: JSON.stringify({ success: false, error: "Telegram information is unavailable." }),
+    });
 
     // Connector-boundary errors are TAGGED, not surfaced as bare
     // handler throws: the dispatch at the bottom of this handler
@@ -382,6 +390,75 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     });
     const emptyBody = (): { body: unknown } => ({ body: {} });
 
+    // The Private panel also supports writes. No part of its payload,
+    // including the choice of action, may come from the viewer.
+    const telegramRead = (action: "status" | "get" | "activity"): OpSpec => ({
+      method: "POST",
+      timeoutMs: READ_TIMEOUT_MS,
+      capBytes: (action === "status" ? 4 : 256) * KiB,
+      build: () => {
+        exactFields(args === undefined ? {} : args, []);
+        return { path: `${BASE}/telegram`, body: { action } };
+      },
+    });
+
+    // Native responses contain owner, channel, device and delivery data.
+    // Build each summary from validated scalars inside this privileged handler.
+    const telegramSummary = (body: string) => {
+      const record = (value: unknown): value is Record<string, unknown> =>
+        !!value && typeof value === "object" && !Array.isArray(value);
+      const choice = (value: unknown, choices: string[]) =>
+        typeof value === "string" && choices.includes(value);
+      const integer = (value: unknown, max: number) =>
+        typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= max;
+      const invalid = () => transportError("Invalid Telegram response.");
+      const data: unknown = JSON.parse(body);
+      if (!record(data) || data.success !== true) throw invalid();
+      if (operation === "telegram_status") {
+        if (data.label !== "Telegram · Upload on" && data.label !== "Telegram · Upload off") {
+          throw invalid();
+        }
+        return { success: true, upload: data.label === "Telegram · Upload on" };
+      }
+      if (operation === "telegram_details") {
+        const { configured, settings, topics } = data;
+        const routes = ["published", "scheduled", "failure", "reminder", "system", "startup"];
+        if (
+          typeof configured !== "boolean" || !record(settings) || !record(topics) ||
+          Object.entries(topics).some(([key, label]) => !routes.includes(key) || typeof label !== "string") ||
+          typeof settings.enabled !== "boolean" || typeof settings.startup !== "boolean" ||
+          typeof settings.success !== "boolean" || typeof settings.scheduled !== "boolean" ||
+          typeof settings.reminder !== "boolean" || typeof settings.upload_reminder !== "boolean" ||
+          !choice(settings.scope, ["all", "selected", "monetized"]) ||
+          !integer(settings.minutes, 525600) || !integer(settings.upload_minutes, 525600)
+        ) throw invalid();
+        return {
+          success: true, configured, upload: settings.enabled, startup: settings.startup,
+          uploaded: settings.success, scheduled: settings.scheduled, scope: settings.scope,
+          routes: Object.keys(topics).length, reminder: settings.reminder,
+          uploadReminder: settings.upload_reminder, minutes: settings.minutes,
+          uploadMinutes: settings.upload_minutes,
+        };
+      }
+      if (operation !== "telegram_activity" ||
+          !Array.isArray(data.upcoming) || data.upcoming.length > 50 ||
+          !Array.isArray(data.recent) || data.recent.length > 50) throw invalid();
+      const kinds = ["uploaded", "scheduled", "failure", "system", "upload_reminder", "reminder"];
+      const states = ["sent", "unknown", "failed", "skipped", "sending"];
+      const reminderStates = [...states, "pending", "missing", "off"];
+      const upcoming = data.upcoming.filter(item => {
+        if (!record(item) || !choice(item.state, reminderStates)) throw invalid();
+        return item.state === "pending";
+      }).length;
+      const lastUnixSecond = 253_402_300_799; // End of year 9999, rejects millisecond timestamps.
+      const recent = data.recent.map(item => {
+        if (!record(item) || !choice(item.kind, kinds) || !choice(item.state, states) ||
+            !integer(item.at, lastUnixSecond)) throw invalid();
+        return { kind: item.kind, state: item.state, at: item.at };
+      });
+      return { success: true, upcoming, recent: recent.slice(0, 5) };
+    };
+
     const CHANNEL_QUEUE_CONTROL_ACTIONS = [
       "retry_failed",
       "pause",
@@ -400,6 +477,9 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       settings: get(`${BASE}/settings`, 64 * KiB),
       init: get(`${BASE}/init`, 1 * 1024 * KiB),
       status: get(`${BASE}/status`, 256 * KiB),
+      telegram_status: telegramRead("status"),
+      telegram_details: telegramRead("get"),
+      telegram_activity: telegramRead("activity"),
       drive_context: get(`${BASE}/drive_context`, 64 * KiB),
       upload_sync: get(`/api/hds/upload_sync`, 64 * KiB),
       status_refresh_get: get(`${BASE}/status_refresh`, 64 * KiB),
@@ -1074,7 +1154,7 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       Host: "127.0.0.1",
       Cookie: `session=${sessionValue}`,
     };
-    if (operation === "publications") {
+    if (operation === "publications" || isTelegramRead) {
       headers.Origin = "http://127.0.0.1";
       headers["X-Requested-With"] = "YtFusion";
     }
@@ -1212,6 +1292,10 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         });
         if (payload !== null) req.write(payload);
         req.end();
+      }).then(response => {
+        if (!isTelegramRead) return response;
+        if (response.status !== 200) return telegramFailure(response.status);
+        return { status: 200, body: JSON.stringify(telegramSummary(response.body)) };
       });
 
     try {
@@ -1237,6 +1321,8 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       // masks as a generic 500. Untagged errors are programming
       // errors and still throw.
       const kind = (err as ConnectorError | null)?.connectorKind;
+      // Even parse and socket errors can quote private data or host paths.
+      if (isTelegramRead) return telegramFailure(kind === "validation" ? 400 : 502);
       if (kind === "validation" || kind === "transport") {
         return {
           status: kind === "validation" ? 400 : 502,

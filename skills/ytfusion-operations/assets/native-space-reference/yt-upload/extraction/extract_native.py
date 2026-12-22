@@ -23,7 +23,9 @@ if not re.fullmatch(r"[0-9a-fA-F]{40}", REV):
     raise SystemExit("Set YTFUSION_REV to the full assigned source commit.")
 try:
     actual_rev = subprocess.check_output(["git", "-C", str(SRC), "rev-parse", "HEAD"], text=True).strip()
-    changed = subprocess.check_output(["git", "-C", str(SRC), "diff", "--no-ext-diff", "--no-textconv", "--name-only", REV, "--", "src/templates", "src/static"], text=True).strip()
+    shortcut_path = "private_features/templates/yt_telegram_shortcut.html"
+    changed = subprocess.check_output(["git", "-C", str(SRC), "diff", "--no-ext-diff", "--no-textconv", "--name-only", REV, "--", "src/templates", "src/static", shortcut_path], text=True).strip()
+    private_shortcut = subprocess.check_output(["git", "-C", str(SRC), "ls-tree", "--name-only", REV, "--", shortcut_path], text=True).strip() == shortcut_path
 except subprocess.CalledProcessError as error:
     raise SystemExit("Cannot verify the assigned native source revision.") from error
 if actual_rev.lower() != REV.lower() or changed:
@@ -205,10 +207,23 @@ sg_html = re.sub(r"<link[^>]*>\s*", "", sg)
 sg_html = re.sub(r"<script[^>]*></script>\s*", "", sg_html)
 body = body.replace('{% with hds_storage_guide_label="Storage Guide" %}{% include "partials/hds_storage_guide.html" %}{% endwith %}', sg_html)
 
+# Only the reviewed plane icon crosses the Private template boundary.
+# The local settings link, session, server label and fetch script stay native.
+shortcut = ""
+if private_shortcut:
+    source = (SRC / shortcut_path).read_bytes()
+    if hashlib.sha256(source).hexdigest() != "5232e6b401e8d1c5a75d88d2e2948768e0825ce5173e2e0dbffc71e2949a55ed":
+        raise SystemExit("Private shortcut changed: review the native icon and its Space adaptation before extracting.")
+    icon = re.search(r"<svg\b.*?</svg>", source.decode("utf-8"), re.S)[0]
+    shortcut = ('<button type="button" id="yuTgOpen" class="yu-telegram-shortcut" '
+                'aria-haspopup="dialog" aria-controls="yuTgDetails" disabled '
+                'title="Telegram · Checking…" aria-label="Telegram · Checking…">'
+                + icon + '</button>')
+
 # Jinja substitutions in the skeleton
 subs = [
-    ("{% if release_edition == 'private' %}{% include yu_telegram_panel %}{% endif %}", "",
-     "Telegram settings belong to the local Private dashboard and have no Space connector"),
+    ("{% if release_edition == 'private' %}{% include yu_telegram_panel %}{% endif %}", shortcut,
+     "Private header uses the native Telegram icon for owner-only, read-only details" if private_shortcut else "No Private shortcut in this source"),
     ('data-owner="{{ username }}"', 'data-owner=""',
      "cosmetic owner label on #yuProgressMonitor; the Space does not expose the native session user name"),
     ("{{ url_path('/gdrive-downloader?connection=1') }}", "#",
@@ -341,7 +356,7 @@ for kind in ("css", "js"):
     if requested != native_order[kind]:
         raise SystemExit(f"Upload mount order differs from the native {kind} order: {native_order[kind]}")
 manifest["gaps"] = [
-    "The Private Telegram panel and its setup and notification endpoints stay on the native installation. The Space has no Telegram operation.",
+    "Private Telegram setup, writes and test messages stay on the native installation. Only the owner can read the filtered summary.",
     "The Space hides links to the native Single and Batch editors. A different device's report grants no access to its local footage.",
     "The nativeYtUploadThumbnail operation returns a bounded JPEG preview. The viewer falls back to Preview only for Drive images. Original downloads are unavailable through this connector.",
     "pick_file / pick_files / upload_file: host OS file-picker + multipart upload endpoints; the connector is JSON-only and the picker is a host-desktop interaction, so the adapter answers an explicit 501 JSON error and the native code shows its failure state.",

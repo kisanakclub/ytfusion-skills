@@ -162,6 +162,9 @@ on use** tanpa tugas harian.
 
 **Telegram di Muse Private bersifat opsional.** Ikuti
 [panduan koneksi dan notifikasi](skills/ytfusion-operations/references/muse-telegram.md).
+Di Space **YT Upload** privat, pemilik bisa menekan ikon pesawat kertas
+untuk [melihat status notifikasi dan ringkasan pengiriman](skills/ytfusion-operations/references/muse-telegram.md#read-status-in-the-yt-upload-space).
+Tampilan ini hanya untuk membaca. Pengaturan tetap di aplikasi Private.
 Gunakan koneksi yang sudah tersimpan. Untuk VM kosong yang disetujui, gunakan
 kredensial host atau paket terenkripsi khusus VM tersebut. Pemasangan awal
 mengaktifkan **Startup**. Untuk menerima notifikasi upload, tentukan VM,

@@ -34,7 +34,9 @@ not a preference to reconsider when a setup step fails.
 - For assigned [Telegram notifications](muse-telegram.md), use the Private
   native engine after saving the device name. First enrollment enables
   Startup only. Enable upload alerts only when assigned. Keep connection
-  material and controls outside every Space. Preserve a prior disconnect.
+  material and controls outside every Space. Only the owner can read the
+  [limited status summary](muse-telegram.md#read-status-in-the-yt-upload-space)
+  in Private YT Upload. Preserve a prior disconnect.
 - Keep accounts/project/channel/source, timezone and publication choices dynamic.
   Readiness tests do not authorize uploads, publication or source deletion. For
   assigned work follow [the upload workflow](upload-workflow.md) to receipt and

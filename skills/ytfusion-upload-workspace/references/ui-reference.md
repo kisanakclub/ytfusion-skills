@@ -20,8 +20,9 @@ scheduling or write is needed to populate a screenshot.
    Generate the CSS from native source without maintaining a second stylesheet
    or palette. Scope global rules to Upload, including its body-level dialogs.
    Preserve native classes and the Muse shell, storage and worker bindings.
-   Keep Folder HDS and Private Telegram on the native dashboard. Retain disk,
-   sync and the Inbox source folder filter.
+   Keep Folder HDS and Telegram settings on the native dashboard. Retain disk,
+   sync, the [Private status icon](#native-header-and-sync-overview) and the
+   Inbox source folder filter.
 3. Compare the same state at matching desktop and mobile **content** widths.
    Check the actual font and fallback, size, weight, line height, spacing,
    colors, controls, visible rows and wrapping. Include affected long titles,
@@ -210,8 +211,17 @@ Use these [desktop](ui/native-header/desktop.png) and
 [mobile](ui/native-header/mobile.png) examples for the current native header.
 The [header manifest](ui/native-header/source.json) records the revision and
 the local source hashes for these two captures. The [workspace manifest](ui/source.json)
-covers the queue and Inbox examples. Keep the host folder picker and the Private
-Telegram shortcut out of Space.
+covers the queue and Inbox examples. The captures show the native dashboard.
+Omit the host folder picker in Space.
+
+In the owner's Private YT Upload Space, keep the native paper plane beside
+**Sync now**. Verify the tooltip and accessible name distinguish **Upload on**,
+**Upload off** and **Status unavailable**. On desktop and mobile, open the
+[read-only summary](../../ytfusion-operations/references/muse-telegram.md#read-status-in-the-yt-upload-space)
+by keyboard or touch. Verify scrolling, **Refresh** and **Close**. Check
+that Refresh updates the header after a switch change in a fixture and
+Close returns focus to the icon. Preserve the queue. Never navigate to the
+native settings page from Space. Shared has no Telegram indicator.
 
 ## Current source map
 
@@ -224,9 +234,10 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   The native device name menu contains **Manage devices** and
   **Parallel transfers**. The **Folder HDS** and **How it works** icons
   show the folder name and help label when space allows. The Private
-  Telegram shortcut is a paper plane with the upload status in its tooltip
-  and accessible name. Keep it on the native dashboard only. Muse supplies
-  its own shell. Use the native header examples above for this layout.
+  Telegram shortcut comes from `private_features/templates/yt_telegram_shortcut.html`.
+  Only the native dashboard links to `/telegram#yt-upload`. Muse supplies
+  its own shell and uses the [filtered reads](../../ytfusion-operations/assets/native-space-reference/yt-upload/README.md#private-telegram-status)
+  for the status icon.
 - In the native header, `src/static/js/hds_upload_sync.js` and
   `src/static/css/hds_upload_sync.css` render **Last sync** beside
   **Sync now**. Open it for three sections. Under **Sync complete** or

@@ -12,17 +12,23 @@
 // Space SDK. In the reference Space these entries sit directly in
 // the Actions map; here they are wrapped in a named object so the
 // file stands alone — merge the entries into your Actions map.
+// Bind requireOwner(ctx): Promise<void> on the server. It must verify
+// the authenticated, non-delegated owner of this installation on every
+// Telegram read. Resolve void on success and reject on any uncertainty.
 
 export const NativeYtUploadActions = {
   nativeYtUploadCall: defineAction({
     description:
-      "Phase-2 native-first connector: one thin call to the native YtFusion YT Upload backend over its private Unix socket, through the typed privileged nativeYtUpload contract only. The caller names one operation from the contract's fixed enum plus a plain-JSON args object; the contract maps it to one fixed native endpoint, validates the args, and attaches the host-side native session. Returns the operation name plus the native HTTP status and body text. Validation/transport errors return structured 400/502 failures without weakening guards or replaying work. No spawnTask, no host file reads outside the declared contract, and no session cookie or secret is ever part of the result.",
+      "Phase-2 native-first connector: one thin call to the native YtFusion YT Upload backend over its private Unix socket, through the typed privileged nativeYtUpload contract only. The caller names one operation from the contract's fixed enum plus a plain-JSON args object; the contract maps it to one fixed native endpoint, validates the args, and attaches the host-side native session. Returns the operation name plus the native HTTP status and body text. Telegram reads take no arguments and return only filtered summaries. Validation/transport errors return structured 400/502 failures without weakening guards or replaying work. No spawnTask, no host file reads outside the declared contract, and no session cookie or secret is ever part of the result.",
     privileged: [PrivilegedContracts.nativeYtUpload],
     request: z.object({
       operation: z.enum([
         "settings",
         "init",
         "status",
+        "telegram_status",
+        "telegram_details",
+        "telegram_activity",
         "drive_context",
         "upload_sync",
         "status_refresh_get",
@@ -101,6 +107,20 @@ export const NativeYtUploadActions = {
       ctx,
       args,
     ): Promise<{ operation: string; status: number; body: string }> {
+      const isTelegramRead = args.operation.startsWith("telegram_");
+      if (isTelegramRead) {
+        try {
+          if (typeof requireOwner !== "function" || await requireOwner(ctx) !== undefined) {
+            throw new Error("Owner check unavailable");
+          }
+        } catch {
+          return {
+            operation: args.operation,
+            status: 403,
+            body: JSON.stringify({ success: false, error: "Owner access required." }),
+          };
+        }
+      }
       let result: PrivilegedResponse<
         typeof PrivilegedContracts.nativeYtUpload
       >;
@@ -119,8 +139,9 @@ export const NativeYtUploadActions = {
         // native UI cannot display or act on. Dispatch failure does
         // NOT prove the backend did not run: keep the result uncertain
         // and never automatically replay a mutation.
-        const detail =
-          err instanceof Error
+        const detail = isTelegramRead
+          ? "Telegram information is unavailable."
+          : err instanceof Error
             ? (err.message.split("\n")[0] ?? "unknown error")
             : "unknown error";
         return {

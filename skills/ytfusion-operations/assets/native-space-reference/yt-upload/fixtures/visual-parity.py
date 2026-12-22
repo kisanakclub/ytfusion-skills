@@ -10,6 +10,7 @@ Set YT_UPLOAD_HOST_CSS to the Space's compiled host stylesheet to test it too.
 """
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from time import time
@@ -58,17 +59,37 @@ def fixtures():
         recovery_get=dict(rows=[], attempts=[]), staged_get=dict(rows=[]), drive_jobs_get=dict(jobs=[]),
         publications=dict(rows=[], google_requests=0), status_refresh_get=refresh,
         youtube_upload_history_get=dict(rows=[]), cleanup_get=dict(items=[]),
+        telegram_status=dict(upload=True),
+        telegram_details=dict(configured=True, upload=True, startup=False, uploaded=True, scheduled=False,
+                              scope="monetized", routes=6, reminder=True, uploadReminder=True,
+                              minutes=30, uploadMinutes=45),
+        telegram_activity=dict(upcoming=2, recent=[
+            dict(kind="uploaded", state="sent", at=1797391440),  # 10:24 WIB
+            dict(kind="scheduled", state="failed", at=1797387840),
+            dict(kind="reminder", state="unknown", at=1797384240),
+            dict(kind="failure", state="skipped", at=1797380640),
+            dict(kind="system", state="sending", at=1797377040),
+        ]),
     )
 
 
 def render_native(source):
     templates = Environment(loader=FileSystemLoader(source / "src/templates"))
-    return templates.get_template("yt_upload.html").render(
+    # Only the offline native page can render the Private link. The Space uses
+    # the extracted assets and its own read-only dialog, never this template.
+    shortcut = source / "private_features/templates/yt_telegram_shortcut.html"
+    private = {}
+    if shortcut.is_file():
+        private = dict(release_edition="private", yu_telegram_panel=templates.from_string(shortcut.read_text()),
+                       yu_telegram_status=lambda username: "Telegram · Upload on")
+    html = templates.get_template("yt_upload.html").render(
         url_path=lambda path: path, root_path="", url_for=lambda *a, **kw: "/",
         get_flashed_messages=lambda request: [], request={"app": {"state": {}}},
         username="UI reference", installation_device=lambda: "vps",
         dashboard_home=lambda request: "/", hds_collection_context="synthetic-collection",
+        **private,
     )
+    return html, bool(private)
 
 
 def open_native(page, source, html, reads, errors):
@@ -120,11 +141,13 @@ def open_native(page, source, html, reads, errors):
 # responses through a synthetic SDK. Keep unexpected operations visible.
 SDK = """
 window.unexpected = [];
+window.telegramReads = [];
 const reads = window.fixtureReads;
 const api = {
   getpreferences:async()=>({preferences:{}}),
   savepreferences:async()=>({}),
-  nativeYtUploadCall:async({operation})=>{
+  nativeYtUploadCall:async({operation,args})=>{
+    if (operation.startsWith("telegram_")) window.telegramReads.push([operation,args ?? {}]);
     const ok = Object.hasOwn(reads,operation);
     if (!ok) window.unexpected.push(operation);
     return {status:ok?200:405,body:JSON.stringify({success:ok,...reads[operation]})};
@@ -225,12 +248,29 @@ def measure_workspace(page):
     # The native sidebar takes horizontal space. Compare typography in the
     # workspace, and both typography and geometry in the viewport-based dialogs.
     sample(".page-title", "#yuRoleChange", "[data-yu-view=queue]")
+    boxes = {}
+    if find("#yuTgOpen").count():
+        label = "Telegram · Upload on"
+        button = find(f'.yu-header-actions #yuTgOpen[aria-label="{label}"]')
+        button.wait_for()
+        assert button.get_attribute("title") == label
+        assert button.evaluate("""e => {
+            const b = e.getBoundingClientRect();
+            const sync = document.querySelector('#hdsUploadFreshnessSlot').getBoundingClientRect();
+            const help = document.querySelector('.yu-header-help').getBoundingClientRect();
+            return sync.right <= b.left && b.right <= help.left && help.right <= innerWidth + 1;
+        }"""), "Telegram overlaps header controls"
+        for selector in ("#yuTgOpen", "#yuTgOpen svg"):
+            size = find(selector).bounding_box()
+            assert size and size["width"] > 0 and size["height"] > 0
+            boxes[selector] = {key: size[key] for key in ("width", "height")}
+        styles["telegram"] = button.evaluate("e => getComputedStyle(e).color")
     find(".yu-header-help").click()
     guide = find("#yuFlowGuide")
     assert guide.evaluate("e => e.matches(':modal') && e.contains(document.activeElement)")
     find(".yuf-motion").click()
     find("#yuFlowCanvas[data-paused=true]").wait_for()
-    boxes = {"guide": check_panel(page, "#yuFlowGuide")}
+    boxes["guide"] = check_panel(page, "#yuFlowGuide")
     styles["backdrop"] = guide.evaluate("""d => {
       const s = getComputedStyle(d, '::backdrop');
       return [s.backgroundColor, s.backdropFilter];
@@ -296,6 +336,62 @@ def compare(native, space):
             assert abs(boxes[name][key] - size) <= 1, (name, key, "native", expected, "Space", boxes[name])
     for selector, expected in expected_styles.items():
         assert styles[selector] == expected, (selector, "native", expected, "Space", styles[selector])
+
+
+def exercise_telegram(page):
+    # Initial load reads only the switch. On demand the dialog has just
+    # Refresh and Close, no connection link, editor or test action.
+    assert page.evaluate("window.telegramReads") == [["telegram_status", {}]]
+    button = page.locator("button#yuTgOpen")
+    toolbar = 72 if page.viewport_size["width"] < 500 else 0
+    if toolbar:
+        page.locator("#workspace").evaluate(
+            "(root, h) => root.style.setProperty('--yu-mobile-toolbar', h+'px')", toolbar)
+        button.tap()
+    else:
+        button.press("Enter")
+    dialog = page.locator("#yuTgDetails")
+    check_panel(page, "#yuTgDetails")
+    assert dialog.evaluate("e => e.matches(':modal') && e.contains(document.activeElement)")
+    assert not dialog.locator("input, select, textarea, a[href], [contenteditable]").count()
+    assert dialog.get_by_role("button").count() == 2
+    settings = dialog.locator("#yuTgSettings")
+    activity = dialog.locator("#yuTgActivity")
+    settings.get_by_text("Startup", exact=True).wait_for()
+    text = settings.inner_text()
+    for pattern in (r"Startup\s+Off", r"Upload notifications\s+On", r"Uploaded\s+On",
+                    r"Scheduled\s+Off", "Monetized", "30 min before publish", "45 min before upload"):
+        assert re.search(pattern, text, re.I), text
+    activity.get_by_text("Sent", exact=True).wait_for()
+    text = activity.inner_text()
+    for pattern in (r"Uploaded.*10[:.]24 WIB.*Sent", r"Scheduled.*Failed", r"Pending reminders\s+2"):
+        assert re.search(pattern, text, re.S), text
+    assert text.count("WIB") == 5
+    activity.get_by_text("Pending reminders").scroll_into_view_if_needed()
+    # Read a changed setting without writing to the native service.
+    page.evaluate("fixtureReads.telegram_details.upload = false")
+    refresh = dialog.get_by_role("button", name="Refresh Telegram status")
+    box = refresh.bounding_box()
+    assert box and box["y"] + box["height"] <= page.viewport_size["height"] - toolbar, box
+    refresh.click()
+    page.locator('#yuTgOpen[aria-label="Telegram · Upload off"][title="Telegram · Upload off"]').wait_for()
+    assert re.search(r"Upload notifications\s+Off", settings.inner_text())
+    # A missing connection must not lead to enrollment or controls in Space.
+    page.evaluate("""() => {
+        fixtureReads.telegram_details.configured = false;
+        fixtureReads.telegram_details.routes = 0;
+        fixtureReads.telegram_activity = {upcoming:0, recent:[]};
+    }""")
+    refresh.click()
+    settings.get_by_text("Telegram is not set up on this device.").wait_for()
+    activity.get_by_text("No recent upload notifications.").wait_for()
+    assert not dialog.locator("input, select, textarea, a[href], [contenteditable]").count()
+    assert dialog.get_by_role("button").count() == 2
+    dialog.get_by_role("button", name="Close", exact=True).click()
+    dialog.wait_for(state="hidden")
+    page.locator("#yuTgOpen:focus").wait_for()
+    expected = [["telegram_status", {}]] + 3 * [["telegram_activity", {}], ["telegram_details", {}]]
+    assert sorted(page.evaluate("window.telegramReads")) == sorted(expected)
 
 
 def exercise_space(page):
@@ -370,9 +466,10 @@ def exercise_space(page):
 def smoke(source, bundle):
     if os.environ.get("YT_UPLOAD_HOST_CSS"):
         print("Including consumer host CSS in Space checks.", flush=True)
-    html = render_native(source)
+    html, private = render_native(source)
     assets = {p.relative_to(bundle).as_posix(): p.read_text()
               for p in bundle.rglob("*") if p.suffix in {".html", ".css", ".js"}}
+    assert ('id="yuTgOpen"' in assets["skeleton.html"]) == private, "Source and bundle editions differ"
     script = load_mount()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROME_PATH"),
@@ -391,11 +488,17 @@ def smoke(source, bundle):
                 try:
                     if profile == "native":
                         open_native(page, source, html, reads, errors)
+                        assert page.locator("#yuTgOpen").count() == int(private)
                         native = measure_workspace(page)
                     else:
                         mount(page, assets, script, reads, errors)
                         compare(native, measure_workspace(page))
+                        if private:
+                            exercise_telegram(page)
                         exercise_space(page)
+                        if not private:
+                            assert not page.locator("#yuTgOpen, #yuTgDetails").count()
+                            assert not page.evaluate("window.telegramReads")
                         errors.extend(page.evaluate("window.unexpected"))
                     assert not errors, errors
                 finally:

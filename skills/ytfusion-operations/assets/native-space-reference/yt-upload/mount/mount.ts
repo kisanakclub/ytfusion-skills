@@ -2466,10 +2466,48 @@ ${NATIVE_SCOPE} [hidden] { display: none !important; }
 
 // A narrow Space can be the whole phone or a desktop side panel.
 const SPACE_LAYOUT_CSS = `
+/* Keep the Private shortcut at native size even in a narrow side panel. */
+.yu-native-root #yuTgOpen {
+  position:relative; display:inline-grid; place-items:center; flex:0 0 36px; width:36px; height:36px;
+  padding:0; border:0; border-radius:8px; color:var(--text-muted); background:transparent; cursor:pointer;
+}
+#yuTgOpen svg { width:18px; height:18px }
+#yuTgOpen[aria-label$="Upload on"] { color:var(--info-color,#45b6ef) }
+#yuTgOpen[aria-label$="Status unavailable"]::after {
+  content:""; position:absolute; right:4px; top:4px; width:6px; height:6px;
+  background:var(--warning-color,#e5ab51); border-radius:50%;
+}
+#yuTgOpen:hover { background:#289edb14; color:#289edb }
+#yuTgOpen:focus-visible, #yuTgDetails button:focus-visible { outline:2px solid var(--text-primary); outline-offset:2px }
+#yuTgDetails[open] {
+  display:flex; flex-direction:column; width:400px; max-height:calc(100dvh - 24px);
+  padding:0; font-size:13px; line-height:1.4;
+}
+#yuTgDetails :is(header,footer) {
+  padding:10px 16px; margin:0; flex:none; justify-content:space-between; align-items:center;
+}
+#yuTgDetails header { border-bottom:1px solid var(--border-color) }
+#yuTgDetails footer { border-top:1px solid var(--border-color); color:var(--text-muted); font-size:12px }
+#yuTgDetails button { min-height:34px }
+#yuTgDetails button:hover { background:var(--input-bg) }
+#yuTgDetails h2 { margin:0; font-size:17px; font-weight:600 }
+#yuTgDetails .yu-tg-body { overflow:auto; overscroll-behavior:contain; padding:12px 16px }
+#yuTgDetails h3 { margin:12px 0 4px; font-size:12px; font-weight:600; color:var(--text-muted) }
+#yuTgDetails #yuTgSettings h3:first-child { margin-top:0 }
+#yuTgDetails #yuTgActivity { margin-top:12px; border-top:1px solid var(--border-color) }
+#yuTgDetails .yu-tg-row { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:4px 0 }
+#yuTgDetails strong { text-align:right; font-weight:500 }
+#yuTgDetails small { display:block; font-size:12px; color:var(--text-muted) }
+#yuTgDetails .is-on { color:var(--info-color,#2dd4bf) }
+#yuTgDetails .is-failed { color:#ff9696 }
 @media (max-width: 700px) {
   .yu-native-root {
     --yu-host-inset: calc(var(--yu-mobile-toolbar, 66px) + env(safe-area-inset-bottom, 0px));
     padding-bottom: var(--yu-host-inset);
+  }
+  /* Leave room for the host toolbar outside the viewer's top layer. */
+  #yuTgDetails[open] {
+    max-height:calc(100dvh - 2 * max(12px, var(--yu-host-inset)));
   }
   /* The list already scrolls. Floating above the bottom bar would cover
      the destination picker and filters before the list enters view. */
@@ -2541,6 +2579,175 @@ export function setHeldJobInfo(info: HeldJobInfo | null) {
   if (info) annotateHeldRow(info);
 }
 
+// Private only. Wait for the native role to load so the optional header
+// never starts a second bootstrap or clears the workspace's error banner.
+function installTelegramSummary(root: HTMLElement) {
+  const trigger = root.querySelector<HTMLButtonElement>("button#yuTgOpen");
+  const role = root.querySelector<HTMLButtonElement>("#yuRoleChange");
+  if (!trigger || !role) return;
+
+  const dialog = document.createElement("dialog");
+  dialog.id = "yuTgDetails";
+  dialog.className = "yu-discard-dialog";
+  dialog.setAttribute("aria-labelledby", "yuTgTitle");
+  dialog.innerHTML = `
+    <header>
+      <h2 id="yuTgTitle">Telegram</h2>
+      <button type="button" class="yu-btn sm secondary" aria-label="Close" autofocus>Close</button>
+    </header>
+    <div class="yu-tg-body" aria-live="polite">
+      <section id="yuTgSettings"></section>
+      <section id="yuTgActivity"></section>
+    </div>
+    <footer>
+      <span>Read only</span>
+      <button type="button" class="yu-btn sm secondary" aria-label="Refresh Telegram status">Refresh</button>
+    </footer>`;
+  root.appendChild(dialog);
+  const settings = dialog.querySelector<HTMLElement>("#yuTgSettings")!;
+  const activity = dialog.querySelector<HTMLElement>("#yuTgActivity")!;
+  const refresh = dialog.querySelector<HTMLButtonElement>("footer button")!;
+  const onOff = (on: boolean) => on ? "On" : "Off";
+  let headerUpdated = false;
+  const header = (upload: unknown) => {
+    headerUpdated = true;
+    const label = typeof upload === "boolean" ? "Upload " + onOff(upload).toLowerCase() : "Status unavailable";
+    trigger.title = "Telegram · " + label;
+    trigger.setAttribute("aria-label", trigger.title);
+  };
+
+  // The privileged action returns only checked, owner-scoped scalars.
+  // Never render raw error details or send arguments to Telegram operations.
+  async function read(operation: "telegram_status" | "telegram_details" | "telegram_activity") {
+    let timer: number | undefined;
+    try {
+      const res = await Promise.race([
+        api.nativeYtUploadCall({ operation, args: {} }),
+        new Promise<never>((_, reject) => { timer = window.setTimeout(reject, 30000); }),
+      ]);
+      if (res.status !== 200) return null;
+      const data = JSON.parse(res.body);
+      return data?.success === true ? data : null;
+    } catch {
+      return null;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function label(parent: HTMLElement, tag: string, value: string) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    parent.appendChild(node);
+    return node;
+  }
+
+  function row(parent: HTMLElement, name: string, value: string, tone = "") {
+    const line = document.createElement("div");
+    line.className = "yu-tg-row";
+    const key = label(line, "span", name);
+    label(line, "strong", value).className = tone;
+    parent.appendChild(line);
+    return key;
+  }
+
+  const scopes: Record<string, string> = {
+    all: "All channels", selected: "Selected channels", monetized: "Monetized only",
+  };
+  const events: Record<string, string> = {
+    uploaded: "Uploaded", scheduled: "Scheduled", failure: "Upload failed", system: "System alert",
+    reminder: "Schedule reminder", upload_reminder: "Publish reminder",
+  };
+  const states: Record<string, string> = {
+    sent: "Sent", unknown: "Unconfirmed", failed: "Failed", skipped: "Skipped", sending: "Sending",
+  };
+  const time = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
+  });
+  let revision = 0;
+  async function load() {
+    const current = ++revision;
+    refresh.disabled = true;
+    refresh.textContent = "Checking…";
+    settings.textContent = "Checking notification settings…";
+    activity.textContent = "Checking deliveries…";
+    const details = read("telegram_details").then(data => {
+      if (current !== revision) return;
+      header(data?.upload);
+      settings.replaceChildren();
+      if (!data) {
+        label(settings, "p", "Notification settings unavailable.");
+        return;
+      }
+      if (!data.configured) {
+        label(settings, "p", "Telegram is not set up on this device.");
+        return;
+      }
+      const flag = (name: string, on: boolean) => row(settings, name, onOff(on), on ? "is-on" : "");
+      label(settings, "h3", "This device");
+      flag("Startup", data.startup);
+      flag("Upload notifications", data.upload);
+      if (data.routes) row(settings, "Configured topics", String(data.routes));
+      if (!data.upload) return;
+      label(settings, "h3", "Upload events");
+      row(settings, "Channels", scopes[data.scope]);
+      flag("Uploaded", data.uploaded);
+      flag("Scheduled", data.scheduled);
+      label(settings, "h3", "Reminders");
+      row(settings, "Publish mode", data.uploadReminder ? data.uploadMinutes + " min before upload" : "Off");
+      row(settings, "Schedule mode", data.reminder ? data.minutes + " min before publish" : "Off");
+    });
+    const deliveries = read("telegram_activity").then(data => {
+      if (current !== revision) return;
+      activity.replaceChildren();
+      label(activity, "h3", "Recent deliveries");
+      if (!data) {
+        label(activity, "p", "Delivery history unavailable.");
+        return;
+      }
+      if (!data.recent.length) label(activity, "p", "No recent upload notifications.");
+      for (const { kind, state, at } of data.recent) {
+        const tone = state === "sent" ? "is-on" : state === "failed" ? "is-failed" : "";
+        const event = row(activity, events[kind], states[state], tone);
+        label(event, "small", time.format(at * 1000) + " WIB");
+      }
+      if (data.upcoming) row(activity, "Pending reminders", String(data.upcoming));
+    });
+    await Promise.allSettled([details, deliveries]);
+    if (current !== revision) return;
+    refresh.disabled = false;
+    refresh.textContent = "Refresh";
+  }
+
+  trigger.addEventListener("click", () => {
+    dialog.showModal();
+    dialog.querySelector(".yu-tg-body")!.scrollTop = 0;
+    void load();
+  });
+  refresh.addEventListener("click", () => void load());
+  dialog.querySelector("header button")!.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) {
+      revision++;
+      trigger.focus({ preventScroll: true });
+    }
+  });
+  const ready = new MutationObserver(() => {
+    // A failed workspace load replaces the role label but keeps it disabled.
+    if (role.disabled) {
+      header(undefined);
+      return;
+    }
+    ready.disconnect();
+    headerUpdated = false;
+    trigger.disabled = false;
+    void read("telegram_status").then(data => {
+      if (!headerUpdated) header(data?.upload);
+    });
+  });
+  ready.observe(role, { attributes: true, attributeFilter: ["disabled"], childList: true, subtree: true });
+}
+
 export function mountNativeWorkspace(root: HTMLElement) {
   if (mounted) return;
   const missing = ["skeleton.html", ...CSS_ORDER, ...JS_ORDER].filter(key => !NATIVE_ASSETS[key]);
@@ -2604,6 +2811,7 @@ export function mountNativeWorkspace(root: HTMLElement) {
   }
   // The host supplies its own navigation. Omit the native sidebar toggle.
   root.querySelector(".yu-mobile-nav")?.remove();
+  installTelegramSummary(root);
   // The VM collection picker has no Space operation. Omit its dialog as
   // well as the button before the native script can probe the host path.
   // Drive's Source folder filter is independent of this installation setting.

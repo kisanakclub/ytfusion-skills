@@ -45,8 +45,9 @@ either repository. Assigned maintainers follow the [maintenance map](references/
 - For **Existing Muse → Sign-in & session**, follow [session options](references/muse-onboarding.md#keep-the-same-session-across-spaces)
   and [host checks](assets/native-space-reference/health/README.md). Each change to Renew on use,
   Trust this Muse or Daily check needs separate owner approval.
-- For Private Telegram Startup and Upload alerts on [Muse](references/muse-telegram.md),
-  check the saved destination and preview assigned switches on the VM.
+- The owner can [check Telegram status](references/muse-telegram.md#read-status-in-the-yt-upload-space)
+  in the Private Muse YT Upload header. For assigned Startup or Upload changes,
+  check the saved destination and preview the switches on the VM.
   On [Mac/VPS](references/yt-upload.md#optional-private-yt-upload-alerts), use the
   registered VPS HTTPS dashboard or localhost. Encrypted transfers require localhost.
 

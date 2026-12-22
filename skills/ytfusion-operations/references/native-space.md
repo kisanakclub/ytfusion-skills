@@ -195,7 +195,9 @@ Google access on every host.
   path with disposable isolated I/O unless a real deletion was assigned.
   Use the maintained native-call action and connector error boundaries: argument
   failures return a concrete 400, transport/dispatch failures a concrete 502,
-  while native response bodies pass through unchanged. A lost dispatch response
+  and native response bodies normally pass through unchanged. For the
+  [Telegram reads](../assets/native-space-reference/yt-upload/README.md#private-telegram-status),
+  return only fields filtered on the host, including on errors. A lost dispatch response
   does not establish that a mutation never ran; do not automatically replay it.
   Analytics and Upload both use this contract. Only a missing/refused socket
   (ENOENT/ECONNREFUSED) proves the cold path: a reset or timeout before response
@@ -231,8 +233,11 @@ Google access on every host.
    to the fixed connector, actions and mount. Preserve preferences, the shared
    recovery claim and the original Space identity on updates. Typecheck and
    build the consumer. Verify the deployed action can read `publications` with
-   `{"pairs":[]}`, HTTP 200 and `google_requests: 0`. No Telegram operation,
-   setup form or token belongs in the viewer.
+   `{"pairs":[]}`, HTTP 200 and `google_requests: 0`. On Private, bind and
+   verify the [owner-only Telegram summary](../assets/native-space-reference/yt-upload/README.md#private-telegram-status).
+   Use fixtures to check unauthorized reads stop before native dispatch.
+   Keep Telegram setup, tokens and notification controls off the viewer.
+   Omit Telegram on Shared.
 3. Compare the [native reference states](../../ytfusion-upload-workspace/references/ui-reference.md)
    at desktop and narrow widths. Check the device header and compact Sync
    status, queue navigation and a working menu. Use isolated examples for

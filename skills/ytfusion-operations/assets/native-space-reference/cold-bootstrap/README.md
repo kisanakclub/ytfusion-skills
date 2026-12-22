@@ -32,6 +32,9 @@ Do not turn this event into another dispatch of the user's operation.
    register getbootstrapstate and reportbootstrapstate. No duplicate action keys. Keep the
    base native-call action's structured dispatch error catch; a failed dispatch
    is an uncertain result, never proof that a mutation did not run.
+   For [Private Upload status](../yt-upload/README.md#private-telegram-status),
+   retain the owner check before dispatch and the filtered result and error
+   paths. Keep all three reads out of the bootstrap message.
    Analytics imports the pure bootstrap.ts functions named by its fragment and
    drizzle-orm desc. Its audit-schema.ts/audit.sql supply only bootstrapReports
    (including nullable claimId). Reuse the consumer's migration history; do not

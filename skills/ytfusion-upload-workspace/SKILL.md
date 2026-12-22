@@ -27,6 +27,9 @@ Reuse valid evidence.
   demonstrated host constraints. Compare matching native and Space states
   at equal desktop/mobile sizes. Visual checks use fixtures or cache without
   starting native, scanning Drive, changing jobs or transferring media.
+- On Private Muse, the owner opens a [read-only Telegram summary](../ytfusion-operations/references/muse-telegram.md#read-status-in-the-yt-upload-space)
+  from the [YT Upload header](references/ui-reference.md#native-header-and-sync-overview).
+  Keep notification controls on the host. Shared omits Telegram.
 - **Full setup** requires [native YtFusion behind Space](../ytfusion-operations/references/native-space.md),
   current source extraction, the [workspace contract](references/workspace.md) and all
   [handoff checks](references/workspace.md#verification-and-handoff).
