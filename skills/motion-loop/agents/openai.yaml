@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motion Loop"
+  short_description: "Animate still images locally for seamless video loops"
+  default_prompt: "Use $motion-loop to animate my image into a seamless 20-second MP4 at normal speed and verify the stream-copy loop."

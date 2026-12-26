@@ -17,6 +17,7 @@ needed. Reuse valid evidence across agents.
 | Google API, OAuth, accounts, branding or domain | [Google project](google-project.md), [Accounts](accounts.md), [Domain/VPS](../../ytfusion-domain-vps/SKILL.md) or [Muse onboarding](muse-onboarding.md) as applicable |
 | Setup, update, discovery or execution mode | [Setup](setup.md), [Maintenance](maintenance.md), [Muse onboarding](muse-onboarding.md), [Native behind Space](native-space.md) and [Muse contract](muse-contract.md) for the affected platform |
 | HDS generation | [HDS](../../hds-home-production/SKILL.md) and installed feature guidance. The Muse media provider and the Muse host have separate roles. |
+| Animation from a still or stream-copy repeats | [Motion Loop](../../motion-loop/SKILL.md), [stream copy](../../motion-loop/references/stream-copy.md), [Regular](regular-studio.md) and [Live](live.md). Verify with synthetic media. |
 
 ## Close the same change
 

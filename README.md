@@ -288,6 +288,24 @@ Membantu membuat Master baru, menyiapkan channel dan stok, mengkurasi referensi,
 membagi koleksi, serta menjalankan atau melanjutkan produksi melalui HDS.
 Lihat [kemampuan dan contoh perintah](skills/hds-home-production/references/capabilities.md).
 
+## Motion Loop
+
+[Motion Loop](skills/motion-loop/SKILL.md) membuat animasi MP4 dari gambar lokal.
+Pilih durasi, tempo, gerakan tokoh, kedipan, napas dan apakah titik akhir harus
+menyambung ke awal. Untuk gambar baru, gerak wajah memerlukan penandaan sesuai
+posisi mata dan tubuh. Agen dapat menyiapkannya dari gambar yang diberikan.
+Simpan gambar dan penandaan pribadi di luar repo.
+
+    Pakai $motion-loop untuk gambar ini. Buat loop 20 detik, gerak 0.7×,
+    napas halus dan kedip otomatis jika mata terbuka. Buat juga contoh
+    2 menit dengan enam pengulangan tanpa encode ulang.
+
+Skill opsional ini membutuhkan Python 3.9+, compiler C++17 dan FFmpeg dengan
+libx264 serta ffprobe. MP4 tanpa audio cocok untuk visual terpisah di Regular
+atau Live dengan API. Lihat [panduan pengulangan](skills/motion-loop/references/stream-copy.md)
+untuk mengecek sambungan, audio dan durasi. Render lokal tidak menjalankan
+upload atau siaran.
+
 ## YtFusion Domain and VPS
 
 Memeriksa domain dan koneksi VPS, memasang HTTPS, serta memindahkan alamat
@@ -313,12 +331,15 @@ Untuk Codex yang menyediakan skill-installer, gunakan permintaan:
     Gunakan skill-installer untuk memasang skill dari
     https://github.com/kisanakclub/ytfusion-skills/tree/main/skills/ytfusion-channel-analytics
 
+    Gunakan skill-installer untuk memasang skill dari
+    https://github.com/kisanakclub/ytfusion-skills/tree/main/skills/motion-loop
+
 Untuk agen lain yang mendukung Agent Skills, pasang folder
 skill yang ingin dipakai pada lokasi yang didukung agen tersebut.
 Cara pemasangan dan akses alat mengikuti dokumentasi agen masing-masing.
 Menyalin folder sumber ke lokasi biasa belum membuatnya otomatis aktif.
 
-Paket ini berisi instruksi dan satu helper Python read-only. Mengambil paket ini
+Paket ini berisi instruksi, alat bantu dan aset sesuai fungsi tiap skill. Mengambil paket ini
 saja tidak memasang YtFusion. Perintah **Mulai di Muse** meminta agen melakukan
 penyiapan sesuai jalur eksekusi yang dipilih. Paket skill tidak membuat koneksi agen ke
 komputer dan tidak menambahkan provider ke edisi yang tidak menyediakannya.
@@ -356,7 +377,8 @@ tidak menyertakan starter atau media pihak ketiga.
 
     python3 -m unittest discover -s tests -v
 
-Helper menggunakan pustaka standar Python 3.9 atau lebih baru. Pemeriksaan
+Tes menggunakan pustaka standar Python 3.9 atau lebih baru. Tes render Motion Loop
+memerlukan compiler dan FFmpeg seperti di atas. Pemeriksaan
 diagnostik tidak membuktikan readiness native atau kualitas hasil produksi.
 Pengujian lintas agen, lintas edisi dan antar-device dicatat terpisah di
 [catatan kompatibilitas](skills/hds-home-production/references/compatibility.md).

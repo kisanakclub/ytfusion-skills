@@ -67,6 +67,9 @@ either repository. Assigned maintainers follow the [maintenance map](references/
   from defaults through finishing. Verify the Muse [Upload Workspace](../ytfusion-upload-workspace/SKILL.md)
   Inbox, held queue, History and worker bridge separately from upload permission.
 - [Regular Studio](references/regular-studio.md) opens at `/studio_dashboard`.
+- For a requested still-image animation or a seamless visual for Regular or Live,
+  use the optional [Motion Loop](../motion-loop/SKILL.md) skill. Keep render,
+  import, upload and broadcast as separate actions.
 - [Channel Analytics](../ytfusion-channel-analytics/SKILL.md) covers reports,
   comparisons at `/channel-stats` and private Muse dashboards.
 - [Live](references/live.md) uses `/live_dashboard` or `/live_without_api`.
