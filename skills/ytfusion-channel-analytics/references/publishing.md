@@ -1,6 +1,6 @@
 # Publishing overview and schedule actions
 
-Read this for the Publishing tab or questions about actual publication patterns
+Read this for the Publishing view or questions about actual publication patterns
 and scheduled YouTube videos. Follow the assigned source's
 docs/channel-publishing.md, src/channel_publishing.py, src/channel_publishing_queue.py, matching src/app.py routes,
 and the page's Publishing partial/CSS/JS. View the bundled
@@ -8,20 +8,27 @@ and the page's Publishing partial/CSS/JS. View the bundled
 
 ## Display and dates
 
-Keep Statistics and Publishing as two tabs in one persistent private artifact,
-sharing category/search and Privacy while preserving their separate data,
-refresh state and last-successful check time. Opening a tab, expanding cached
-details, filtering or inspecting a chart must not trigger a Google refresh.
+In **Channels**, choose **Publishing** using the view selector or the shortcut
+by the schedule timestamp. Daily overview also opens the video panel directly
+from a channel or schedule count. **Calendar** monitors saved activity only.
+Share category, search and Privacy across views. Keep the overview and
+Publishing refresh state and last successful times independent. Opening a
+view, reading cached details, filtering or inspecting a chart must not
+trigger a Google refresh.
 
-**Simple** is the default. Its columns are Channel, Last published, Posting
-pattern, YT Upload · This device, YouTube scheduled and Action. Keep typical
-interval and typical WIB time together. Include the next start or target by
-mode, and next/latest dates for confirmed YouTube schedules.
+**Simple** is the default. In both views keep **Channel** at the left and
+**Action** at the right. Preserve the three groups in between.
 
-**Advanced** separates Typical interval from Typical time. Group Queue mode,
-Queued, Next and Last planned under YT Upload. Keep Next publish, Scheduled
-and Last scheduled under YouTube. Show Last checked per channel. Preserve
-`channelPublishingView` (simple/advanced) separately from the active tab.
+| Group | Simple | Advanced |
+| --- | --- | --- |
+| Publishing history | Last published, Posting pattern | Last published, Typical interval, Typical time |
+| YT Upload · This device | Queued, Next | Queue mode, Queued, Next, Last planned |
+| YouTube Studio | Scheduled, Next publish, Last scheduled | Scheduled, Next publish, Last scheduled, Last checked |
+
+**Posting pattern** combines typical interval and WIB time. For each queue
+mode, **Next** identifies an upload **Start** or a planned release **Target**.
+**Next publish** and **Last scheduled** use confirmed YouTube schedules.
+Preserve `channelPublishingView` (simple/advanced) separately from the channel layout.
 Both views use the same data. On narrow screens keep counts with their mode.
 Space mounts set `window.__csReadOnlyPublishing` before boot and show Details
 instead of native queue navigation or schedule editing.
@@ -39,9 +46,9 @@ a known zero as a number.
 | Last published, Last checked | Actual publication or check timestamp |
 | Posting pattern, Typical interval | Median gap between public videos |
 | Typical time | Median WIB clock time |
-| YT Upload · This device, Queued | Total active jobs across Publish and Schedule |
+| YT Upload · Queued | Total active jobs across Publish and Schedule |
 | Next, Last planned | Earliest or latest active queue time across both modes |
-| YouTube scheduled, Scheduled | Known future YouTube schedule count |
+| YouTube Studio · Scheduled | Known future YouTube schedule count |
 | Next publish, Last scheduled | Earliest or latest known YouTube schedule |
 
 When switching views, keep a shared sort key and direction. If the chosen
@@ -59,8 +66,9 @@ Do not present counts as the whole channel when only some pages were reviewed.
   Exclude future, failed, deleted and rejected videos from posting history.
 - YT Upload scope is the signed-in user's active collection on this installation.
   **Publish** shows the earliest upload start. **Schedule** shows the target
-  YouTube release while the job still awaits upload. Keep paused and interrupted
-  or failed work outside active counts and next/last times. Running jobs count
+  YouTube release while the job still awaits upload. Exclude paused,
+  interrupted and failed jobs and those needing a metadata sync repair
+  from active counts and next/last times. Running jobs count
   as active, but a Publish upload in progress already started. Distinguish empty,
   partial and unavailable data. Do not infer the state of other devices.
 - Once a video ID is known, remove it from the upload count. Accept a receipt
@@ -83,12 +91,31 @@ Do not present counts as the whole channel when only some pages were reviewed.
 - Publishing dates/editor times use WIB (UTC+7), regardless of browser/VM
   timezone. Statistics daily reports and earnings months remain Pacific dates.
 
+## Local channel shortcuts
+
+In the native local app, the count under **YT Upload → Queue** in Daily
+overview opens YT Upload with that channel as context. Use one link in
+the Queue cell and keep the channel name free of extra upload icons.
+The **Upload** action in Publishing also opens the channel shortcut.
+An empty queue shows the linked channel name. When there are drafts, use
+the matching draft count to jump to the first match. The target picker
+lists the linked channel first among manual choices. Check each target
+before starting a batch. Navigation keeps existing drafts, project mappings
+and unassigned targets intact. It starts no upload.
+
+Local drafts can exist even when the dispatch queue shows **0 queued**.
+The draft count covers assigned YouTube drafts for that channel in the
+current browser and active collection. Check YT Upload for the status of
+direct local uploads after submission. A VPS with queue links supports
+direct queue navigation. Keep shortcuts hidden in Privacy and in a
+read-only Space.
+
 ## Reads and refresh
 
 Native endpoints are GET /api/channel-publishing and
 POST /api/channel-publishing/refresh with a channel and optional more flag.
 Use an existing authenticated native session when assigned native operation.
-The tab reopens from local data. Show **Loading publishing data…** during
+The view reopens from local data. Show **Loading publishing data…** during
 the first read. Hide the channel count until it resolves. On return, keep
 saved rows visible while reading the snapshot again. **Retry** repeats the
 saved read. **Refresh publishing** checks the channels visible when clicked

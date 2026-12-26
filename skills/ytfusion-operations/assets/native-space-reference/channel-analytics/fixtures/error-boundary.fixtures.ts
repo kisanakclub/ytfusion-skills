@@ -87,7 +87,7 @@ try {
         req.url === "/api/channel-statistics/detail"
       ) {
         sendRaw(200, '{"success":true,"detail":"fake"}');
-      } else if (req.method === "GET" && req.url === "/api/status") {
+      } else if (req.method === "GET" && req.url === "/api/status?operation_type=statistics") {
         sendRaw(401, BODY_401);
       } else if (req.method === "GET" && req.url === "/api/categories") {
         sendRaw(403, BODY_403);
@@ -190,6 +190,8 @@ try {
     r.status === 400 && parse(r).success === false,
     `status=${r.status}`,
   );
+  r = await call({ operation: "status_get", args: { operation_type: "stream" } });
+  check("handler: worker status projection is fixed", r.status === 400, `status=${r.status}`);
   check(
     "handler: no invalid call reached the fake backend",
     seen.length === 0,
@@ -207,8 +209,9 @@ try {
   // 3) native 401/403/500 -> status + body verbatim
   r = await call({ operation: "status_get" });
   check(
-    "handler: native 401 passes through verbatim",
-    r.status === 401 && r.body === BODY_401,
+    "handler: statistics worker status uses the fixed GET and preserves native 401",
+    r.status === 401 && r.body === BODY_401 &&
+      seen.at(-1)?.url === "/api/status?operation_type=statistics",
     `status=${r.status} body=${r.body}`,
   );
   r = await call({ operation: "categories_get" });

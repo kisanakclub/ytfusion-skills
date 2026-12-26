@@ -369,6 +369,19 @@ authorized migration. `_Workspace.json` and `_Upload Results` are operational da
 
 ## Queue and schedule contract
 
+For **Local → YouTube**, a channel shortcut from Statistics helps locate
+drafts. Select its draft count to jump to the first match. Check each
+video's target after adding it. The shortcut moves the channel to the top
+of the choices after the blank option and leaves draft assignments intact.
+
+Find the target channel first in **Upload Queues**. Check the queue name,
+mode, counts and timing before acting. Expand the row to confirm source
+folders, durations and individual videos. A paused queue's **Saved start**
+is its recorded time. **Next upload** appears while waiting for a schedule.
+Native Statistics links can reveal all queues for one channel on this
+server or the selected queue within that channel and mode. Opening a link
+does not create, start or resume a queue.
+
 Native queues belong to one channel and one publication mode. Reuse that queue
 by default; create a separate named queue when assigned. New queue creation or
 browser drafts do not start a transfer. Admission commits reviewed dates and jobs

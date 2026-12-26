@@ -248,6 +248,11 @@ async def capture(args):
         await page.route('**/*', route)
         await page.route('http://reference.invalid/api/hds/yt_upload/drive_package_delete/synthetic-preview-only', deletion_route)
         await page.goto('http://reference.invalid/preview')
+        # Wait for the native sidebar transition on every viewport change.
+        async def resize(size):
+            await page.set_viewport_size(size)
+            await page.locator('#sidebar').evaluate("el => Promise.allSettled(el.getAnimations().map(a => a.finished))")
+
         await page.wait_for_function("_yuMode === 'vps' && yuChannelReady && !document.querySelector('.yu-workspace').inert")
         await page.evaluate("yuShowWorkspace('drive')")
         await page.wait_for_function("_yuDriveRows.length === 56 && !window._yuDriveLoading")
@@ -297,25 +302,50 @@ async def capture(args):
         await page.wait_for_function("document.getElementById('yuPackageDeletePercent').textContent === '66%'")
         assert await page.locator('#yuPackageDeleteCounts').inner_text() == '2/3 files · 0/1 packages'
         await page.locator('#yuPackageDeleteDialog').screenshot(path=str(output / 'drive-package-delete-progress-desktop.png'))
-        await page.set_viewport_size(dict(width=430, height=900))
+        await resize(dict(width=430, height=900))
         await page.locator('#yuPackageDeleteDialog').screenshot(path=str(output / 'drive-package-delete-progress-mobile.png'))
-        await page.set_viewport_size(dict(width=1440, height=1100))
+        await resize(dict(width=1440, height=1100))
         delete_job.update(state='done', result=dict(packageCount=1, fileCount=3))
         await page.wait_for_function("document.getElementById('yuPackageDeletePercent').textContent === '100%'")
         assert await page.locator('#yuPackageDeleteCounts').inner_text() == '3/3 files · 1/1 packages'
         await page.get_by_role('dialog', name='Delete Drive packages').get_by_role('button', name='Done', exact=True).click()
         await page.locator('#yuInboxClearSelection').click()
-        await page.set_viewport_size(dict(width=430, height=1100))
+        await resize(dict(width=430, height=1100))
         # Omit the native app-shell header, which is not reproduced inside Muse.
         await page.locator('.yu-workspace').screenshot(path=str(output / 'drive-inbox-mobile.png'))
-        await page.set_viewport_size(dict(width=1440, height=1100))
+        await resize(dict(width=1440, height=1100))
+        # Use the intercepted snapshot so status refreshes always match the
+        # synthetic cards, even if a local poll completes while taking a screenshot.
+        for i, channel in enumerate(['Hill House', 'Evening Studio', 'Garden Views', 'Small Spaces']):
+            queue_id = f'example-{i}'
+            snapshot['queues'].append(dict(id=queue_id, channel=channel, mode='public', paused=False))
+            for n in range(3 + i):
+                snapshot['jobs'].append(dict(snapshot['jobs'][0], id=f'{queue_id}-{n}', channel=channel,
+                                             queue_id=queue_id, run_at=NOW.timestamp() + (i + 1)*7200 + n*86400,
+                                             payload=dict(title=f'Example video {n}', privacy='public', channel_id=channel)))
+        await page.evaluate("yuShowWorkspace('queue')")
+        await page.wait_for_function("!yuChannelLoading")
+        await page.evaluate("yuPollChannelQueue()")
+        headers = page.locator('.yu-channel-group:not([open]) > summary')
+        assert await headers.count() == 6
+        assert await headers.filter(has_text='Waiting for schedule').count() == 4
+        assert await headers.evaluate_all("rows=>rows.every(r=>r.offsetHeight>=52 && r.offsetHeight<=60)")
+        await area.screenshot(path=str(output / 'upload-queue-compact-desktop.png'))
+        await resize(dict(width=390, height=844))
+        assert await headers.evaluate_all("rows=>rows.every(r=>r.scrollWidth<=r.clientWidth+1)")
+        await page.locator('.yu-workspace').screenshot(path=str(output / 'upload-queue-compact-mobile.png'))
+        snapshot['queues'] = [q for q in snapshot['queues'] if not q['id'].startswith('example-')]
+        snapshot['jobs'] = [j for j in snapshot['jobs'] if not j['id'].startswith('example-')]
+        await page.wait_for_function("!yuChannelLoading")
+        await page.evaluate("yuPollChannelQueue()")
+        await resize(dict(width=1440, height=1100))
         await page.evaluate("yuShowWorkspace('queue'); yuChannelOpen.set('synthetic-private',true);yuRenderQueue();")
         await page.locator('.yu-channel-group').first.wait_for()
         await area.screenshot(path=str(output / 'upload-queue-desktop.png'))
-        await page.set_viewport_size(dict(width=430, height=1100))
+        await resize(dict(width=430, height=1100))
         await page.locator('.yu-workspace').screenshot(path=str(output / 'upload-queue-mobile.png'))
         await preview(page.locator('.yu-channel-thumb-frame[role=button]').first, 'mobile')
-        await page.set_viewport_size(dict(width=1440, height=1100))
+        await resize(dict(width=1440, height=1100))
         await page.evaluate("yuOpenQueueSchedule('synthetic-private')")
         await page.locator('#yuQueueScheduleDialog').wait_for(state='visible')
         await page.locator('#yuQueueScheduleDialog').screenshot(path=str(output / 'queue-settings-desktop.png'))
@@ -325,10 +355,10 @@ async def capture(args):
         await guide.locator('.yuf-motion[aria-label="Pause animation"]').evaluate_all(
             '(buttons) => buttons.forEach(button => button.click())')
         await guide.screenshot(path=str(output / 'how-it-works-desktop.png'))
-        await page.set_viewport_size(dict(width=390, height=758))
+        await resize(dict(width=390, height=758))
         await guide.screenshot(path=str(output / 'how-it-works-mobile.png'))
         await guide.locator('[data-close]').click()
-        await page.set_viewport_size(dict(width=1440, height=1100))
+        await resize(dict(width=1440, height=1100))
 
         # A prepared source belongs in the In queue facet, but its badge must
         # not claim executor acceptance. This state is distinct from the two
@@ -371,9 +401,11 @@ async def capture(args):
         assert 'Aurora Studio' in await page.locator('.yu-inbox-queue-destination').first.inner_text()
         assert not await prepared_row.locator('.yu-inbox-queue-destination').count()
         # Leave the floating Schedule overview button outside the Inbox crop.
-        await page.set_viewport_size(dict(width=1640, height=1100))
+        await resize(dict(width=1920, height=1100))
+        assert await area.evaluate("""el => el.getBoundingClientRect().right <=
+            document.getElementById('yuScheduleOverviewBtn').getBoundingClientRect().left""")
         await area.screenshot(path=str(output / 'drive-inbox-prepared-desktop.png'))
-        await page.set_viewport_size(dict(width=1440, height=1100))
+        await resize(dict(width=1440, height=1100))
         # Resolve two accepted schedules from the receipts alone. The second
         # has elapsed. Show its saved time without a pending task.
         await page.evaluate("""() => {
@@ -403,7 +435,7 @@ async def capture(args):
             'rows => rows.map(row => row.dataset.yuPublication)')) == ['Scheduled', 'Scheduled for']
         assert 'WIB' in await completed.inner_text()
         await page.locator('.yu-workspace').screenshot(path=str(output/'upload-queue-completed-desktop.png'))
-        await page.set_viewport_size(dict(width=430,height=1000))
+        await resize(dict(width=430,height=1000))
         await page.locator('.yu-workspace').screenshot(path=str(output/'upload-queue-completed-mobile.png'))
         # Idle public queue, illustrating the difference between saving and starting.
         await page.evaluate("""draft => {
@@ -419,7 +451,7 @@ async def capture(args):
         assert await booking.locator('#yuBookingApply').is_enabled()
         assert not await booking.locator('#yuBookingAvailability').is_visible()
         await booking.screenshot(path=str(output/'when-ready-mobile.png'))
-        await page.set_viewport_size(dict(width=1440,height=1100))
+        await resize(dict(width=1440,height=1100))
         await booking.screenshot(path=str(output/'when-ready-desktop.png'))
         assert not errors, errors
         assert not writes, writes
@@ -430,6 +462,7 @@ async def capture(args):
                         ['git', '-C', str(source), 'status', '--porcelain', '--', *SOURCE_FILES], text=True).strip()),
                     synthetic_data=True,
                     scenarios=dict(
+                        compact='Six collapsed server queues with different channels, modes and saved timing.',
                         timing='One Extended draft in an idle Publish on upload queue with When ready selected. No submission.',
                         guide='Animated example with fictional Local and VPS devices, Drive packages and upload receipts.',
                         completed='Two completed upload jobs, one future schedule and one elapsed schedule with its saved time.',

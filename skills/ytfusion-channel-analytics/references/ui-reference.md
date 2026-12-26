@@ -13,8 +13,10 @@ The assigned YtFusion checkout is the visual source of truth. Read the current
 template structure and CSS, including inline styles and the final cascade:
 `src/templates/base.html` for theme/font/common controls,
 `src/templates/channel_statistics.html`, `src/static/css/channel_insights.css`,
-`src/static/css/channel_publishing.css`, and
-`src/templates/partials/management_teal_theme.html`. Follow template load order;
+`src/static/css/channel_publishing.css`,
+`src/templates/partials/management_teal_theme.html`, then
+`src/static/css/channel_views.css` and `src/static/css/channel_calendar.css`.
+Follow template load order;
 a base rule may be superseded by a later feature or theme rule.
 
 Import the relevant source styles into the artifact build and transfer required
@@ -44,7 +46,95 @@ verification steps; a repo pull alone does not update a dashboard.
 
 ## Statistics
 
-![Native Statistics: compact header, tabs, filters, earnings summary and channel table](ui/statistics-desktop.png)
+![Channels with compact rows and grouped Daily overview columns](ui/statistics-desktop.png)
+
+Keep **Channels** and **Calendar** in the same artifact. Start new users
+in **Daily overview** with the channel column pinned. Highlight **Last 2 days**
+beside the chart, then show **Latest day**. The date caption identifies two
+consecutive reported Pacific dates. Rolling 48-hour data is available in
+Studio Realtime. Keep **7d** in the chart selector only.
+Use the column groups to expand across all rows and the channel drawer for
+video details. Preserve shared search, category, Privacy, density and saved
+column selections. **Publishing** is available in the view selector and
+beside the schedule check time. Choose **Revenue** for the earnings strip.
+Test reload and Back in the same browser tab. Restore the section and
+calendar range independently of other tabs. A fresh visit uses the saved
+Channels layout. Never put the search or category into shared links.
+
+![Daily overview with the channel, two-day total and chart on a phone](ui/statistics-daily-mobile.png)
+
+![Native local overview when there are no server queue entries](ui/statistics-local.png)
+
+![Local queue counts and draft counts on a phone](ui/statistics-local-mobile.png)
+
+Keep **Queue** and **Last upload** in place when selected. **0 queued**
+shows a confirmed empty dispatch queue. The local browser may also have
+unsubmitted drafts. Show those on a separate line. Native users can
+select the count to open YT Upload. Hide links in the read-only Space.
+
+![Performance with adjacent subscribers, estimated hours and YPP comparison](ui/statistics-performance.png)
+
+![Default 8,000-hour comparison and filter settings](ui/statistics-ypp.png)
+
+Open with **Ads · 8,000 h · From 1 Feb 2027**. Keep **Ads · 4,000 h ·
+Ends 31 Jan 2027** and **Early YPP · 3,000 h · Fan funding** available
+as separate comparisons.
+
+Keep **Subs** and **Watch hrs · 365d** together. Match the bars to the
+selected target and its legend. Use blue below 90%, amber from 90% to
+below 100%, and teal at 100% or above. Keep numbers neutral. In **YPP
+check**, use plain gray text for comparisons, gaps and activity warnings.
+Reserve the green check mark for **Monetized**. Show it once per row, in
+the separate **Monetization** column when present or under the pinned
+channel name on phones in Daily overview. Preserve filter counts.
+Check qualified metrics in Studio → Earn. Hide
+direct Studio links in Privacy and read-only views. Follow the
+[data contract](data-contract.md) for freshness and missing data.
+**Saved data** indicates an outdated comparison. A recent watch time
+report can still show progress when its last day with activity was earlier.
+
+![Read-only Calendar with channel status and a continuous WIB timeline](ui/calendar-desktop.png)
+
+![Calendar on a phone with a pinned channel column](ui/calendar-mobile.png)
+
+![Date preview with activity totals across the filtered channels](ui/calendar-hover.png)
+
+Hover a date or tap its header to see the counts. Check that the highlight
+tracks the pointer as dates scroll. Hover markers for times and titles.
+Privacy hides channel names and titles. Escape clears the preview.
+
+![Calendar options with status counts, category, activity, sort and density](ui/calendar-options.png)
+
+![Calendar marker and status guide](ui/calendar-guide.png)
+
+Use one Calendar toolbar on wide displays. Keep dates, zoom and search
+visible. **Options** groups status, category, activity, sorting and density.
+On phones use the sliders icon. Keep active filter counts visible when
+Options is closed. Use **?** for the legend and status definitions. Check
+that search, category and row density survive switching back to Channels.
+
+![WIB date range with three adjacent months on wide screens](ui/calendar-range.png)
+
+![Date range on a phone](ui/calendar-range-mobile.png)
+
+![Selecting a range of whole months](ui/calendar-months.png)
+
+![Year selection](ui/calendar-years.png)
+
+Use **−** or **+** beside the day count to zoom the timeline. Open the
+date range beside **Today**. Inside it, **−** and **+** move between
+**Years**, **Months** and **Days** on desktop and mobile. Show three adjacent
+months at 1100 px and above, two at 660–1099 px and one below. Use the
+month grid to select a whole month or start and end months across years.
+Keep a pending start date
+when switching months to choose an end. Only **Apply** changes the timeline.
+
+Check the one-day and weekly layouts and zoom out to 365 days. Test the
+date picker, activity filters, issue badges and saved event details. Keep
+the channel visible when scrolling dates. Calendar is for monitoring only.
+**Reload saved data** reads local snapshots and worker status. Use
+**Refresh publishing** to check YouTube. Asterisks identify limited
+reviews. Keep the Partial filter available even for rows showing plans.
 
 The compact earnings strip reads left to right: **Latest reported day → This
 month so far → Last month → Total earnings**. The latest-day amount sums the
@@ -64,7 +154,7 @@ Preserve the table-first density, restrained teal accents, aligned numbers,
 category/search controls and chart cells. The Chart header has a shared interval
 selector with a 90d default; each row shows a cached views sparkline. The modal
 retains its separate period controls and 30d default. The current header groups Privacy,
-tab-specific Refresh and its retrieval time at the right. The app sidebar is
+view-specific Refresh and its retrieval time at the right. The app sidebar is
 cropped out; a Muse artifact does not need to reproduce unrelated app navigation.
 Keep unavailable revenue distinct from zero.
 
@@ -245,20 +335,26 @@ narrow viewport, use **Sort by** and the arrow above the cards. Keep the
 existing rows visible during refresh. Show the loading indicator until
 the first saved read finishes, before showing an empty result or **Retry**.
 
-![Simple groups typical interval and time alongside local plans and YouTube schedules](ui/publishing-simple.png)
+Keep the subheaders **Publishing history**, **YT Upload · This device**
+and **YouTube Studio** in Simple and Advanced. On phones, group local
+queue rows and confirmed schedules separately within each channel card.
+
+![Simple with posting patterns, local plans and confirmed schedules](ui/publishing-simple.png)
+
+![Simple with separate YT Upload and YouTube Studio sections on a phone](ui/publishing-simple-mobile.png)
 
 ![Advanced separates upload start, target publish, scheduled range and check times](ui/publishing-advanced.png)
 
 ![Native Publishing overview with one channel's scheduled-video details expanded](ui/publishing-desktop.png)
 
-Preserve Statistics / Publishing as separate tabs, the shared filters, observed
-cadence/time columns and expandable video lists. Follow
+Preserve the **Publishing** view with Simple and Advanced layouts, shared
+filters, observed cadence/time columns and video lists in the side panel. Follow
 [Publishing behavior](publishing.md), including its separate refresh/cache.
 Native write buttons are visible in this source capture; a reporting-only Muse
 assignment does not gain permission to edit schedules or upload from this image.
 Offer those actions only when an assigned, implemented host route supports them.
 
-![Native Publishing at a narrow viewport with stacked channel details](ui/publishing-mobile.png)
+![Native Publishing detail panel at a narrow viewport](ui/publishing-mobile.png)
 
 Adapt the component to the artifact viewport. Keep table overflow inside its
 scrolling region or use the native stacked presentation; chart/dialog controls
@@ -278,7 +374,11 @@ Read these together:
   structure, theme tokens, table/chart behavior and final style overrides.
 - src/templates/partials/channel_publishing.html,
   src/static/css/channel_publishing.css and src/static/js/channel_publishing.js
-  for the second tab and the shared header. Read referenced helpers as needed.
+  for the Publishing view and the shared header.
+- src/static/js/channel_calendar.js, src/static/js/channel_ypp.js and
+  src/static/js/channel_views.js load after Publishing in that order.
+  Include the Calendar and Channels stylesheets.
+  Test both desktop and mobile against the same native revision.
 - src/channel_analytics.py, src/channel_publishing.py, src/channel_publishing_queue.py, the matching src/app.py
   handlers and docs/channel-publishing.md for real data and action contracts.
 - src/channel_insights.py, src/channel_reach.py, src/static/js/channel_insights.js

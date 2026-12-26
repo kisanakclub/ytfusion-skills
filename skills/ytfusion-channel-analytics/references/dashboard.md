@@ -66,28 +66,60 @@ Use English for dashboard labels by default, matching the owner's UI preference
 and native channel-stats; keep chat replies in the user's language. An explicit
 UI language choice overrides that default. Follow the native hierarchy:
 
-- Compact header: title/icon at left; Privacy, the active tab's supported refresh
+- Compact header with title/icon at left, Privacy, the active view's supported refresh
   action and its small last-update line grouped at right. Use the native restrained
-  divider/accent. Below it, preserve Statistics / Publishing tabs and shared filters.
+  divider/accent. Below it, preserve Channels / Calendar tabs and shared filters.
 - One collapsed **Info & Tips** row for freshness, permissions and data definitions.
   Do not fill the default page with repeated date/source paragraphs, revenue
   warning panels, implementation details or four large summary cards.
-- One filter toolbar: Category dropdown, Search channels and a visible count.
-- The channel table is the main content. Follow native column order: internal
-  name when assigned, YouTube Channel (avatar/name/handle/link), Monetization, Subs, Videos,
-  Watch Hrs (365d), 24h\*, 48h\*, Chart, Earnings 24h\*, Earnings this month,
-  Earnings last month, Earnings chart, and operational
-  Status when a real source exists. Keep numbers aligned and typography compact.
-  Show **Monetization** as its own visible, sortable column beside channel identity:
-  **Monetized** for explicit `true`, **Not monetized** for explicit `false`, and
-  **Unknown** when absent/unavailable. Use readable text with restrained styling;
-  a dollar/question-mark icon or tooltip beside the channel name is insufficient.
-  Keep this channel status separate from revenue permission/errors and worker Status.
-  Use compact clickable views sparklines in the Chart column. Its shared period
+- Share category and search. In Channels, offer the native view selector,
+  **Columns** and row density. Keep Daily overview compact by default and
+  preserve Performance, Publishing, Operations, Revenue and All columns.
+  Retain column choices and the user's named views within the host's limits.
+- Pin **Channel** and let group headers expand or collapse the same fields
+  across all channels. In Daily overview, lead with **Last 2 days**, the
+  chart and **Latest day**. Keep the two Pacific reporting dates visible.
+  Performance also includes 30 days and Videos. The 7d chart option remains
+  available independently of the columns.
+- Under **Monetization**, show Subs, Watch hrs · 365d and **YPP check**.
+  Expand the group for the separate sortable Monetization status. Use
+  **Monetized** for an explicit true, **Not monetized** for false, and
+  **Unknown** when the Data API omits the field. Keep earnings permissions
+  and worker status separate.
+- Under **Publishing history**, compare Last upload on this device with
+  Last published. Under **YT Upload**, show active queue counts. Under
+  **YouTube Studio**, show Scheduled and Next publish. Keep Regular and
+  Live together under **Operations**. The Revenue group adds earnings and
+  their chart. Preserve the host's link and editing permissions.
+- Keep **YT Upload → Queue** and **Last upload** visible whenever selected,
+  even if every queue is empty and all upload dates are missing. Show
+  **0 queued** for a confirmed empty queue. Flag **Partial** or
+  **Unavailable** when coverage is limited or unknown. In the local app,
+  show the channel's YouTube draft count separately within the Queue cell.
+  Use the [queue count as the shortcut](publishing.md#local-channel-shortcuts).
+- Use compact clickable views sparklines in the Chart column. Its shared period
   selector offers 7d/14d/30d/90d/180d, defaults to 90d and remembers the choice.
   Draw from the cached daily series; missing dates remain gaps. Keep the canvas
   inside its column and monetary values in their own cells. Sorting Chart uses
   the selected interval. Earnings retain their dedicated chart button.
+- Use the native Calendar for monitoring saved events across channels.
+  Keep dates, zoom and search visible. Put status, category, activity,
+  sorting and density in **Options** with a count of active filters.
+  Keep the legend and status explanations behind **?**.
+  Show filtered activity counts when hovering or tapping a date and
+  saved details on marker hover. Preserve Privacy in previews.
+  Keep **−** and **+** visible on phones. On the timeline they change
+  the day count. In the date picker they switch **Years / Months / Days**
+  without changing draft dates. Open the date range beside **Today**
+  to select days or whole months, including ranges across years.
+  Preserve the active section, filters and date range on reload and Back
+  where browser history is available. Keep queries out of shared links.
+  Keep quick ranges, manual date entry and the 1–366 day WIB limit.
+  Page by the selected number of whole months with the timeline arrows.
+  Preserve the 1/7/14/30/60/90/180/365-day zoom, day navigation and date
+  selection, local filters, last activity, final known schedule and issue
+  indicators. Follow native timing and coverage rules for Ending soon and
+  Overdue. Do not extrapolate a daily schedule or add drag-and-drop editing.
 - When all-channel earnings totals are requested, use a compact summary strip
   ordered **Latest reported day → This month so far → Last month → Total earnings
   (available history)**, from the nearest reporting horizon to accumulated history.
@@ -118,10 +150,10 @@ For a full channel-stats-style dashboard, include the read-only
 [Publishing overview](publishing.md) with Simple and Advanced views, observed
 cadence, separate Publish and Schedule queue plans, YouTube schedules and
 To verify details. Preserve independent refresh and coverage. An explicitly narrower report can omit
-that tab. Do not implement schedule writes merely because native screenshots
+that view. Do not implement schedule writes merely because native screenshots
 show the editor; those require an assigned operation and supported backend.
 
-For 24h\*/48h\*, follow
+For **Latest day** and **Last 2 days**, follow
 [latest reported days](data-contract.md#latest-reported-day-and-two-day-columns).
 Keep the non-realtime cue compact and dates available by tooltip/subtext without
 repeating paragraphs in every row. Show unavailable monetary/worker values as
@@ -129,6 +161,43 @@ an em dash or concise state with an accessible explanation. Disable a revenue
 chart when its source is unavailable; do not fabricate zero revenue, monetization
 or worker status. Unsupported source fields are a data limitation, not a reason
 to remove filtering/chart architecture from a reusable multi-channel UI.
+
+### YPP check
+
+When **YPP check** is visible, open **YPP** to choose a comparison target
+and filter the channels remaining after category and search. The default is
+**Ads · 8,000 h · From 1 Feb 2027**. Select **Ads · 4,000 h · Ends 31 Jan 2027**
+to compare with the previous target or **Early YPP · 3,000 h · Fan funding**
+for early access. Each selection keeps its stated threshold.
+
+Both Ads choices include Early YPP in the same column. Read the remaining
+subscribers or estimated hours against the next milestone.
+
+| Channel progress | What to show |
+| --- | --- |
+| Below Early | **In progress** or **Close to Early**, with a gap such as **343 subs to Early** |
+| Early reached, Ads pending | **Check Early YPP** with **459 subs to Ads** or the estimated hours still needed. |
+| Ads reached | **Check Ads YPP** |
+
+The Early-only selection stops at **Check Early YPP**. The **Close** filter
+matches channels with at least 90% of both requirements for their next
+milestone. A channel close to Ads can also match **Check Early YPP**.
+Keep **Verify status** when membership is unknown. Only the reported
+**Monetized** status gets a green badge. Keep all other YPP text neutral.
+Use the bars under **Subs** and **Watch hrs · 365d** to compare each metric
+with the selected target. The YPP menu shows the color key.
+
+**Saved data** prompts **Refresh overview** when the check
+is too old for a current comparison. **No data** explains what is missing
+or failed. A quiet channel can still show progress from a recent check. The
+**Monetized** filter includes channels marked **Activity risk** when that
+filter is available. See the [comparison rules](data-contract.md#ypp-comparisons).
+
+Use the check links to open **Studio → Earn**. Confirm qualified hours,
+Shorts, the three valid public uploads in 90 days for Early and eligibility.
+Keep YPP links hidden in Privacy mode and in the read-only Space. Changing
+the target or filter uses saved data and leaves Publishing and Calendar
+unfiltered by YPP. A named layout saves the column choice only.
 
 ### Filtering and chart interactions
 
@@ -141,7 +210,7 @@ progress on the active control. Give report dialogs their own busy indicator
 and respect reduced motion. A slow chart library must not block the table.
 
 Native category metadata comes from `/api/categories` and the channel mapping in
-`/api/status`. In executor mode, use assigned/native metadata available to that
+`/api/status?operation_type=statistics`. In executor mode, use metadata available to that
 instance; missing category is **Uncategorized**. Populate **All Categories** and
 category counts from the assigned channel list. A one-channel pilot still gets
 the filter; do not hardcode its category or infer one from its title. Category
@@ -286,7 +355,7 @@ Use the actual Muse artifact viewer to check:
    the filter. Test chart-icon opening/closing, metric and 7/30/90/180-day changes,
    dated tooltips and Escape. Unknown values remain unknown. Verify a chart total
    and the separate 365-day watch-hours figure against their own API responses.
-   Check 24h\*/48h\*
+   Check **Latest day** and **Last 2 days**
    against their dated daily rows, independently of the selected chart period;
    include them in the dashboard's existing privacy behavior.
 3. Test the refresh control in the viewer. For a dispatch path, observe the actual

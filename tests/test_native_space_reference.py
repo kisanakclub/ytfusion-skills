@@ -15,6 +15,40 @@ KIT = Path(__file__).resolve().parents[1] / "skills/ytfusion-operations/assets/n
 
 
 class NativeSpaceReferenceTests(unittest.TestCase):
+    def test_analytics_mounts_load_captured_assets_in_native_order(self):
+        analytics = KIT / "channel-analytics"
+        source = KIT.parents[2] / "ytfusion-channel-analytics/references/ui/source.json"
+        captured = json.loads(source.read_text())["source_sha256"]
+        extractor = (analytics / "extraction/extract_native.py").read_text()
+        scripts = re.findall(r'"([^"]+\.js)"', re.search(
+            r'for name in \[(.*?)\]:\s+copy_file\(f"src/static/js/', extractor, re.S).group(1))
+        self.assertEqual(scripts[-4:], ["channel_publishing.js", "channel_calendar.js",
+                                        "channel_ypp.js", "channel_views.js"])
+        # The capture also hashes app-shell scripts that do not belong in a Space.
+        assets = {p.removeprefix("src/static/") for p in captured if
+                  p.startswith(("src/static/js/channel_", "src/static/css/channel_")) or
+                  p == "src/static/js/hds_time.js"}
+        for asset in assets:
+            self.assertIn('"' + Path(asset).name + '"', extractor)
+        for path in (analytics / "mount/mount.ts", KIT / "cold-bootstrap/channel-analytics/mount.ts"):
+            mount = path.read_text()
+            with self.subTest(path=path):
+                css, js = [re.findall(r'"([^"]+)"', re.search(
+                    rf"const {kind}_ORDER = \[(.*?)\];", mount, re.S).group(1))
+                    for kind in ("CSS", "JS")]
+                self.assertEqual(css[-3:], ["css/teal-theme.css", "css/channel_views.css",
+                                            "css/channel_calendar.css"])
+                self.assertEqual(js[-4:], ["js/" + name for name in scripts[-4:]])
+                self.assertFalse(assets.difference(css + js))
+                self.assertLess(mount.index("window.__csReadOnlyPublishing = true"),
+                                mount.index("for (const key of JS_ORDER)"))
+                self.assertIn('throw new Error("Missing native Analytics asset: " + key)', mount)
+        for source in ("preferences/actions.ts", "connector/action-wrappers.ts"):
+            actions = (analytics / source).read_text()
+            self.assertIn('import { isNativeSelection, MAX_COMPARISON_LENGTH } from "./selection"', actions)
+            self.assertIn("if (isNativeSelection(row.key, row.value))", actions)
+            self.assertIn("if (!isNativeSelection(key, value))", actions)
+
     @unittest.skipUnless(shutil.which("node"), "requires Node to execute the browser prelude")
     def test_upload_prelude_supplies_queue_keys_before_storage_access(self):
         mount = (KIT / "yt-upload/mount/mount.ts").read_text()

@@ -66,8 +66,10 @@ static JS/CSS from `<SOURCE_REPO>` at `<GIT_REV>` and emits:
   sidebar/shell is not part of the content region);
 - `inline.js` — the template's inline script, with the dialog
   adaptations applied (below);
-- `css/*.css`, `js/*.js` — byte-for-byte copies, in the template's
-  own load order;
+- `css/*.css`, `js/*.js` — byte-for-byte copies in the template's
+  load order. Load the comparison and calendar styles after the theme.
+  After Publishing, load `channel_calendar.js`, `channel_ypp.js` and
+  `channel_views.js` in that order in both base and cold-bootstrap mounts.
 - `manifest.json` — provenance + adaptations + gaps
   (see `manifest-format.md`);
 - `assets.ts` — the generated string module the client imports.
@@ -121,7 +123,7 @@ One privileged host contract, `nativeChannelStats`. Security shape:
   | `statistics_activity` | POST `/api/channel-statistics/activity` | Saved publication activity projection; local stores only. |
   | `publishing_get` | GET `/api/channel-publishing` | Cached YouTube data and the signed-in owner's local queue projection. |
   | `publishing_refresh` | POST `/api/channel-publishing/refresh` | Explicit per-channel publishing refresh. |
-  | `status_get` | GET `/api/status` | Worker status the page polls. |
+  | `status_get` | GET `/api/status?operation_type=statistics` | Fixed compact read of categories, Regular and Live for the current installation. |
   | `categories_get` | GET `/api/categories` | Category list for the filter. |
 
   No URL, path, header, command, socket path, or cookie value can
@@ -269,16 +271,20 @@ frontend; it contains no native business logic.
   origin the real `localStorage` throws on access, so the mount
   installs a `Storage` shim before any native script runs: reads
   and writes hit an in-memory map hydrated from the Space's
-  durable store before boot, and the eight keys the bundled native
+  durable store before boot, and the nine keys the bundled native
   frontend persists — `theme`, `channelStatsMiniPeriod`,
   `channelStatsRpmBasis`, `channelStatsPrivacyMode`,
   `channelStatsTab`, `channelPublishingView`, `channelActivityUpcoming`,
-  `channelActivityHorizon` — are saved back (debounced) through
+  `channelActivityHorizon`, `channelComparison.v1` — are saved back (debounced) through
   `setNativeLocalStorage`. Every other key lives in memory for the
   session only. Defaults stay the native code's own when a key has
   no stored value. The backing store holds UI selections only —
   never analytics data (the native backend's caches are the single
-  data authority).
+  data authority). Copy `preferences/selection.ts` beside the consuming
+  mount and server actions to satisfy their `./selection` imports.
+  Only the validated comparison layout can use up to 16,384 UTF-16 units.
+  Layouts beyond the validation limits stay in memory. Keep existing limits
+  for all other preferences.
 - **Privacy masking hook surface.** Privacy mode is native
   behavior: the native frontend masks monetary values (`$$$$`) and
   channel identity from its own `channelStatsPrivacyMode`
@@ -308,6 +314,11 @@ frontend; it contains no native business logic.
   the explicit per-channel refresh. The Simple and Advanced views reuse
   one response and persist only the view choice in `channelPublishingView`.
   Verify the choice survives reopening without starting a scan.
+- **Channels and Calendar.** Preserve shared filters, the grouped channel
+  layouts, the detail panel, local activity timeline and read-only zoom.
+  **Reload saved data** reuses the Publishing and compact status GETs.
+  It must not make a Google request. Keep channel and operation shortcuts
+  within the read-only host boundary and test Privacy on both tabs.
 - **Link guard.** Clicks on same-origin native page links the
   bundled code renders (`/re-authenticate/<channel>` "Enable
   earnings" / "Reconnect Analytics" anchors, legacy

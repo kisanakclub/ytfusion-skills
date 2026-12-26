@@ -24,7 +24,10 @@ from playwright.async_api import async_playwright
 
 SOURCE_FILES = (
     'src/app.py', 'src/templates/base.html', 'src/templates/channel_statistics.html',
-    'src/templates/partials/channel_publishing.html',
+    'src/templates/partials/channel_publishing.html', 'src/dashboard_operations.py',
+    'src/static/js/channel_calendar.js', 'src/static/css/channel_calendar.css',
+    'src/static/js/channel_ypp.js',
+    'src/static/js/channel_views.js', 'src/static/css/channel_views.css',
     'src/static/css/channel_publishing.css', 'src/static/js/channel_publishing.js',
     'src/static/js/hds_time.js', 'src/channel_analytics.py', 'src/channel_publishing.py', 'src/channel_publishing_queue.py',
     'src/static/css/channel_insights.css', 'src/static/js/channel_insights.js',
@@ -94,8 +97,8 @@ def fixtures(source):
                              account_email=['example.creator@gmail.com','example-brand@pages.plusgoogle.com',None][index],
                              manager_email='example.manager@gmail.com' if index == 1 else '',
                              google_project={'project_id':'example-studio-'+str(index),'owner':'owner@example.test'}, api_usage={'youtube':{'requests':1,'quota_units':1},'youtubeAnalytics':{'requests':2,'quota_units':2}}, custom_url='@' + name.lower(), thumbnail_url='/avatar-' + str(index) + '.svg',
-                             subscriber_count=[12400, 5800, 740][index], video_count=[87, 42, 18][index],
-                             is_monetized=[True, True, None][index], analytics=report))
+                             subscriber_count=[12400, 5800, 968][index], video_count=[87, 42, 18][index],
+                             is_monetized=[True, None, False][index], analytics=report))
         videos = []
         for day in range(8):
             stamp = (NOW - timedelta(days=2 + day * (index + 2))).replace(hour=12, minute=day % 3 * 15)
@@ -152,7 +155,7 @@ async def capture(args):
     html = Environment(loader=FileSystemLoader(source / 'src/templates')).get_template('channel_statistics.html').render(
         url_path=lambda path: path, root_path='', url_for=lambda *a, **kw: '/',
         get_flashed_messages=lambda request: [], request={'app': {'state': {}}}, username='UI reference',
-        installation_device=lambda: 'local', dashboard_home=lambda request: '/')
+        installation_device=lambda: 'local', dashboard_home=lambda request: '/', hds_collection_context='guide-local')
     sys.path.insert(0, str(source / 'src'))
     try:
         channels, publications = fixtures(source)
@@ -162,6 +165,7 @@ async def capture(args):
     schedule_calls = []
     dense_activity = False
     schedules_checked = NOW - timedelta(days=1)
+    local_overview = False
     pending_reach = False
     traffic_reach_pending = False
     optional_reports = {}
@@ -342,7 +346,8 @@ async def capture(args):
             elif path == '/api/channel-statistics':
                 await request.fulfill(json=dict(success=True, channels=channels, last_updated=NOW.isoformat()))
             elif path == '/api/channel-publishing':
-                await request.fulfill(json=dict(success=True, channels=publications, queue_links=True))
+                saved = [dict(row, queued=[], last_upload_at=None) for row in publications] if local_overview else publications
+                await request.fulfill(json=dict(success=True, channels=saved, queue_links=not local_overview))
             elif path == '/api/categories':
                 await request.fulfill(json={'categories': [{'name': 'Studio', 'count': 2}, {'name': 'Music', 'count': 1}]})
             elif path == '/api/status':
@@ -360,11 +365,10 @@ async def capture(args):
         assert await page.evaluate("miniChartTimeframe === '7d' && currentChartTimeframe === '30d'")
         assert not detail_calls, 'Changing a mini-chart period must use the cache'
         await page.locator('#miniChartPeriod').select_option('90d')
-        assert await page.locator('#statsTableBody tr:first-child td:nth-child(9)').evaluate('cell => {const c=cell.querySelector("canvas").getBoundingClientRect(), r=cell.getBoundingClientRect(); return c.left>=r.left && c.right<=r.right}')
+        assert await page.locator('#statsTableBody tr:first-child td[data-field=trend]').evaluate('cell => {const c=cell.querySelector("canvas").getBoundingClientRect(), r=cell.getBoundingClientRect(); return c.left>=r.left && c.right<=r.right}')
         assert '27 Nov 2026' in await page.locator('#lastUpdated').inner_text()
         # Crop the unmodified page content; the full application sidebar is not part of a Muse artifact.
         area = page.locator('#mainWrapper > .container')
-        await area.screenshot(path=str(output / 'statistics-desktop.png'))
         assert await page.locator('.cs-header-actions').evaluate("node=>node.getBoundingClientRect().height<=80")
         assert await page.locator('#lastUpdated').evaluate("node=>node.getBoundingClientRect().top>document.getElementById('refreshBtn').getBoundingClientRect().bottom"), 'Timestamp sits below the action row'
         assert await page.locator('#csStatisticsContent').evaluate("node=>node.getBoundingClientRect().top-document.querySelector('#mainWrapper > .container').getBoundingClientRect().top<320"), 'Compact controls should keep the table near the top'
@@ -372,11 +376,29 @@ async def capture(args):
         assert 'pages.plusgoogle.com' not in await page.locator('#statsTableBody').inner_text()
         assert 'Brand · Manager example.manager@gmail.com' in await page.locator('#statsTableBody').inner_text()
         await area.screenshot(path=str(output / 'statistics-desktop.png'))
+        if not args.summary_only:
+            await page.locator('#csYppTool summary').click()
+            assert await page.locator('#csYppTarget').input_value() == 'future'
+            await page.locator('#csYppTool .cv-ypp-settings').screenshot(path=str(output / 'statistics-ypp.png'))
+            await page.locator('#csYppTarget').select_option('legacy')
+            assert '4,000 qualified hours' in await page.locator('#csYppRule').inner_text()
+            await page.locator('#csYppTarget').select_option('future')
+            await page.locator('#csYppDone').click()
+            await page.locator('#csView').select_option('performance')
+            assert not await page.locator('#statsTable td[data-field=views_7d]').count()
+            text = await page.locator('#statsTableBody').inner_text()
+            assert '32 subs to Ads' in text and 'Check Early YPP' in text and 'Check Ads YPP' in text
+            assert await page.locator('#statsTableBody .monetization-status.monetized').count() == 1
+            await area.screenshot(path=str(output / 'statistics-performance.png'))
+            await page.locator('#csView').select_option('daily')
         await page.locator('.cs-header-actions').screenshot(path=str(output/'statistics-header.png'))
         await page.set_viewport_size({'width':430,'height':1000})
         assert await page.locator('.cs-header-actions').evaluate("node=>node.scrollWidth<=node.clientWidth+1 && node.getBoundingClientRect().height<=80")
         await page.locator('.cs-header-actions').screenshot(path=str(output/'statistics-header-mobile.png'))
+        if not args.summary_only:
+            await area.screenshot(path=str(output / 'statistics-daily-mobile.png'))
         await page.set_viewport_size({'width':1600,'height':1000})
+        await page.locator('#csView').select_option('revenue')
         summary = page.locator('#earningsSummary')
         assert await summary.locator('.earnings-summary-label').all_text_contents() == [
             'Latest reported day', 'This month so far', 'Last month', 'Total earnings']
@@ -403,6 +425,7 @@ async def capture(args):
             await browser.close()
             write_manifest(source, output, errors, writes, summary_only=True)
             return
+        await page.locator('#csView').select_option('daily')
         await page.locator('[aria-label="Open views chart"]').first.click()
         await page.wait_for_function("document.getElementById('insightsOverviewDetails').textContent.includes('42.7%')")
         assert 'example.creator@gmail.com' in await page.locator('#channelAccount').inner_text()
@@ -755,12 +778,16 @@ async def capture(args):
         assert detail_calls[-1]['section']=='earnings' and detail_calls[-1]['refresh'] is True
         await page.locator('.chart-close-btn').click()
         await page.locator('#privacyBtn').click()
+        await page.locator('#csView').select_option('revenue')
         assert '$$$$' in await page.locator('#statsTableBody').inner_text()
         await area.screenshot(path=str(output / 'statistics-privacy.png'))
         await page.locator('#privacyBtn').click()
-        await page.get_by_role('tab', name='Publishing', exact=True).click()
+        await page.locator('#csView').select_option('publishing')
         await page.locator('.cp-channel').first.wait_for()
         await area.screenshot(path=str(output / 'publishing-simple.png'))
+        await page.set_viewport_size({'width':390,'height':1000})
+        await area.screenshot(path=str(output / 'publishing-simple-mobile.png'))
+        await page.set_viewport_size({'width':1600,'height':1000})
         await page.locator('button[data-view=advanced]').click()
         await page.set_viewport_size({'width':1800,'height':1000})
         assert await page.locator('.cp-identity').first.evaluate("el=>getComputedStyle(el).position==='sticky'")
@@ -770,11 +797,52 @@ async def capture(args):
         await page.locator('[data-cp-action="expand"]').first.click()
         await page.locator('.cp-details').wait_for()
         assert '2 days' in await page.locator('#cpRows').inner_text()
-        await area.screenshot(path=str(output / 'publishing-desktop.png'))
+        # The fixed details panel extends past the centered table container.
+        await page.screenshot(path=str(output / 'publishing-desktop.png'))
         await page.set_viewport_size({'width': 430, 'height': 1100})
-        await area.screenshot(path=str(output / 'publishing-mobile.png'))
+        await page.locator('#csDrawer').screenshot(path=str(output / 'publishing-mobile.png'))
         await page.set_viewport_size({'width':1600,'height':1000})
-        await page.get_by_role('tab',name='Statistics',exact=True).click()
+        await page.locator('#csDrawerClose').click()
+        await page.locator('#csView').select_option('daily')
+        await page.get_by_role('tab',name='Calendar',exact=True).click()
+        await page.locator('#csCalendar .cc-identity').first.wait_for()
+        await area.screenshot(path=str(output / 'calendar-desktop.png'))
+        await page.locator('#csCalendar .cc-tick.cc-current').hover()
+        await page.clock.run_for(80)
+        await page.locator('#ccPreview').wait_for()
+        await area.screenshot(path=str(output / 'calendar-hover.png'))
+        await page.keyboard.press('Escape')
+        await page.mouse.move(0,0)
+        await page.locator('[data-cc=options]').click()
+        await page.locator('#ccOptions #categoryFilter').wait_for()
+        await page.locator('#ccOptions').screenshot(path=str(output/'calendar-options.png'))
+        await page.keyboard.press('Escape')
+        await page.locator('[data-cc=help]').click()
+        await page.locator('#ccHelp').screenshot(path=str(output/'calendar-guide.png'))
+        await page.keyboard.press('Escape')
+        picker = page.locator('#ccPicker')
+        await page.locator('[data-cc=dates]').click()
+        assert await picker.get_by_role('grid').count() == 3
+        assert await picker.locator('.cc-in-range').count() == 30
+        await picker.screenshot(path=str(output/'calendar-range.png'), animations='disabled')
+        await picker.locator('[data-cc=zoom-out]').click()
+        assert await picker.locator('[data-period]').count() == 12
+        await picker.locator('[data-period]').nth(1).click()
+        await picker.locator('[data-period]').nth(5).click()
+        assert await picker.locator('[data-period][aria-pressed=true]').count() == 5
+        await picker.screenshot(path=str(output/'calendar-months.png'), animations='disabled')
+        await picker.locator('[data-level-choice=years]').click()
+        await picker.screenshot(path=str(output/'calendar-years.png'), animations='disabled')
+        await page.keyboard.press('Escape')
+        await page.set_viewport_size({'width': 430, 'height': 1000})
+        await page.clock.run_for(400)
+        await area.screenshot(path=str(output / 'calendar-mobile.png'))
+        await page.locator('[data-cc=dates]').click()
+        assert await picker.get_by_role('grid').count() == 1
+        await picker.screenshot(path=str(output/'calendar-range-mobile.png'), animations='disabled')
+        await page.keyboard.press('Escape')
+        await page.set_viewport_size({'width':1600,'height':1000})
+        await page.get_by_role('tab',name='Channels',exact=True).click()
         dense_activity=True
         await page.locator('[aria-label="Open views chart"]').first.click()
         await page.get_by_role('button',name='90d',exact=True).click()
@@ -802,6 +870,23 @@ async def capture(args):
             raise
         assert len(detail_calls)==before, 'A dense marker click reads the saved exact date only'
         await page.locator('#insightsPlot').screenshot(path=str(output/'statistics-activity-dense-mobile.png'))
+        local_overview = True
+        await page.evaluate("""id=>localStorage.setItem(hdsCollectionKey('yuPendingQueue:v3:youtube'),
+            JSON.stringify([{channel_id:id},{channel_id:id}]))""", channels[2]['internal_name'])
+        await page.goto('http://reference.invalid/channel-stats')
+        await page.locator('#csView').select_option('daily')
+        await page.locator('#statsTableBody td[data-field=plannedCount] a').first.wait_for()
+        assert await page.locator('#statsTableBody td[data-field=lastUpload]').count() == len(channels)
+        assert '0 queued' in await page.locator('#statsTableBody').inner_text()
+        assert '2 drafts' in await page.locator('#statsTableBody').inner_text()
+        await page.locator('#statsTableBody td[data-field=plannedCount]').first.evaluate("""node=>{
+            const pin=node.closest('tr').cells[0].getBoundingClientRect();
+            document.getElementById('csStatisticsContent').scrollLeft+=node.getBoundingClientRect().left-pin.right;
+        }""")
+        await area.screenshot(path=str(output / 'statistics-local-mobile.png'))
+        await page.locator('#csStatisticsContent').evaluate('node=>node.scrollLeft=0')
+        await page.set_viewport_size({'width':1600,'height':1000})
+        await area.screenshot(path=str(output / 'statistics-local.png'))
         assert not errors, errors
         assert not writes, writes
         await browser.close()

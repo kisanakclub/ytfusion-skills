@@ -37,6 +37,8 @@ executor until migration is assigned.
 - For data collection in either case, read [data contract](references/data-contract.md)
   and the assigned source's `src/templates/channel_statistics.html`, its included
   partials/assets and handlers. Statistics uses `src/channel_analytics.py`;
+  Channels and Calendar share saved data. Check the current `channel_views`
+  and `channel_calendar` scripts/styles for the comparison and monitoring UI.
   Publishing uses `src/channel_publishing.py`, `src/channel_publishing_queue.py` and
   [publishing](references/publishing.md). Inspect the relevant current source
   even when a saved screenshot or previous dashboard already exists.

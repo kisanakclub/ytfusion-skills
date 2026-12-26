@@ -17,6 +17,8 @@
 // directly in the Actions map; here they are wrapped in a named
 // object so the file stands alone — merge the entries into your
 // Actions map.
+// Stage preferences/selection.ts beside the server action entry point.
+import { isNativeSelection, MAX_COMPARISON_LENGTH } from "./selection";
 
 // The native Channel Statistics connector's single error-format
 // helper for the ACTION layer (parity with the YT Upload
@@ -155,7 +157,7 @@ export const NativeChannelStatsActions = {
 
   getNativeLocalStorage: defineAction({
     description:
-      "Returns the saved native Channel Statistics preferences for theme, mini-chart period, RPM basis, privacy mode, active tab, Publishing view and activity filters. Missing selections use the native defaults.",
+      "Returns the saved native Channel Statistics preferences for theme, mini-chart period, RPM basis, privacy mode, column layouts, Publishing view and activity filters. Missing selections use the native defaults.",
     request: z.object({}),
     response: z.object({
       entries: z.record(z.string(), z.string()),
@@ -178,7 +180,10 @@ export const NativeChannelStatsActions = {
       "Persists values for the allowlisted native-frontend localStorage keys (same allowlist as getNativeLocalStorage) from the mount's localStorage bridge. Keys outside the allowlist are rejected; values are bounded UI selection strings. Stores UI selections only — never analytics data.",
     request: z.object({
       entries: z
-        .record(z.string().max(64), z.string().max(512))
+        .record(z.string().max(64), z.string().max(MAX_COMPARISON_LENGTH))
+        .refine((entries) => Object.entries(entries).every(
+          ([key, value]) => key === "channelComparison.v1" || value.length <= 512
+        ), { message: "Only comparison layouts may exceed 512 characters." })
         .refine((entries) => Object.keys(entries).length <= 16, {
           message: "at most 16 entries per save",
         }),
@@ -211,25 +216,3 @@ export const NativeChannelStatsActions = {
     },
   }),
 };
-
-// The exact localStorage keys the bundled native Channel Statistics
-// frontend (the YtFusion sources @ <GIT_REV>: base.html,
-// channel_statistics.html inline script, channel_activity.js,
-// channel_publishing.js) reads and writes. The mount bridges only
-// these keys to durable storage; any other key stays in the bridge's
-// in-memory map for the session.
-const NATIVE_LOCAL_STORAGE_KEYS: string[] = [
-  "theme",
-  "channelStatsMiniPeriod",
-  "channelStatsRpmBasis",
-  "channelStatsPrivacyMode",
-  "channelStatsTab",
-  "channelPublishingView",
-  "channelActivityUpcoming",
-  "channelActivityHorizon",
-];
-
-function isNativeSelection(key: string, value: string): boolean {
-  return NATIVE_LOCAL_STORAGE_KEYS.includes(key) &&
-    (key !== "channelPublishingView" || value === "simple" || value === "advanced");
-}

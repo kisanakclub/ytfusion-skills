@@ -532,8 +532,9 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
         2 * MiB,
         180000,
       ),
-      // Worker/category status reads the statistics page polls.
-      status_get: get("/api/status", 256 * KiB),
+      // Fixed read-only projection distinguishes Regular and Live batches.
+      // Keep the query here so a client cannot choose a different worker view.
+      status_get: get("/api/status?operation_type=statistics", 256 * KiB),
       categories_get: get("/api/categories", 256 * KiB),
     };
 

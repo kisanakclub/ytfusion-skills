@@ -54,9 +54,12 @@ Follow the final `yuRenderChannels`/`yuRenderQueue` and booking/editor overrides
 in `yt_channel_queue.js`, not just the older `.yu-jsels` markup in the template.
 Use native component structure and styles together:
 
-- **Queues:** compact expandable `details`/`summary`, mode/target/counts/source,
-  meaningful status and next time, quiet utilities and the primary supported
-  action. Inside, separate draft rows, accepted-job rows and collapsed completed
+- **Queues** use expandable `details`/`summary`. Lead with the target channel,
+  optional queue name and mode. Align counts, status, next time and controls
+  across rows. Keep the neutral background and narrow mode accent. On a
+  wide screen, a typical collapsed row occupies about 56 px. On mobile,
+  stack timing and actions below the channel and counts. Expand for source
+  folders, Original/Extended counts, drafts, accepted jobs and completed
   results. Place **Schedule N drafts** beside Drafts and **Edit schedule** beside Queued. Keep Select all, the selected count, Schedule, Edit playlist, Remove and Done together beside Drafts. Scheduling in selection mode uses only checked drafts. Keep Start/Pause at queue level. Keep aligned Video / Timing / Playlist / Status / Actions columns.
   Retain the native structural attributes such as mobile `data-label`/group
   labels: hiding column headers must not leave bare "Not set" or "—" values.
@@ -131,6 +134,14 @@ window scroll the page rather than compressing the list to a few rows. Retain
 the bounded list, sticky header/footer and 50-row pagination.
 
 ### Queue timing and completion
+
+![Six collapsed server queues on desktop](ui/upload-queue-compact-desktop.png)
+
+![The same queues with stacked controls on mobile](ui/upload-queue-compact-mobile.png)
+
+**Saved start** on a paused queue is the recorded time. The queue must
+resume before it can upload. **Next upload** shows the upcoming start on
+an active queue waiting for its schedule.
 
 ![Native Upload Queues: channel/mode groups with compact video cards](ui/upload-queue-desktop.png)
 
@@ -279,11 +290,18 @@ Inspect changed templates/assets and refresh the visual baseline if needed.
   The queue captures show closed menus without local HDS source projects.
   They do not illustrate the expanded overview, cleanup dialogs or
   navigation from reviews or history.
-- On the native dashboard, Publishing links with `channel` select the
-  channel for an explicitly opened **New queue** dialog. A server link
-  can also supply `queue_mode=public` or `queue_mode=scheduled` to reveal
-  matching queues after the first successful load. An optional `queue_id`
-  must match both fields. A missing queue never starts a replacement.
+- In native Local → YouTube, a Statistics link with a single available
+  `channel` and no queue mode or ID shows **Channel shortcut** when empty.
+  With drafts, select the channel's count to jump to the first matching
+  draft, or look for **No matching drafts**. The target list puts that
+  channel first after the blank option. Preserve each draft's existing
+  target or project mapping. This shortcut is absent in Drive and Space.
+- On the native server dashboard, Statistics links with `channel` reveal
+  all queues for that channel after the first successful load. An optional
+  `queue_mode` narrows the result to `public`, `scheduled`, `private` or
+  `unlisted`. A specific `queue_id` requires a matching channel and mode.
+  The channel is preselected when the user opens **New queue**.
+  A missing queue never starts a replacement.
   Opening a link leaves paused jobs paused. The Analytics Space displays
   queue information without linking to the native workspace.
 - `src/static/js/yt_drive_inbox.js`, `yt_drive_jobs.js`, `hds_upload_sync.js`:

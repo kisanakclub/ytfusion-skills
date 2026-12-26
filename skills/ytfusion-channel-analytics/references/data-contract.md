@@ -12,7 +12,8 @@ implementation has these entry points:
 | `POST /api/channel-statistics/refresh` | Fetch connected native channels, write cache, return channel results; per-channel errors may coexist with top-level success |
 | `POST /api/channel-statistics/detail` | Same-origin `X-Requested-With: YtFusion` request with required `channel`, `period`, `section`, optional Boolean `refresh`, custom `start`/`end`, and traffic `source`; manual aggregate/country/RPM/Reach/Traffic cache |
 | `POST /api/channel-statistics/content` | Same guard; `channel`, `period`, optional `action` (peek/catalog/more/performance/earnings/performance_earnings), integer zero-based `page`, custom `start`/`end`; independent paged catalog and report collection |
-| `GET /api/status`, `GET /api/categories` | Native worker/category context used by the page; optional when the executor does not run native workers |
+| `GET /api/status?operation_type=statistics` | Compact worker/category snapshot for Regular and Live on this installation |
+| `GET /api/categories` | Category choices for the native shared filter |
 | `fetch_channel_statistics`, `fetch_channel_analytics` in `src/app.py`; `src/channel_analytics.py` | Channel credentials, Data API identity/status/totals, dated independent Analytics reports and calendar aggregation |
 | `src/channel_insights.py`, `src/channel_reach.py` | Connection-bound persistent detail cache, one-day Reach imports, revision replacement and weighted CTR |
 | `GET /api/channel-publishing`; `POST /api/channel-publishing/refresh` | Separate cached publication/schedule overview and explicit per-channel refresh; see [Publishing](publishing.md) |
@@ -21,8 +22,10 @@ implementation has these entry points:
 **Retry** after a failed snapshot read repeats the affected Statistics or
 Publishing GET only. Keep a pending read, an error and a successful empty
 list distinct. Prevent overlapping reads and refreshes for the same table.
-Reuse the same initial `/api/status` response for worker status and channel
-categories. Sorting uses the current rows without a connector call.
+Use the same compact status response for worker status, saved activity and
+channel categories. Preserve the operation type on each batch. Regular and
+Live can share batch numbers. Missing worker data stays unknown. Sorting,
+filtering and zooming use current rows without a connector call.
 
 Use an existing authenticated session, preserve origin/CSRF checks and never import
 `src/app.py` into a helper just to call it. Inspect responses for per-channel
@@ -90,6 +93,75 @@ Use supported metric/dimension combinations from the current channel-report
 documentation. Keep optional monetary queries separate so an access failure or
 slower revenue availability does not discard newer views/watch-time data. Do not
 attempt every possible Analytics dimension for a simple dashboard.
+
+### YPP comparisons
+
+Use the assigned revision of `src/static/js/channel_ypp.js` for **YPP check**.
+It compares cached counts locally. Its targets are comparison settings.
+Verify qualification and current program terms in **YouTube Studio → Earn**
+before giving advice. Never derive an application decision, membership or
+loss of monetization from a threshold or activity estimate.
+
+| Native target | Subscribers | Estimated hours compared by the UI |
+| --- | ---: | ---: |
+| Ads · 8,000 h · From 1 Feb 2027 | 1,000 | 8,000 |
+| Ads · 4,000 h · Ends 31 Jan 2027 | 1,000 | 4,000 |
+| Early YPP · 3,000 h · Fan funding | 500 | 3,000 |
+
+Default to `future` (8,000 hours), including before 1 February 2027.
+Keep `legacy` fixed at 4,000 hours for historical comparisons even after
+31 January 2027. Use `early` for the fan funding comparison. The selector
+has no automatic date switch.
+
+The early comparison also prompts the user to verify three valid public
+uploads in 90 days. Check any Shorts alternative directly in Studio.
+
+Use visible subscribers and the version 2 watch-time report's
+`available_total` in minutes divided by 60. The rounded
+`watch_hours_365d` fallback cannot establish that an exact boundary was
+reached. For example, 3,999 hours must stay below a 4,000-hour target.
+
+In both Ads modes compare the same saved values against Early and the
+selected Ads thresholds. Use a single column. Below Early, show the gap
+to Early. Once both Early thresholds are met, show **Check Early YPP**
+and the remaining gap to Ads. Replace this with **Check Ads YPP** when
+both Ads thresholds are met. The Early-only mode stops at the Early check.
+These checks prompt verification in Studio. Keep **Verify status** when
+membership is unknown. Hidden subscribers or unusable watch data prevent
+an applicant comparison.
+
+Apply **Close** at 90% of both subscriber and watch time targets for the
+next milestone. For example, 950 subscribers and 8,100 estimated hours
+under the 8,000-hour target match both **Check Early YPP** and **Close**.
+Display the remaining 50 subscribers in neutral text. Filter counts can
+overlap. Each progress bar compares a single metric with the selected
+target, independently of the next milestone. Rounded fallback hours at
+exactly 90% or 100% stay in the lower band. Reserve the green badge for
+channels explicitly reported as monetized.
+
+Seven days is the local freshness window. Check the channel fetch timestamp
+and the watch report's `fetched_at`, falling back to the Analytics and then
+channel timestamp. Compare timestamps as instants. Check the report's
+`requested_end` against the Pacific date of the fetch. Use
+`latest_reported_day` as the cutoff only if the request end is missing.
+A current query can have an older last day of activity. Preserve the
+reported total and leave gaps unfilled.
+
+Use **Saved data** for an old channel snapshot or an otherwise usable
+applicant report whose fetch or query window is too old. Show **Refresh
+overview** and withhold a current comparison. Use **No data** for missing,
+hidden or unusable inputs and failed checks. An earnings-only failure can
+leave the channel and watch time current.
+
+For a channel reported as monetized, keep the explicit status. Under the
+updated ads comparison, **Activity risk** flags fewer than 1,000 estimated
+hours and fewer than two distinct observed public releases in 90 days.
+Require recent matching channel and watch data, unrounded totals from a
+365-day request with uninterrupted coverage through the latest report
+and a reported day within the last seven Pacific days,
+and a fresh complete Publishing scan with no unresolved checks. A partial
+scan cannot justify this flag. Confirm qualified activity and alternative
+paths in Studio. Neither this check nor a target change starts a refresh.
 
 ## Efficient overview and on-demand details
 
@@ -371,14 +443,14 @@ API/access/quota failure, or Not reported when no matching saved row exists.
 Do not use a bare dash or fabricate zero. For a saved row with zero impressions,
 keep impressions 0 and explain CTR as No impressions; a valid CTR 0 remains 0.0%.
 
-For channel-stats-style short summaries, expose sortable **24h\*** and **48h\***
-views columns. Keep a compact visible note: **Latest reported day / two days ·
-not realtime**, and show actual per-channel reporting dates in subtext or tooltips.
-These are compatibility labels for daily reports, not rolling hour windows.
+Show sortable **Last 2 days** (`views_48h`) before the chart and **Latest day**
+(`views_24h`) after it. Keep the reporting dates beside the two-day value.
+Use the reported Pacific days note. Rolling 48-hour views are available
+separately in Studio → Analytics → Realtime.
 
 - Derive each channel's latest date from its full dated daily series, independently
-  of the chart's selected 7/14/30-day window. 24h\* is that day's views.
-- For 48h\*, require that latest date and the immediately preceding calendar date
+  of the chart's selected 7/14/30-day window. **Latest day** is that day's views.
+- For **Last 2 days**, require that latest date and the immediately preceding calendar date
   in reporting time. Sum those two available daily values, preserving valid zeros.
   A missing preceding date means unavailable or explicitly partial coverage, not
   zero; do not silently combine nonconsecutive rows. If no report exists, both
@@ -517,14 +589,37 @@ date-only Analytics/Reporting buckets and the corresponding chart axis in
 Pacific time. A UTC timestamp can fall on the next calendar date in Jakarta.
 Do not infer a public release from a private video's upload timestamp.
 
+Channels and Calendar combine the existing saved overview, Publishing and
+compact status reads. Keep them on the assigned installation. Do not start
+workers or scan Content, other devices or YouTube to populate these views.
+Saved Content metadata can supplement the Publishing snapshot only when the
+native channel and connection checks pass. Preserve source, expiry, partial
+coverage and verification warnings. Last upload uses saved evidence on this
+device, including successful Regular uploads and matched upload receipts.
+Keep it separate from Last published, which requires a public observation.
+
 The Publishing snapshot and per-channel refresh return `queued` with mode
 `public` (earliest upload start) or `scheduled` (planned release), status,
-pause flag and times. `queue_status` and `queue_partial` are separate from
+pause flag and times. Honor `needs_attention` even if the queued job state
+looks active. `queue_status` and `queue_partial` are separate from
 YouTube review coverage. At most 1,000 outstanding and 1,000 completed jobs
 are examined per channel. `scheduled` can include confirmed receipt observations.
 Keep `to_verify` (pending or elapsed) separate from `unpublished` and from
 scheduled counts. The native `queue_links` flag only indicates support for
 opening a matching YT Upload queue. Keep Space read-only.
+
+Keep the selected **YT Upload → Queue** and **Last upload** columns visible
+regardless of queue contents or timestamp coverage. Count active Publish
+and Schedule dispatch jobs, excluding paused jobs and jobs needing attention.
+Show **0 queued** for a confirmed empty queue. Mark incomplete reads
+**Partial** and unknown queue status **Unavailable**. Keep missing upload
+dates blank or use an em dash.
+
+The local Queue cell can show a separate count of YouTube drafts matching
+the channel in the current browser and active HDS collection. Exclude
+unassigned drafts, Drive drafts and demo data. Keep these counts out of
+dispatch totals and YouTube Studio schedules. Submitted direct local
+uploads run outside the dispatch queue. Check YT Upload for their status.
 
 ## Cached publication activity
 

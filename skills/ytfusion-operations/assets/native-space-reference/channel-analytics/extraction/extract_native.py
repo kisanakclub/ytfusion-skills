@@ -77,9 +77,11 @@ def copy_file(rel_src: str, rel_out: str):
 
 # ---- static JS / CSS, byte-for-byte ----
 for name in ["hds_time.js", "channel_content.js", "channel_activity.js",
-             "channel_insights.js", "channel_publishing.js"]:
+             "channel_insights.js", "channel_publishing.js",
+             "channel_calendar.js", "channel_ypp.js", "channel_views.js"]:
     copy_file(f"src/static/js/{name}", f"js/{name}")
-for name in ["channel_publishing.css", "channel_insights.css"]:
+for name in ["channel_publishing.css", "channel_insights.css",
+             "channel_views.css", "channel_calendar.css"]:
     copy_file(f"src/static/css/{name}", f"css/{name}")
 
 # ---- Chart.js 4.4.0 UMD: the exact file the template references ----
@@ -232,13 +234,13 @@ adapt("base.html line 15 (used by the native scripts)",
       "root_path is empty when the native app is root-mounted (the VM deployment); the mount glue defines rootPath=\"\" before the native scripts run")
 
 manifest["notes"] = [
-    "Load order follows the native page: Chart.js + hds_time.js (head), then the scripts-block order — inline.js, channel_content.js, channel_activity.js, channel_insights.js, channel_publishing.js. CSS order follows base.html + head_styles: base.css, channel_publishing.css, channel_insights.css, template-inline.css, teal-theme.css (fonts.css @font-face rules load first; they carry no cascade rules).",
+    "The native page loads Chart.js and hds_time.js in the head, then inline.js, channel_content.js, channel_activity.js, channel_insights.js, channel_publishing.js, channel_calendar.js, channel_ypp.js and channel_views.js. Styles load in order from fonts.css through base.css, channel_publishing.css, channel_insights.css, template-inline.css, teal-theme.css, channel_views.css and channel_calendar.css.",
     "The skeleton keeps base.html's .main-wrapper > .container wrappers (recorded above) but not the app sidebar/shell nav or the hidden main-header: the brief scopes the mount to the Statistics content region. The mount glue neutralizes .main-wrapper's 250px sidebar margin.",
     "base.html assets outside the Statistics content region (title_picker.css/js, hds_selection_focus.css, installation_identity.js, sidebar scripts) are not bundled: the content region never references them.",
     "enableAnalyticsAPIForChannel is defined by the template but has no caller in this source revision; its dialog transform is still applied so the bundled copy can never hit the sandbox-blocked window.confirm/alert.",
 ]
 manifest["gaps"] = [
-    "The mount sets window.__csReadOnlyPublishing before boot. Publishing omits native upload links and schedule editing. The connector rejects POST /api/channel-publishing/schedule with a 501 JSON error.",
+    "The mount sets window.__csReadOnlyPublishing before boot. Channels and Calendar omit native dashboard links. Publishing omits upload links and schedule editing. The connector rejects POST /api/channel-publishing/schedule with a 501 JSON error.",
     "GET/POST /api/gdrive/get-token and /re-authenticate/* stay unavailable. The mount intercepts native links, including older /fitur_tambahan/yt_upload anchors, and explains the restriction without navigating.",
     "Any other /api/* path the bundled native code might request is unmapped by design: the mount router answers a concrete 501 JSON error naming the path — requests never fall through to the network.",
 ]

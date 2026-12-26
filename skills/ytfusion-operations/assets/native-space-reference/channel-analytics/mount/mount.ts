@@ -80,6 +80,8 @@
 import { api, type ApiRequest } from "../api";
 import { NATIVE_ASSETS } from "./assets";
 import { withEngineStartingRetry } from "./engine-starting-retry";
+// Stage channel-analytics/preferences/selection.ts beside the mount and server actions.
+import { isNativeSelection, LS_DURABLE_KEYS } from "./selection";
 
 export type NativeCallResult = { status: number; body: string };
 type NativeOperation = ApiRequest<typeof api, "nativeChannelStatsCall">["operation"];
@@ -456,7 +458,7 @@ function runStatisticsRefresh(): Promise<NativeCallResult> {
 // The bundled native frontend persists selection keys in
 // localStorage (base.html theme; the statistics inline script's
 // mini-chart period / RPM basis / privacy mode; channel_activity's
-// upcoming + horizon; channel_publishing's active tab and view). Under the
+// upcoming + horizon; Publishing view and channel comparison layout). Under the
 // viewer's opaque origin the real localStorage throws on access, so
 // the mount replaces it with this shim BEFORE any native script
 // runs: reads/writes hit an in-memory map that is hydrated from the
@@ -464,17 +466,6 @@ function runStatisticsRefresh(): Promise<NativeCallResult> {
 // saved back (debounced). Defaults stay the native code's own: a
 // key with no stored value reads null, exactly like a fresh native
 // profile.
-
-const LS_DURABLE_KEYS = new Set([
-  "theme",
-  "channelStatsMiniPeriod",
-  "channelStatsRpmBasis",
-  "channelStatsPrivacyMode",
-  "channelStatsTab",
-  "channelPublishingView",
-  "channelActivityUpcoming",
-  "channelActivityHorizon",
-]);
 
 const lsMemory = new Map<string, string>();
 let lsSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -486,7 +477,9 @@ function persistLocalStorage() {
     const entries: Record<string, string> = {};
     for (const key of LS_DURABLE_KEYS) {
       const value = lsMemory.get(key);
-      if (value !== undefined) entries[key] = value;
+      // An oversized layout stays available for this session without blocking
+      // a privacy or theme change from being saved.
+      if (value !== undefined && isNativeSelection(key, value)) entries[key] = value;
     }
     if (Object.keys(entries).length === 0) return;
     void api.setNativeLocalStorage({ entries }).catch(() => undefined);
@@ -500,7 +493,14 @@ const lsShim = {
   },
   setItem(key: string, value: string): void {
     const k = String(key);
-    lsMemory.set(k, String(value));
+    const next = String(value);
+    if (k === "channelComparison.v1") {
+      const help = document.querySelector('label[for="csViewName"] small');
+      if (help) help.textContent = isNativeSelection(k, next)
+        ? "Optional · this Space" : "Session only · shorten the list or remove @ from view names";
+    }
+    if (lsMemory.get(k) === next) return;
+    lsMemory.set(k, next);
     if (LS_DURABLE_KEYS.has(k)) persistLocalStorage();
   },
   removeItem(key: string): void {
@@ -544,7 +544,7 @@ async function hydrateLocalStorage() {
   try {
     const res = await api.getNativeLocalStorage({});
     for (const [key, value] of Object.entries(res.entries)) {
-      lsMemory.set(key, value);
+      if (isNativeSelection(key, value)) lsMemory.set(key, value);
     }
   } catch {
     // No stored selections: the native defaults apply, exactly as
@@ -2019,10 +2019,12 @@ const CSS_ORDER = [
   "css/channel_insights.css",
   "css/template-inline.css",
   "css/teal-theme.css",
+  "css/channel_views.css",
+  "css/channel_calendar.css",
 ];
 
 // Native load order: Chart.js + hds_time.js from the head, then the
-// scripts block in template order (inline script, then the four
+// scripts block in template order (inline script, then the
 // channel modules in their template sequence).
 const JS_ORDER = [
   "js/chart.umd.min.js",
@@ -2032,12 +2034,18 @@ const JS_ORDER = [
   "js/channel_activity.js",
   "js/channel_insights.js",
   "js/channel_publishing.js",
+  "js/channel_calendar.js",
+  "js/channel_ypp.js",
+  "js/channel_views.js",
 ];
 
 let mounted = false;
 
 export async function mountNativeAnalytics(root: HTMLElement) {
   if (mounted) return;
+  for (const key of ["skeleton.html", ...CSS_ORDER, ...JS_ORDER]) {
+    if (!NATIVE_ASSETS[key]) throw new Error("Missing native Analytics asset: " + key);
+  }
   mounted = true;
   // Suppress native-only Publishing actions before loading any frontend scripts.
   // The connector independently refuses schedule writes and queue operations.

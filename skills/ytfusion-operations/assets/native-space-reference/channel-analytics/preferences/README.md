@@ -14,6 +14,7 @@ refresh requests, jobs, or ledger).
 
 | File | What it is |
 |---|---|
+| [selection.ts](selection.ts) | The shared client and server allowlist and layout validator. |
 | `actions.ts` | The two `defineAction` entries with the same preference validation as [the connector wrappers](../connector/action-wrappers.ts). |
 | `schema.ts` | The one Drizzle table definition the actions read/write: `native_local_storage`. |
 | `migration.sql` | The DDL that creates that table (a new Space adds it as its next `drizzle/` migration). |
@@ -23,7 +24,7 @@ refresh requests, jobs, or ledger).
 
 One row per key in the `native_local_storage` table
 (`key` TEXT PRIMARY KEY, `value` TEXT NOT NULL, `updated_at` INTEGER
-millisecond timestamp). It stores the eight UI selections below.
+millisecond timestamp). It stores the nine UI selections below.
 
 | Key | Written by | Semantics |
 |---|---|---|
@@ -31,7 +32,8 @@ millisecond timestamp). It stores the eight UI selections below.
 | `channelStatsMiniPeriod` | statistics inline script | Mini-chart (sparkline) period selection. |
 | `channelStatsRpmBasis` | statistics inline script | RPM basis selection. |
 | `channelStatsPrivacyMode` | statistics inline script | Privacy mode on/off (masks identities/earnings in the UI). |
-| `channelStatsTab` | publishing module | Active Statistics/Publishing tab. |
+| `channelStatsTab` | earlier publishing module | Legacy preference used when no saved layout exists. |
+| `channelComparison.v1` | channel views | Current view, row density, visible columns and named layouts. |
 | `channelPublishingView` | publishing module | `simple` (default) or `advanced`. Switching view uses the same data. |
 | `channelActivityUpcoming` | activity module | Publication-activity upcoming selection. |
 | `channelActivityHorizon` | activity module | Publication-activity horizon selection. |
@@ -41,6 +43,22 @@ server rejects other values on save and ignores malformed rows on read.
 Missing selections use the native defaults. Existing installations keep
 the same table. An update needs no migration or preference reset.
 
+Use [selection.ts](selection.ts) in both the client and server. Stage a
+copy beside the chosen mount and one beside the server action entry point
+so both can import `./selection`. This module has no SDK or data dependencies.
+Keep the two copies identical on every build.
+
+The layout has exactly four fields, `view`, `density`, `columns` and `custom`.
+It accepts native view names or a valid saved index, a supported density and
+unique column identifiers including `title`. A custom view holds only its
+name and columns. Names must contain visible text, fit the native 40-character
+field and omit control characters and `@`. Use descriptive names without
+account details. The bridge excludes search text, channel records, email
+addresses, calendar events, analytics values and queue data. The `account`
+column identifier controls visibility only. The `ypp` column uses this
+same layout key. Older layouts containing `views_7d` remain valid even
+when the native page no longer displays that column.
+
 ### Contract
 
 - `getNativeLocalStorage` — request `{}`; response
@@ -48,16 +66,17 @@ the same table. An update needs no migration or preference reset.
   returns only rows whose key is in the allowlist, so a stray row
   can never leak into the bridge.
 - `setNativeLocalStorage` — request `{ entries }` where `entries`
-  is a record with **keys ≤ 64 chars, values ≤ 512 chars, at most
-  16 entries per save** (schema-level caps). The handler then
+  is a record with keys up to 64 characters and at most 16 entries per
+  save. Only `channelComparison.v1` may exceed 512 characters. Its JSON
+  string is limited to 16,384 UTF-16 code units. The handler then
   rejects any key outside the allowlist with an error
   naming the key, before writing anything. Each accepted entry is
   upserted on the `key` primary key with a fresh `updated_at`;
   response `{ saved: number }` is the count of entries written.
 - Keep both server variants and the [base mount](../mount/mount.ts)
   aligned with the [cold-bootstrap mount](../../cold-bootstrap/channel-analytics/mount.ts).
-  Register the two actions once. When copying them inline, include
-  `NATIVE_LOCAL_STORAGE_KEYS` and `isNativeSelection` from the same source.
+  Register the two actions once. When copying them inline, include the
+  `./selection` import.
 
 ## How the mount's bridge consumes it
 
@@ -75,8 +94,11 @@ The sandboxed viewer runs under an opaque origin, where the real
    no native code knows the bridge exists.
 3. **Save back:** `setItem` / `removeItem` / `clear` on an
    allowlisted key schedules a debounced save (250 ms) that sends
-   every allowlisted key currently in the map via
-   `api.setNativeLocalStorage({ entries })`. Save failures are
+   every valid selection currently in the map via
+   `api.setNativeLocalStorage({ entries })`. An oversized or invalid
+   layout stays in memory. The Columns dialog indicates session-only
+   storage. Other preferences still save, and the previous durable layout
+   remains available after reload. Save failures are
    swallowed: the in-memory map stays authoritative for the
    session, and the next change retries.
 4. **Non-allowlisted keys** the native code may touch stay in the

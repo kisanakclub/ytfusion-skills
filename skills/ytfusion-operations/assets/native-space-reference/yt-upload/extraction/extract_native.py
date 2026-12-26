@@ -34,7 +34,9 @@ if actual_rev.lower() != REV.lower() or changed:
 # The extraction anchors apply to this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-_expected_template_sha256 = "fd66d1b137bca11dc21700c9c3636cc694bb5ecef23c08758b2b8c9402f89953"
+# Reviewed local channel shortcut and compact queue versions. Asset order,
+# content block, Jinja substitutions and inline extraction anchors are unchanged.
+_expected_template_sha256 = "0265b9b836eb6df4f418825bcecc5ed5151b03618e837a2dc3201a713e199cfd"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
