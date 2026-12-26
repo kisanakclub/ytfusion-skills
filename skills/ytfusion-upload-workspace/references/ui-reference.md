@@ -57,8 +57,13 @@ Use native component structure and styles together:
 - **Queues** use expandable `details`/`summary`. Lead with the target channel,
   optional queue name and mode. Align counts, status, next time and controls
   across rows. Keep the neutral background and narrow mode accent. On a
-  wide screen, a typical collapsed row occupies about 56 px. On mobile,
-  stack timing and actions below the channel and counts. Expand for source
+  wide screen, a typical collapsed row occupies about 56 px. On narrow screens,
+  keep the destination, optional queue name, mode and counts above the
+  status and timing. Place the queue name on its own line. Put
+  **+** (Add videos) and **…** above **Start queue** or **Pause queue** at
+  the right. At 480 px or less, the source folder filter takes its own row
+  below the queue toolbar. Check that the controls, countdown and next start
+  remain readable at 320, 390 and 430 px. Expand for source
   folders, Original/Extended counts, drafts, accepted jobs and completed
   results. Place **Schedule N drafts** beside Drafts and **Edit schedule** beside Queued. Keep Select all, the selected count, Schedule, Edit playlist, Remove and Done together beside Drafts. Scheduling in selection mode uses only checked drafts. Keep Start/Pause at queue level. Keep aligned Video / Timing / Playlist / Status / Actions columns.
   Retain the native structural attributes such as mobile `data-label`/group
@@ -137,8 +142,9 @@ the bounded list, sticky header/footer and 50-row pagination.
 
 ![Six collapsed server queues on desktop](ui/upload-queue-compact-desktop.png)
 
-![The same queues with stacked controls on mobile](ui/upload-queue-compact-mobile.png)
+![Compact mobile queues with actions at the right](ui/upload-queue-compact-mobile.png)
 
+On narrow screens, **Waiting** with a countdown means **Waiting for schedule**.
 **Saved start** on a paused queue is the recorded time. The queue must
 resume before it can upload. **Next upload** shows the upcoming start on
 an active queue waiting for its schedule.
