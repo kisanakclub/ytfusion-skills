@@ -140,9 +140,10 @@ contract, `nativeYtUploadThumbnail`. Security shape:
   endpoint accepts (e.g. the Drive-bridge config can never change
   the bridge root; the bridge test can never run as a write probe).
 - **Caps and timeouts.** Reads 30 s, writes 120 s, the streaming
-  inbox refresh 180 s, contract ceiling 200 s. Response caps are
-  per-operation (64 KiB for most, up to 2 MiB for the cached inbox).
-  An over-cap response is rejected, not truncated.
+  inbox refresh 180 s, contract ceiling 200 s. Most responses have a
+  64 KiB limit. The cached Inbox allows 2 MiB. Only `init` and
+  `project_activity_get` allow up to 4 MiB each for large saved
+  catalogs and device activity. Reject larger responses in full.
 - **Host-set session and headers.** The handler reads the `session`
   cookie for `127.0.0.1` from `<COOKIE_JAR>` host-side and sends it
   with a fixed `Host: 127.0.0.1` header over
@@ -290,6 +291,12 @@ When native fails too, correct the native implementation and rebuild.
   Run the offline [header smoke test](fixtures/collection-picker.py) with
   `python3 "$KIT/yt-upload/fixtures/collection-picker.py" "$NATIVE_OUT"`
   after extraction, with Node 24 and Python Playwright available.
+- **Channel details.** Set `window.__yuSpaceHost = true` before running native
+  scripts. The extractor removes both native page URLs from `#yuJobs`. Keep
+  account details from `init` and allow initials when the host blocks the
+  saved avatar. Keep the host CSP unchanged. Do not guess an Analytics Space
+  URL or expose a Channel Manager route. The phone sheet must clear the
+  host toolbar. Test the avatar and Escape without expanding the queue.
 - **Synthetic-base route parsing.** The viewer may serve the
   document from a `blob:` URL, against which resolving an
   absolute-path reference *throws* — so all routing decisions parse

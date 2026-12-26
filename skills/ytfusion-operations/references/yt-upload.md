@@ -382,6 +382,12 @@ Native Statistics links can reveal all queues for one channel on this
 server or the selected queue within that channel and mode. Opening a link
 does not create, start or resume a queue.
 
+Select the destination photo or initials for **Channel details**. Use the
+saved internal name and account to distinguish similar channel names.
+On the native site, **View analytics** and **Channel Manager** open the
+matching channel. The Upload Space keeps these details read-only and omits
+both links. Do not infer permission to change an account from its email.
+
 Native queues belong to one channel and one publication mode. Reuse that queue
 by default; create a separate named queue when assigned. New queue creation or
 browser drafts do not start a transfer. Admission commits reviewed dates and jobs

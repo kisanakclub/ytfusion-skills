@@ -2506,12 +2506,19 @@ const SPACE_LAYOUT_CSS = `
     padding-bottom: var(--yu-host-inset);
   }
   /* Leave room for the host toolbar outside the viewer's top layer. */
-  #yuTgDetails[open] {
+  #yuTgDetails[open], .yu-native-root #yuChannelAccount[open] {
     max-height:calc(100dvh - 2 * max(12px, var(--yu-host-inset)));
   }
   /* The list already scrolls. Floating above the bottom bar would cover
      the destination picker and filters before the list enters view. */
   .yu-native-root #yuDrivePane #yuDriveImportFooter { position: static; }
+}
+@media (max-width: 540px) {
+  /* The native sheet already pads its content for the device safe area. */
+  .yu-native-root #yuChannelAccount[open] {
+    bottom:var(--yu-mobile-toolbar, 66px);
+    max-height:calc(100dvh - var(--yu-mobile-toolbar, 66px) - 32px);
+  }
 }
 `;
 
@@ -2803,6 +2810,7 @@ export function mountNativeWorkspace(root: HTMLElement) {
   const prelude = document.createElement("script");
   prelude.textContent = `
     const rootPath = "";
+    window.__yuSpaceHost = true;
     if (typeof hdsCollectionKey !== "function") {
       window.hdsCollectionKey = key => "muse:yt-upload:" + key;
     }

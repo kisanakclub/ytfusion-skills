@@ -40,9 +40,10 @@ const createTransport = compileFunction(`${code}
     assert.equal(target, contract);
     return PrivilegedHandlers.nativeYtUpload(args);
   }};
-  return (path, input) => {
+  return (path, input, method = "POST") => {
     const body = parseBody({body: JSON.stringify(input)});
-    const route = routeNative("POST", path, new URLSearchParams(), body);
+    const url = new URL(path, "https://fixture.invalid");
+    const route = routeNative(method, url.pathname, url.searchParams, body);
     assert(action.request.operation.includes(route.operation), "Operation unavailable for " + path);
     coerceArgs(route);
     return action.handler(ctx, route);
@@ -85,6 +86,48 @@ async function check(endpoint, input, {invalid = false, status = 200, reply = {s
     assert.deepEqual(body, reply);
   }
 }
+
+test("Only catalog and activity reads accept 4 MiB, with no truncation or replay", async () => {
+  const KiB = 1024, MiB = 1024 * KiB;
+  const prefix = Buffer.from('{"fixture":"café');
+  const suffix = Buffer.from('"}');
+  for (const [endpoint, cap, method = "GET"] of [
+    ["init", 4 * MiB],
+    ["project_activity", 4 * MiB],
+    ["drive_inbox?cached_only=true", 2 * MiB],
+    ["channel_queue", 256 * KiB],
+    ["project_activity/refresh", 64 * KiB, "POST"],
+  ]) {
+    const path = "/api/hds/yt_upload/" + endpoint;
+    for (const extra of [0, 1]) {
+      const requests = [];
+      const transport = createTransport(assert, async () =>
+        "127.0.0.1\tFALSE\t/\tFALSE\t0\tsession\tfixture\n", (options, respond) => {
+        requests.push({path: options.path, method: options.method, timeout: options.timeout});
+        const req = new PassThrough();
+        req.resume();
+        req.on("end", () => {
+          const pad = Buffer.alloc(cap + extra - prefix.length - suffix.length, "x");
+          const res = Readable.from([prefix, pad, suffix]);
+          res.statusCode = 200;
+          respond(res);
+        });
+        return req;
+      });
+      const result = await transport(path, {}, method);
+      assert.deepEqual(requests, [{path, method, timeout: method === "GET" ? 30000 : 120000}]);
+      if (extra === 0) {
+        assert.equal(result.status, 200, endpoint);
+        assert.equal(Buffer.byteLength(result.body), cap);
+        assert.ok(JSON.parse(result.body).fixture.startsWith("café"));
+      } else {
+        assert.equal(result.status, 502, endpoint);
+        assert.ok(result.body.includes(cap + "-byte cap"));
+        assert.ok(!result.body.includes("café"));
+      }
+    }
+  }
+});
 
 test("Sync now forwards ID migration and returns the native acknowledgement", async () => {
   const flags = {full: false, retryFailed: false, migrateIds: true};

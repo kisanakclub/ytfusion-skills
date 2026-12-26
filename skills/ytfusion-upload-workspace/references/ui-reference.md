@@ -144,6 +144,21 @@ the bounded list, sticky header/footer and 50-row pagination.
 
 ![Compact mobile queues with actions at the right](ui/upload-queue-compact-mobile.png)
 
+Select the channel photo or initials to check **Channel details** without
+expanding the queue. The same control appears beside a saved destination
+on local YouTube and Google Drive drafts. Confirm the internal name and
+saved Google account or manager email. A Brand account may hide the
+underlying address. The source Drive account can be different.
+
+![Native channel details and navigation on desktop](ui/channel-account-desktop.png)
+
+![Native channel details on a phone](ui/channel-account-mobile.png)
+
+On the native site, **View analytics** and **Channel Manager** open the
+matching channel in a new tab. The Upload Space shows the account details
+without those links. Keep initials if an image is unavailable. Closing the
+dialog returns focus to the channel control.
+
 On narrow screens, **Waiting** with a countdown means **Waiting for schedule**.
 **Saved start** on a paused queue is the recorded time. The queue must
 resume before it can upload. **Next upload** shows the upcoming start on

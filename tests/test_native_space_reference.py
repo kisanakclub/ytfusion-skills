@@ -62,6 +62,7 @@ class NativeSpaceReferenceTests(unittest.TestCase):
                 const run = source => vm.runInContext(source, ctx);
                 run(process.argv[1]);
                 assert.equal(run("rootPath"), "");
+                assert.equal(run("window.__yuSpaceHost"), true);
                 const draft = run("hdsCollectionKey('yuPendingQueue:v3:vps')");
                 assert.equal(draft, run("hdsCollectionKey('yuPendingQueue:v3:vps')"));
                 assert.notEqual(draft, run("hdsCollectionKey('yuQueueExpanded:v1')"));

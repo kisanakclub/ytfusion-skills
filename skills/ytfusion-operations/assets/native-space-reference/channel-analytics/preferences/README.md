@@ -43,6 +43,11 @@ server rejects other values on save and ignores malformed rows on read.
 Missing selections use the native defaults. Existing installations keep
 the same table. An update needs no migration or preference reset.
 
+Calendar selection and zoom belong to the browser history entry.
+`channelComparison.v1` stores the Channels layout. A new viewer can
+restore that layout while opening Channels at the default calendar range.
+Leave history state and search terms out of preferences.
+
 Use [selection.ts](selection.ts) in both the client and server. Stage a
 copy beside the chosen mount and one beside the server action entry point
 so both can import `./selection`. This module has no SDK or data dependencies.

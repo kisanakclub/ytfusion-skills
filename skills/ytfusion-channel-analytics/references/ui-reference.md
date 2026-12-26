@@ -58,8 +58,9 @@ video details. Preserve shared search, category, Privacy, density and saved
 column selections. **Publishing** is available in the view selector and
 beside the schedule check time. Choose **Revenue** for the earnings strip.
 Test reload and Back in the same browser tab. Restore the section and
-calendar range independently of other tabs. A fresh visit uses the saved
-Channels layout. Never put the search or category into shared links.
+calendar range when the viewer retains its history entry. Check **Reload
+saved data** separately from reopening the Space. A fresh visit uses the
+saved Channels layout. Keep searches and categories out of shared links.
 
 ![Daily overview with the channel, two-day total and chart on a phone](ui/statistics-daily-mobile.png)
 
@@ -71,6 +72,13 @@ Keep **Queue** and **Last upload** in place when selected. **0 queued**
 shows a confirmed empty dispatch queue. The local browser may also have
 unsubmitted drafts. Show those on a separate line. Native users can
 select the count to open YT Upload. Hide links in the read-only Space.
+
+![Native channel highlighted after opening View analytics from YT Upload](ui/statistics-linked-channel.png)
+
+In native YT Upload, **View analytics** opens **Channels** and highlights
+the exact internal name once. Keep the saved layout for future visits.
+Privacy suppresses that highlight. This jump uses saved statistics and
+does not request an analytics refresh.
 
 ![Performance with adjacent subscribers, estimated hours and YPP comparison](ui/statistics-performance.png)
 

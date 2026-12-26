@@ -319,6 +319,13 @@ frontend; it contains no native business logic.
   **Reload saved data** reuses the Publishing and compact status GETs.
   It must not make a Google request. Keep channel and operation shortcuts
   within the read-only host boundary and test Privacy on both tabs.
+  After changing the range, check **Channels → Calendar** and **Reload
+  saved data** in the same viewer. Test a full viewer reload separately.
+  Native restoration needs the same history entry, `#calendar` and
+  `history.state?.channelReturn?.timeline`. Report only their presence.
+  A new or restricted viewer can lose browser history. Keep the
+  [preference allowlist](preferences/README.md#what-the-store-holds)
+  unchanged and never copy history state into the durable store.
 - **Link guard.** Clicks on same-origin native page links the
   bundled code renders (`/re-authenticate/<channel>` "Enable
   earnings" / "Reconnect Analytics" anchors, legacy

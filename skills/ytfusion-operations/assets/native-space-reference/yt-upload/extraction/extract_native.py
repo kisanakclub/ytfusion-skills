@@ -34,9 +34,9 @@ if actual_rev.lower() != REV.lower() or changed:
 # The extraction anchors apply to this reviewed template only. Static modules may
 # update independently; a changed template requires a maintained extractor.
 _template = SRC / "src/templates/yt_upload.html"
-# Reviewed the mobile queue stylesheet and script revisions. Asset order, content block,
-# Jinja substitutions and inline extraction anchors are unchanged.
-_expected_template_sha256 = "5890367d01227085bf40ca0f715ed1c4d73cc6e668e58c26483deb36f4fbbde4"
+# The account dialog uses the native channel map. Its two native-only page
+# URLs are removed from the Space skeleton below. Asset order is unchanged.
+_expected_template_sha256 = "f9a78d3ef92667e838343e027b63c0cd91a8d13252244a671e2993a77704ec0f"
 if not _template.is_file() or hashlib.sha256(_template.read_bytes()).hexdigest() != _expected_template_sha256:
     raise SystemExit("Native Upload template changed: update the maintained extraction anchors before rebuilding. No output was written.")
 
@@ -228,6 +228,10 @@ subs = [
      "Private header uses the native Telegram icon for owner-only, read-only details" if private_shortcut else "No Private shortcut in this source"),
     ('data-owner="{{ username }}"', 'data-owner=""',
      "cosmetic owner label on #yuProgressMonitor; the Space does not expose the native session user name"),
+    ('data-analytics-url="{{ url_path(\'/channel-stats\') }}"', '',
+     "The Space has no verified per-channel navigation to the native Statistics page"),
+    ('data-manager-url="{{ url_path(\'/channel_manager\') }}"', '',
+     "Channel Manager is outside the Upload Space"),
     ("{{ url_path('/gdrive-downloader?connection=1') }}", "#",
      "the native Drive connection page is a separate native page that the Space does not serve; Drive bridge status/test stay available through the nativeYtUpload connector (drive_bridge_status / drive_bridge_test)"),
     ('data-status-url="{{ url_path(\'/api/hds/collection-location\') }}"',
@@ -358,6 +362,7 @@ for kind in ("css", "js"):
     if requested != native_order[kind]:
         raise SystemExit(f"Upload mount order differs from the native {kind} order: {native_order[kind]}")
 manifest["gaps"] = [
+    "Channel account details use native init data. Links to Statistics and Channel Manager stay on the native site.",
     "Private Telegram setup, writes and test messages stay on the native installation. Only the owner can read the filtered summary.",
     "The Space hides links to the native Single and Batch editors. A different device's report grants no access to its local footage.",
     "The nativeYtUploadThumbnail operation returns a bounded JPEG preview. The viewer falls back to Preview only for Drive images. Original downloads are unavailable through this connector.",

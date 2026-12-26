@@ -887,6 +887,21 @@ async def capture(args):
         await page.locator('#csStatisticsContent').evaluate('node=>node.scrollLeft=0')
         await page.set_viewport_size({'width':1600,'height':1000})
         await area.screenshot(path=str(output / 'statistics-local.png'))
+        # A link from the native Upload page locates one saved channel.
+        # No filters or address fragment should survive that jump.
+        before = len(detail_calls)
+        await page.evaluate("id=>location.hash='channel='+encodeURIComponent(id)", channels[1]['internal_name'])
+        linked = page.locator('tr.cv-linked')
+        await linked.wait_for()
+        assert channels[1]['title'] in await linked.inner_text()
+        await page.wait_for_function("!location.hash")
+        assert await page.locator('#searchInput').input_value() == ''
+        await area.screenshot(path=str(output / 'statistics-linked-channel.png'))
+        await page.locator('#privacyBtn').click()
+        await page.evaluate("id=>location.hash='channel='+encodeURIComponent(id)", channels[1]['internal_name'])
+        await page.wait_for_function("document.getElementById('csChannelNotice').textContent==='Channel hidden by Privacy.'")
+        assert not await linked.count()
+        assert len(detail_calls) == before
         assert not errors, errors
         assert not writes, writes
         await browser.close()

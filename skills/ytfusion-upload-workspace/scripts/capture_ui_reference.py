@@ -19,6 +19,8 @@ from jinja2 import Environment, FileSystemLoader
 from playwright.async_api import async_playwright
 
 NOW = datetime(2026, 11, 27, 5, tzinfo=timezone.utc)
+AVATAR = 'https://yt3.ggpht.com/synthetic-aurora'
+EXTRA_CHANNELS = ['Hill House', 'Evening Studio', 'Garden Views', 'Small Spaces']
 SOURCE_FILES = (
     'src/templates/base.html', 'src/templates/yt_upload.html',
     'src/templates/_yt_flow_guide.html', 'src/static/js/yt_flow_guide.js',
@@ -144,7 +146,14 @@ async def capture(args):
             req = request.request
             parsed = urlparse(req.url)
             path = parsed.path
-            if parsed.hostname != 'reference.invalid':
+            if req.url == AVATAR:
+                svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+                       '<rect width="64" height="64" fill="#396085"/>'
+                       '<circle cx="40" cy="22" r="12" fill="#ffefac"/>'
+                       '<path d="M0 40L17 24L38 42L52 32L64 40V64H0Z" fill="#66c7ba"/>'
+                       '<path d="M0 56L30 38L64 49V64H0Z" fill="#163759"/></svg>')
+                await request.fulfill(content_type='image/svg+xml', body=svg)
+            elif parsed.hostname != 'reference.invalid':
                 await request.fulfill(status=204, body='')
             elif req.method != 'GET':
                 if path.endswith('/channel_queue/preview'):
@@ -191,8 +200,11 @@ async def capture(args):
                 if path.endswith('/settings'):
                     data.update(installationRole='vps', trashSupported=False)
                 elif path.endswith('/init'):
-                    data.update(projects=[], channels=[dict(id='aurora', name='Aurora Studio'),
-                                                       dict(id='quiet', name='Quiet Atlas')], categories={}, channel_mappings={})
+                    channels = [dict(id='aurora', name='Aurora Studio', email='creator@example.org',
+                                     manager_email='manager@example.org', thumbnail_url=AVATAR),
+                                dict(id='quiet', name='Quiet Atlas')]
+                    channels.extend(dict(id=name, name=name) for name in EXTRA_CHANNELS)
+                    data.update(projects=[], channels=channels, categories={}, channel_mappings={})
                 elif path.endswith('/drive_context'):
                     data.update(ready=True, account='creator@example.com', root='Synthetic Drive')
                 elif path.endswith('/drive_inbox'):
@@ -316,7 +328,7 @@ async def capture(args):
         await resize(dict(width=1440, height=1100))
         # Use the intercepted snapshot so status refreshes always match the
         # synthetic cards, even if a local poll completes while taking a screenshot.
-        for i, channel in enumerate(['Hill House', 'Evening Studio', 'Garden Views', 'Small Spaces']):
+        for i, channel in enumerate(EXTRA_CHANNELS):
             queue_id = f'example-{i}'
             snapshot['queues'].append(dict(id=queue_id, channel=channel, mode='public', paused=False))
             for n in range(3 + i):
@@ -328,12 +340,32 @@ async def capture(args):
         await page.evaluate("yuPollChannelQueue()")
         headers = page.locator('.yu-channel-group:not([open]) > summary')
         assert await headers.count() == 6
+        assert await headers.locator('.yu-account-trigger').count() == 6
+        await page.wait_for_function("document.querySelector('.yu-account-trigger img')?.naturalWidth > 0")
         assert await headers.filter(has_text='Waiting for schedule').count() == 4
         assert await headers.evaluate_all("rows=>rows.every(r=>r.offsetHeight>=52 && r.offsetHeight<=60)")
+        async def capture_account(viewport):
+            trigger = page.get_by_role('button', name='Channel details for Aurora Studio')
+            await trigger.click()
+            dialog = page.locator('#yuChannelAccount')
+            assert await dialog.locator('dd').all_text_contents() == [
+                'aurora', 'creator@example.org', 'manager@example.org']
+            assert await dialog.locator('a').evaluate_all("links=>links.map(link=>link.getAttribute('href'))") == [
+                '/channel-stats#channel=aurora', '/channel_manager#account=aurora']
+            await dialog.screenshot(path=str(output / f'channel-account-{viewport}.png'))
+            await page.keyboard.press('Escape')
+            await dialog.wait_for(state='detached')
+            assert await headers.count() == 6
+            assert await trigger.evaluate("e=>e===document.activeElement")
+            await trigger.blur()
+            await page.mouse.move(1, 1)
+
         await area.screenshot(path=str(output / 'upload-queue-compact-desktop.png'))
+        await capture_account('desktop')
         await resize(dict(width=390, height=844))
         assert await headers.evaluate_all("rows=>rows.every(r=>r.scrollWidth<=r.clientWidth+1)")
         await page.locator('.yu-workspace').screenshot(path=str(output / 'upload-queue-compact-mobile.png'))
+        await capture_account('mobile')
         snapshot['queues'] = [q for q in snapshot['queues'] if not q['id'].startswith('example-')]
         snapshot['jobs'] = [j for j in snapshot['jobs'] if not j['id'].startswith('example-')]
         await page.wait_for_function("!yuChannelLoading")
@@ -463,6 +495,7 @@ async def capture(args):
                     synthetic_data=True,
                     scenarios=dict(
                         compact='Six collapsed server queues with different channels, modes and saved timing.',
+                        account='Native channel details with a synthetic avatar, email and manager. Both page links were checked without navigation.',
                         timing='One Extended draft in an idle Publish on upload queue with When ready selected. No submission.',
                         guide='Animated example with fictional Local and VPS devices, Drive packages and upload receipts.',
                         completed='Two completed upload jobs, one future schedule and one elapsed schedule with its saved time.',

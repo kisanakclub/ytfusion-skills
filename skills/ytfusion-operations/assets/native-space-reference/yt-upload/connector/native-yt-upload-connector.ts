@@ -479,7 +479,7 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
     const OPS: Record<string, OpSpec> = {
       // ---- READ (30s) ----
       settings: get(`${BASE}/settings`, 64 * KiB),
-      init: get(`${BASE}/init`, 1 * 1024 * KiB),
+      init: get(`${BASE}/init`, 4 * 1024 * KiB),
       status: get(`${BASE}/status`, 256 * KiB),
       telegram_status: telegramRead("status"),
       telegram_details: telegramRead("get"),
@@ -487,7 +487,7 @@ export const PrivilegedHandlers = definePrivilegedHandlers(PrivilegedContracts, 
       drive_context: get(`${BASE}/drive_context`, 64 * KiB),
       upload_sync: get(`/api/hds/upload_sync`, 64 * KiB),
       status_refresh_get: get(`${BASE}/status_refresh`, 64 * KiB),
-      project_activity_get: get(`${BASE}/project_activity`, 1 * 1024 * KiB),
+      project_activity_get: get(`${BASE}/project_activity`, 4 * 1024 * KiB),
       drive_inbox_cached: get(
         `${BASE}/drive_inbox?cached_only=true`,
         2 * 1024 * KiB,

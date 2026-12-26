@@ -1,10 +1,11 @@
 {
   "source_repository": "https://github.com/kisanakclub/Yt_FusionX",
-  "source_commit": "9fd38e6b6853a67387db6084292a9228027f6d97",
+  "source_commit": "1be7e2d7a8128c9f3e4583df0e608a28d539c631",
   "source_has_local_changes": false,
   "synthetic_data": true,
   "scenarios": {
     "compact": "Six collapsed server queues with different channels, modes and saved timing.",
+    "account": "Native channel details with a synthetic avatar, email and manager. Both page links were checked without navigation.",
     "timing": "One Extended draft in an idle Publish on upload queue with When ready selected. No submission.",
     "guide": "Animated example with fictional Local and VPS devices, Drive packages and upload receipts.",
     "completed": "Two completed upload jobs, one future schedule and one elapsed schedule with its saved time.",
@@ -17,7 +18,7 @@
   },
   "source_sha256": {
     "src/templates/base.html": "bd83cb86c17143c1fb5afcb315951badd6b332ce885b60950d71bc68bdd17d09",
-    "src/templates/yt_upload.html": "5890367d01227085bf40ca0f715ed1c4d73cc6e668e58c26483deb36f4fbbde4",
+    "src/templates/yt_upload.html": "f9a78d3ef92667e838343e027b63c0cd91a8d13252244a671e2993a77704ec0f",
     "src/templates/_yt_flow_guide.html": "824c079d81849d370844c4bd3763ed860f4d243971e1a41b9caaf8c73106ff62",
     "src/static/js/yt_flow_guide.js": "4b148e4e0d2a7e92af60eebbb28a0554daa0e7cbf6ce920e4b6ac7e19882e339",
     "src/static/css/yt_flow_guide.css": "e906d96437052dee6a59c4a025065663f37429c96bfd851e7477edfd2cc8569e",
@@ -28,7 +29,7 @@
     "src/static/js/yt_video_editor.js": "ff1f636009227c8ec7a85e06cba859c08df16bcdb0e702abd4a87bfed4748d0c",
     "src/static/js/yt_queue_metadata.js": "b26a378d0a8b966549ac51a6a2af0f746b9f721307f876bda5b958faef4ca279",
     "src/static/js/yt_drive_jobs.js": "672eb4eaa64e47844c209fa212f6c57076da50ba34c993901d0a8d0543b60e06",
-    "src/static/js/yt_channel_queue.js": "37d9d1d99abf64ee33534e627c121541f7ef167479fe813f7645da6e92dd4362",
+    "src/static/js/yt_channel_queue.js": "5c3e2e6b3e46f208afdf50deaaff49ed317a6a0f1fffb68c9274536cca5fd7c4",
     "src/static/js/yt_drive_package_delete.js": "c31af6fe586b01d042253efa5450998452fbd9da7d87f454842b5909f573b5d5",
     "src/static/js/yt_publication.js": "62d139df8193694b76f1d7a84d144b6146c776301198fa0b926c52e5b04526e5",
     "src/static/js/yt_queue_schedule.js": "fa3362184ef7d7dd1005b3b449737e5c32077ce1a7592f49d4c427d4c8c532cc",
@@ -44,12 +45,14 @@
     "src/static/js/yt_project_activity.js": "0e288117735a423932c8cd12b7b7d52c93ee7b1ff03c82d4d673cec25ebed048",
     "src/static/css/yt_project_activity.css": "11e3102d0e57bbe06007e3ab8d9107b4d1252bb925d35d8285b259074fd61ed0",
     "src/static/css/yt_drive_inbox.css": "c011a86953e81522267ba321ee8e1febefc11421c666893a35a7853aa839a471",
-    "src/static/css/yt_channel_queue.css": "e8ffe788e94bb1adc899858887ed3e63076388b9369d725ea14d458588240a58",
+    "src/static/css/yt_channel_queue.css": "f041426b53e310ea00d2415de2b80d1361762735543257b3f059c4584ff902d6",
     "src/static/css/yt_queue_schedule.css": "3945ddab1e5f2c061212d713dbb9b0588d9367aa1b95846b7af410294ef4c62c",
     "src/static/js/yt_parallel_settings.js": "18c94cb03d6d4074d3e35b1c33773b22e7fdebac7516236213d7412767e3db2a",
     "src/static/css/hds_selection_focus.css": "f6b4a15bd131d8b2406076e21375be19e6021b02058fb5fb3f8d70615a936ab9"
   },
   "images": [
+    "channel-account-desktop.png",
+    "channel-account-mobile.png",
     "drive-inbox-desktop.png",
     "drive-inbox-mobile.png",
     "drive-inbox-prepared-desktop.png",

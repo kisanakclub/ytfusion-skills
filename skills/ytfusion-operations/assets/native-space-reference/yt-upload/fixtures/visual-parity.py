@@ -21,6 +21,7 @@ from playwright.sync_api import sync_playwright
 
 
 ORIGIN = "https://fixture.invalid"
+AVATAR = "https://yt3.ggpht.com/synthetic-studio"
 READY = """_yuMode === 'vps' && yuNavigationReady && yuChannelReady &&
            !document.querySelector('.yu-workspace').inert"""
 RESET = """
@@ -47,9 +48,13 @@ def fixtures():
     limits = dict(drive_upload=1, drive_download=1, youtube=1, youtube_channel=1, metadata=1, total=1)
     return dict(
         settings=dict(installationRole="vps", deviceName="Studio Server", trashSupported=False),
-        init=dict(projects=[], channels=[dict(id="studio", name="Studio")], categories={}, channel_mappings={}),
+        init=dict(projects=[], channels=[dict(id="studio", name="Studio", email="channel@example.org",
+                                            manager_email="manager@example.org", thumbnail_url=AVATAR)],
+                  categories={}, channel_mappings={}),
         status=dict(status="idle", jobs=[]),
-        channel_queue_get=dict(jobs=[], queues=[], reservations=[], paused=[], server_now=ts),
+        channel_queue_get=dict(jobs=[], queues=[dict(id="studio-test", channel="studio", mode="public",
+                                                    name="", paused=True, settings={}, created=ts)],
+                               reservations=[], paused=[], server_now=ts),
         drive_context=dict(ready=True, account="creator@example.org", root="Example"),
         drive_inbox_cached=dict(rows=[], available=True, checkedAt=ts, snapshotReadAt=ts),
         upload_sync=dict(state="done", lastSuccess=ts, revision=1, refresh=refresh),
@@ -108,6 +113,10 @@ def open_native(page, source, html, reads, errors):
     def intercept(route):
         req = route.request
         url = urlsplit(req.url)
+        if req.method == "GET" and req.url == AVATAR and req.resource_type == "image":
+            # A missing profile photo and a host-blocked one must both leave initials.
+            assert "referer" not in req.headers
+            return route.fulfill(status=404, body="")
         if req.method == "GET" and req.url.startswith(ORIGIN + "/"):
             if url.path == "/":
                 return route.fulfill(content_type="text/html", body=html)
@@ -171,7 +180,7 @@ def mount(page, assets, script, reads, errors):
     def intercept(route):
         if route.request.method == "GET" and route.request.url == ORIGIN + "/":
             route.fulfill(content_type="text/html", body="""<!doctype html>
-                <meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'">
+                <meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; img-src 'self' data: blob:">
                 <link rel="icon" href="data:,"><style>body { margin: 0 }</style>
                 <main id="workspace"></main>""")
         else:
@@ -229,7 +238,39 @@ def check_panel(page, selector, *, centered=True):
     return box
 
 
-def measure_workspace(page):
+def check_channel_details(page, space, sample):
+    find = page.locator
+    assert page.evaluate("window.__yuSpaceHost === true") == space
+    jobs = find("#yuJobs")
+    for key, path in [("analytics", "/channel-stats"), ("manager", "/channel_manager")]:
+        assert jobs.get_attribute("data-" + key + "-url") == (None if space else path)
+    phone = page.viewport_size["width"] <= 540
+    toolbar = 72 if phone and space else 0
+    if toolbar:
+        find("#workspace").evaluate("(e,h)=>e.style.setProperty('--yu-mobile-toolbar',h+'px')", toolbar)
+    trigger = find(".yu-channel-group:not([open]) > summary .yu-account-trigger")
+    assert trigger.locator(".yu-account-avatar").text_content() == "S"
+    trigger.locator("img").wait_for(state="detached")
+    trigger.click()
+    selector = "#yuChannelAccount"
+    panel = find(selector)
+    box = check_panel(page, selector, centered=not phone)
+    if phone:
+        assert abs(box["y"] + box["height"] + toolbar - page.viewport_size["height"]) <= 1, box
+    assert panel.evaluate("e=>e.matches(':modal') && e.contains(document.activeElement)")
+    panel.locator("img").wait_for(state="detached")
+    assert panel.locator("dd").all_text_contents() == ["studio", "channel@example.org", "manager@example.org"]
+    links = panel.locator("a").evaluate_all("links=>links.map(a=>a.getAttribute('href'))")
+    assert links == ([] if space else ["/channel-stats#channel=studio", "/channel_manager#account=studio"])
+    sample("#yuAccountTitle", "#yuChannelAccount dt:first-child", "#yuChannelAccount .yu-account-avatar")
+    page.keyboard.press("Escape")
+    panel.wait_for(state="detached")
+    assert trigger.evaluate("e=>e===document.activeElement")
+    # Space omits the navigation row, so only compare width and horizontal position.
+    return {key: box[key] for key in ("x", "width")}
+
+
+def measure_workspace(page, *, space=False):
     """Use the same controls and visual state in two independent documents."""
     find = page.locator
     styles = {}
@@ -248,7 +289,7 @@ def measure_workspace(page):
     # The native sidebar takes horizontal space. Compare typography in the
     # workspace, and both typography and geometry in the viewport-based dialogs.
     sample(".page-title", "#yuRoleChange", "[data-yu-view=queue]")
-    boxes = {}
+    boxes = {"account": check_channel_details(page, space, sample)}
     if find("#yuTgOpen").count():
         label = "Telegram · Upload on"
         button = find(f'.yu-header-actions #yuTgOpen[aria-label="{label}"]')
@@ -495,7 +536,7 @@ def smoke(source, bundle):
                         native = measure_workspace(page)
                     else:
                         mount(page, assets, script, reads, errors)
-                        compare(native, measure_workspace(page))
+                        compare(native, measure_workspace(page, space=True))
                         if private:
                             exercise_telegram(page)
                         exercise_space(page)
