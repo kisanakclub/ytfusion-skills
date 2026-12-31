@@ -7,6 +7,10 @@ needed. Reuse valid evidence across agents.
 
 ## Choose the affected guide
 
+For app workflow or label changes, look up the feature in the app's
+`docs/ARCHITECTURE_MAP.md` when available. Update only affected diagrams
+and tutorials with the code. Check the overview if routes between features change.
+
 | Change | Start here |
 | --- | --- |
 | YT Upload UI in Muse | [Upload Workspace](../../ytfusion-upload-workspace/SKILL.md), [native CSS](../../ytfusion-upload-workspace/references/ui-reference.md#reuse-the-current-native-css) and the affected component. Use [dialog and mobile checks](../../ytfusion-upload-workspace/references/ui-reference.md#dialog-and-mobile-checks) for overlays or sizing. |

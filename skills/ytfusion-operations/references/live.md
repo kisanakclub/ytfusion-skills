@@ -19,6 +19,8 @@ side using the same example, stacked on small screens. Mode icons and
 highlighted steps show where the paths differ.
 Comparisons leave settings and streams unchanged. Check the dashboard for
 encoder status and YouTube Studio for the actual broadcast.
+Where available, **YtFusion Map** opens the current Live flow in a separate
+tab. The API and stream-key paths have separate diagrams.
 
 Hover over a step or focus it with Tab for an Indonesian explanation.
 Click or tap a step without **+** to pin its tooltip. Only one branch opens
@@ -37,11 +39,10 @@ as downloading, checking, interrupted, or paused is not a ready input. Use the
 native retry action; it can download again rather than resume at the same byte.
 Never mark an unfinished download complete by editing its state file.
 
-Current encoder-only Live validates H.264 video and AAC audio with FFprobe and
-sends through FFmpeg stream copy to YouTube RTMPS on port 443. Use native validation
-before starting; an MP4 extension alone does not establish compatible codecs.
-Do not transcode a user's finished source or change quality unless that work is
-authorized. API Live can have a different media-processing pipeline.
+Encoder-only Live checks one H.264 4:2:0 + AAC file at Start and copies both
+streams to YouTube RTMPS. Loop repeats the entire file. Match track lengths
+before looping. A changed source needs another check. No viewer API or Auto
+extend is available in this workflow.
 
 ## Live with API
 
@@ -96,6 +97,35 @@ tab sets the initial topic. **Schedule & stream** opens **Schedule & duration**.
   Visual and Video Only use **Processed**. Audio, thumbnails and text files
   use **Input**. Existing batches keep their settings. **Processed** selects
   prepared files and leaves conversion to Asset Manager.
+
+Live API checks the selected files before creating a broadcast. Use compatible
+H.264 4:2:0 originals up to 60 fps or prepare them once in Asset Manager.
+Joined visuals must match. Allow space for a picture cycle and AAC or MP3
+soundtrack. The worker can prepare the next slot up to five minutes early.
+It waits for the scheduled time and ready media before creating the broadcast.
+Transmission and reconnect copy both streams. No video encoding fallback.
+
+In **Media → Audio mix**, **Audio and visuals**
+starts with **Added music** at 100% and **Audio from visuals** muted (25% when
+enabled). Mute remembers the level. Muting **Added music** skips the music folder.
+**Match audio filename** temporarily uses one random visual in that case.
+**Video only** starts at 100% original audio.
+Use **Input** for original sound. A processed visual can have
+a silent track even when Asset Manager detects audio.
+
+Keep `name.opening.mp4` and `name.loop.mp4` together. Processed pairs must
+share the same suffix and format, such as `.opening_processed.mp4` and `.loop_processed.mp4`.
+The matching preview is skipped. Only the first pair's opening plays.
+The selected bodies and ordinary clips repeat, including after reconnect.
+Verify the installed version before relying on pairing or mixing.
+
+**Auto extend duration** starts off. On timed streams the initial settings
+check each broadcast during the final 30 minutes, every 10 minutes and
+again with 2 minutes left when possible. At least 2 concurrent viewers add
+1 hour without restarting. Keep custom thresholds. Non-stop skips these checks.
+**Fetch Viewers** uses the channel’s YouTube API access. Wait for the worker
+result and read the timestamp for each broadcast. Missing counts are unknown.
+Check quota or channel authorization when indicated. Cookies are not required.
 
 In **Assets**, compare channel folders (**Private**), one shared collection
 (**Shared library**) and a source per asset type (**Mix & match**).

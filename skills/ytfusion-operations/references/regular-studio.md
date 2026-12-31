@@ -25,6 +25,8 @@ the initial topic. **General** opens **Workflows**, **Media** opens **Assets**
 and **Schedule** opens the schedule comparison. Mode icons and highlighted
 steps show where the paths differ. The guide leaves the draft unchanged.
 Check real activity on the dashboard.
+Where available, **YtFusion Map** opens the Regular flow in a separate tab.
+Follow **Compatibility check** or **Audio and visuals** for that decision.
 
 In **Overview**, expand **Scheduler** to compare the batch switch with the
 global scheduler. Expand **Schedule grid** to see why two 75-minute sessions
@@ -161,6 +163,32 @@ card. In **Upload Ahead**, set the first date, daily count and times on the
 settings card. The render sessions stay separate from the publishing calendar.
 **+1 min** adds a draft render session one minute from the current WIB time.
 Neither adding a row nor reading the preview starts a job.
+
+In **Media → Audio mix**, **Audio and visuals** starts with **Added music** at
+100% and **Audio from visuals** muted (25% on first unmute). **Mute** keeps
+the last level. With **Added music** muted, **Use General duration** needs no music
+folder. **Use audio duration** still reads songs for timing only. **Video
+only** has an independent original level starting at 100%. Use **Input**
+for embedded sound. A track
+reported by Asset Manager can contain silence in **Visual → Processed**.
+Regular always copies video, even if legacy settings requested encoding.
+It checks each selected file and compares visuals before joining. Use compatible
+originals or prepare the indicated clips in Asset Manager. Only audio may need
+encoding during a routine run. For older fades, prepare the transition separately
+or choose **Use direct cuts** if the user wants cuts.
+
+For either mode, a matching `name.opening.mp4` and
+`name.loop.mp4` form one choice. Match both processing suffix and extension
+for processed files. Keep any `name.preview.mp4` beside the
+pair for review. **Loop one visual** plays the opening once and repeats
+the loop to the requested duration. **Loop playlist** uses the first pair's
+opening once and cycles all selected loop parts and ordinary clips.
+In **Video only**, natural duration plays the opening and one cycle.
+Fixed duration repeats the body as needed.
+Check codec compatibility and the channel's post-success file handling.
+Treat an opening without a loop as incomplete. A loop by itself plays
+as an ordinary clip. Verify one-time playback on the installed version
+before relying on it for a production run.
 
 Select **Asset Manager** in the **Media** heading to open it in a new tab.
 **Add Batch** defaults all five sources to **Private · Input** (audio, visual,
